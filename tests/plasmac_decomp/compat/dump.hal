@@ -1,0 +1,5 @@
+# Load the component whose external pin surface is being captured.
+# Phase 0 captures the original plasmac component. When a candidate stack
+# exists, point a copy of this file at its compatibility facade instead.
+loadrt plasmac
+show pin

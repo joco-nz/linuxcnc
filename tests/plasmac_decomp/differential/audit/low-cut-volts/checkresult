@@ -1,0 +1,4 @@
+#!/bin/sh
+# test.sh performs both the reject and accept checks; its exit status is
+# authoritative.
+exit 0

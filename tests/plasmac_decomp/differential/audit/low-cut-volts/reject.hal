@@ -1,0 +1,3 @@
+# LA-05: low-cut-volts is a sint pin; a fractional value is rejected by HAL.
+loadrt plasmac
+setp plasmac.low-cut-volts 75.9

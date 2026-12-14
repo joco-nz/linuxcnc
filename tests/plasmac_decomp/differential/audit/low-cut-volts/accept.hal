@@ -1,0 +1,4 @@
+# LA-05: an integer low-cut-volts value is accepted and stored unchanged.
+loadrt plasmac
+setp plasmac.low-cut-volts 75
+show pin plasmac.low-cut-volts

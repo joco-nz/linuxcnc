@@ -1,0 +1,35 @@
+# Baseline audit captures
+
+These tests document the current behavior of `plasmac.comp` for the confirmed
+findings in `plasmac_decomp/plasmac_decomposition.md` section 9.2.
+
+They are deliberately baseline tests, not candidate tests. Their purpose is to
+make a later behavior change visible. If a disposition in section 9.4 changes
+the behavior, update the test in the same change and record why.
+
+| Finding | Status | Test |
+| --- | --- | --- |
+| **LA-01** `z-relative` never written | implemented | `z-relative/test.hal` |
+| **LA-02** `pid-i-gain` has no accumulator | deferred | Needs a cut/THC state-machine scenario; add under `differential/thc/` in Phase 3 |
+| **LA-03** `target-total` leaks across cuts | deferred | Needs a two-cut full-system scenario; add under `system/cut/` in Phase 3 |
+| **LA-04** `target-samples` not validated | implemented | `target-samples/test.hal` |
+| **LA-05** `low-cut-volts` is `sint` | implemented | `low-cut-volts/test.sh` |
+
+## LA-05 observed behavior
+
+The source declares `low-cut-volts` as `sint`. During Phase 0 the observed HAL
+behavior is:
+
+- `setp plasmac.low-cut-volts 75.9` fails with `invalid argument`;
+- `setp plasmac.low-cut-volts 75` succeeds and stores 75.
+
+So the interface does not silently truncate a fractional value; it rejects
+it. The finding is still valid: only whole-volt thresholds can be configured
+through this pin. The decomposition document's original wording (“truncated”)
+has been corrected.
+
+## Running
+
+```sh
+scripts/rip-environment runtests tests/plasmac_decomp/differential/audit
+```

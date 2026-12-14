@@ -1,0 +1,5 @@
+#!/bin/sh
+# The test script's exit status is authoritative; a failure to load or
+# compare is already reported by test.sh. Keep this file so runtests has an
+# explicit result evaluator.
+exit 0

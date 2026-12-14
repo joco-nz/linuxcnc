@@ -1,0 +1,7 @@
+# LA-04 baseline capture: target-samples is not validated or clamped.
+# Setting it to 0 is accepted and stored as 0. This test documents the
+# baseline behavior; if a later fix adds validation, this test must be
+# updated as an intentional disposition change.
+loadrt plasmac
+setp plasmac.target-samples 0
+show pin plasmac.target-samples

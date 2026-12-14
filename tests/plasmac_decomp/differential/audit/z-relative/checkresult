@@ -1,0 +1,22 @@
+#!/bin/sh
+# LA-01: z-height must reflect the input, while z-relative must remain 0
+# because the original component never writes that output pin.
+awk '
+    $NF == "plasmac.z-height"   { z_height = $4; have_height = 1 }
+    $NF == "plasmac.z-relative" { z_relative = $4; have_relative = 1 }
+    END {
+        if (!have_height || !have_relative) {
+            print "FAIL: missing z-height or z-relative pin"
+            exit 2
+        }
+        if (z_height + 0 != 10) {
+            print "FAIL: z-height is " z_height ", expected 10"
+            exit 1
+        }
+        if (z_relative + 0 != 0) {
+            print "FAIL: z-relative is " z_relative ", expected 0"
+            exit 1
+        }
+        print "PASS: LA-01 z-relative is still 0 while z-height is " z_height
+    }
+' "$1"

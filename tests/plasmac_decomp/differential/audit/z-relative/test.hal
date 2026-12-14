@@ -1,0 +1,14 @@
+# LA-01: plasmac.z-relative is declared as an output but is never written.
+# Give the component a nonzero Z position so z-height is nonzero; z-relative
+# must still be zero.
+loadrt threads name1=servo period1=1000000
+loadrt plasmac
+addf plasmac servo
+
+setp plasmac.axis-z-position 10
+setp plasmac.axis-z-min-limit 0
+
+start
+loadusr -w sleep 0.05
+show pin plasmac.z-height plasmac.z-relative
+stop

@@ -1,0 +1,26 @@
+# Candidate load. Phase 0 deliberately loads the original component in both
+# files: this proves the input replay, sampler map, and comparator before any
+# decomposed component is tested against the baseline.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=ffff depth=64
+loadrt sampler cfg=fssbf depth=64
+loadrt plasmac
+
+net arc-in      streamer.0.pin.0 => plasmac.arc-voltage-in
+net arc-offset  streamer.0.pin.1 => plasmac.arc-voltage-offset
+net arc-scale   streamer.0.pin.2 => plasmac.arc-voltage-scale
+net arc-lowpass streamer.0.pin.3 => plasmac.lowpass-frequency
+
+net arc-out plasmac.arc-voltage-out => sampler.0.pin.0
+net state   plasmac.state-out      => sampler.0.pin.1
+net stop    plasmac.stop-type-out  => sampler.0.pin.2
+net torch   plasmac.torch-on       => sampler.0.pin.3
+net zrel    plasmac.z-relative     => sampler.0.pin.4
+
+addf streamer.0 servo
+addf plasmac    servo
+addf sampler.0  servo
+
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 20

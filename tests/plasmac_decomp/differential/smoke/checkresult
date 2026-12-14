@@ -1,0 +1,4 @@
+#!/bin/sh
+# compare.py is the result evaluator; test.sh fails if it fails. Keep this
+# file so runtests has an explicit checkresult for the test.
+exit 0

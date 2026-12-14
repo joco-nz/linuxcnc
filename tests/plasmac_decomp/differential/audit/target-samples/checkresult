@@ -1,0 +1,16 @@
+#!/bin/sh
+# LA-04: the original accepts target-samples=0 without clamping or rejecting.
+awk '
+    $NF == "plasmac.target-samples" { value = $4; found = 1 }
+    END {
+        if (!found) {
+            print "FAIL: target-samples pin not found"
+            exit 2
+        }
+        if (value + 0 != 0) {
+            print "FAIL: target-samples is " value ", expected the unvalidated value 0"
+            exit 1
+        }
+        print "PASS: LA-04 target-samples=0 accepted without validation"
+    }
+' "$1"

@@ -1,0 +1,91 @@
+# PlasmaC decomposition test harness
+
+This directory contains the Phase 0 test harness for decomposing
+`src/hal/components/plasmac.comp` into the `plasma_*` components described in
+`plasmac_decomp/plasmac_decomposition.md`.
+
+Phase 0 does not change the production component. It establishes:
+
+- the baseline commit (`plasmac_decomp/baseline.sha`),
+- a normalized baseline pin manifest,
+- a trace recorder/comparator for `halsampler -t` output,
+- a baseline-vs-baseline smoke test that proves the harness is sound,
+- baseline captures for the confirmed audit findings where a HAL-only test
+  is possible.
+
+## Running
+
+From the LinuxCNC source tree, with the RIP environment built:
+
+```sh
+scripts/rip-environment runtests tests/plasmac_decomp
+```
+
+Run a single part while developing:
+
+```sh
+scripts/rip-environment runtests tests/plasmac_decomp/differential/smoke
+scripts/rip-environment runtests tests/plasmac_decomp/compat
+scripts/rip-environment runtests tests/plasmac_decomp/differential/audit
+```
+
+The tests also work with an installed LinuxCNC tree, but component tests for
+newly introduced `plasma_*` components will require the build tree.
+
+## Layout
+
+```text
+tests/plasmac_decomp/
+├── common/
+│   ├── trace.py          # parse halsampler -t output
+│   └── compare.py        # compare two traces within tolerance
+├── compat/
+│   ├── dump.hal          # load the baseline, dump all pins
+│   ├── dump_pins.py      # normalize halcmd show-pin output
+│   ├── check-pins.py     # verify baseline pins exist with the same type/dir
+│   ├── pins.baseline     # generated from the baseline commit
+│   ├── test.sh
+│   └── checkresult
+├── differential/
+│   ├── smoke/            # baseline-vs-baseline; must always pass
+│   └── audit/            # baseline captures for LA-01..LA-05
+└── (component/, subsystem/, system/ are added as components are extracted)
+```
+
+## Test conventions
+
+- `test.hal` is run by `runtests` as `halrun -f test.hal`.
+- `test.sh` is used when a test needs more than one halrun session.
+- `checkresult` receives the captured `result` file. It exists mainly to make
+  the `runtests` contract explicit; the test script's exit status is still
+  authoritative.
+- Input replay uses `streamer`/`halstreamer`. Capture uses
+  `sampler`/`halsampler -t`.
+- Keep generated logs out of git. `tests/.gitignore` already ignores `result`
+  and `stderr`; the repository `.gitignore` ignores `*.log`.
+
+## Differential smoke test
+
+`differential/smoke` runs the same original `plasmac` component in both
+`baseline.hal` and `candidate.hal`, with the same input trace and sampler map.
+The comparator must report `PASS` with zero differences. If it does not, fix
+the harness before testing a candidate component.
+
+Once a candidate exists, replace the `loadrt plasmac` line in `candidate.hal`
+with the candidate component set (or its compatibility facade) and keep the
+external pin names identical.
+
+## Audit captures
+
+`differential/audit/README.md` records which confirmed findings from
+`plasmac_decomp/plasmac_decomposition.md` section 9 have a baseline test and
+which require a full state-machine or full-system scenario.
+
+## Current limitations
+
+- `plasmac` is one component, so Phase 0 cannot exercise a split stack yet.
+- The audit tests cover only what can be driven through HAL pins without
+  entering the full cut state machine. LA-02 and LA-03 need the Phase 3
+  cut/THC scenarios.
+- Tests run under POSIX non-realtime when realtime scheduling is unavailable.
+  The comparator is sample-based, not wall-clock-based.
