@@ -1,0 +1,25 @@
+# C9 scaling and feed-rate calculations, exercised with known inputs.
+loadrt threads name1=servo period1=1000000
+loadrt plasma_program names=prog
+addf prog servo
+
+setp prog.units-per-mm 1
+setp prog.resolution 100
+setp prog.setup-feed-rate 600
+setp prog.offset-feed-rate 300
+setp prog.probe-feed-rate 900
+setp prog.thc-feed-rate 600
+setp prog.pid-p-gain 2
+setp prog.mode 2
+setp prog.cut-feed-rate 1200
+setp prog.feed-override 0.5
+setp prog.feed-upm 0
+setp prog.gcode-scale 1
+setp prog.cutting 1
+setp prog.feed-reduction 50
+setp prog.current-velocity 2
+
+start
+loadusr -w sleep 0.05
+show pin prog.res prog.offset-res prog.offset-scale prog.velocity-scale prog.setup-velocity prog.offset-velocity prog.probe-velocity prog.thc-velocity prog.current-feed-rate prog.requested-feed-rate prog.adaptive-feed
+stop

@@ -46,11 +46,22 @@ tests/plasmac_decomp/
 │   ├── pins.baseline     # generated from the baseline commit
 │   ├── test.sh
 │   └── checkresult
+├── component/
+│   ├── arc/              # C1 plasma_arc: voltage and mode-0 arc-ok
+│   └── program/          # C9 plasma_program: math and program statistics
 ├── differential/
 │   ├── smoke/            # baseline-vs-baseline; must always pass
+│   ├── mode0/            # C1 arc voltage vs baseline plasmac
 │   └── audit/            # baseline captures for LA-01..LA-05
-└── (component/, subsystem/, system/ are added as components are extracted)
+├── subsystem/            # added when multi-component interfaces are extracted
+└── system/               # added with full QtPlasmaC scenarios
 ```
+
+Implemented components:
+
+- `src/hal/components/plasma_arc.comp` (C1)
+- `src/hal/components/plasma_program.comp` (C9 first slice: program pulses,
+  time statistics, scaling, and feed-rate math)
 
 ## Test conventions
 

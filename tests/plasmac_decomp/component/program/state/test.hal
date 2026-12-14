@@ -1,0 +1,27 @@
+# C9 program pulse clearing and run/paused/rapid statistics.
+# Inputs: program-is-idle, program-is-paused, program-is-running, motion-type.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbbs depth=64
+loadrt sampler cfg=bbbbfff depth=64
+loadrt plasma_program names=prog
+
+net idle    streamer.0.pin.0 => prog.program-is-idle
+net paused  streamer.0.pin.1 => prog.program-is-paused
+net running streamer.0.pin.2 => prog.program-is-running
+net motion  streamer.0.pin.3 => prog.motion-type
+
+net pause-out  prog.program-pause  => sampler.0.pin.0
+net resume-out prog.program-resume => sampler.0.pin.1
+net run-out    prog.program-run    => sampler.0.pin.2
+net stop-out   prog.program-stop   => sampler.0.pin.3
+net run-time   prog.run-time       => sampler.0.pin.4
+net paused-time prog.paused-time   => sampler.0.pin.5
+net rapid-time prog.rapid-time     => sampler.0.pin.6
+
+addf streamer.0 servo
+addf prog       servo
+addf sampler.0  servo
+
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 10

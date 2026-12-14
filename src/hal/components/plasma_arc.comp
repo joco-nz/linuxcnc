@@ -1,0 +1,155 @@
+component plasma_arc "Arc voltage filtering and arc-ok synthesis for plasma cutting";
+
+description
+"""
+This component is the first slice of the PlasmaC decomposition described in
+`plasmac_decomp/plasmac_decomposition.md` (C1).
+
+It owns the arc-voltage signal chain and the mode-0 arc-ok synthesis:
+
+  arc-voltage-in -> low-pass -> offset/scale -> zero window -> arc-voltage-out
+
+When torch-on is true the filtered voltage is written to a ring buffer. In
+mode 0 the buffer is used to require a stable voltage before arc-ok is
+asserted or removed. In modes 1 and 2 arc-ok follows `arc-ok-in` with the
+original `arc-lost-delay` stretching.
+
+The component deliberately does not own target-voltage averaging or the
+cutting state machine. Those remain in C6/C10 until their interfaces are
+extracted.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* INPUT PINS */
+pin in  real    arc_voltage_in              "raw arc voltage input";
+pin in  real    lowpass_frequency           "low-pass cutoff frequency (0 = bypass)";
+pin in  real    arc_voltage_offset          "offset to set arc voltage to 0 at 0 volts";
+pin in  real    arc_voltage_scale           "scale to convert arc voltage input to actual volts";
+pin in  real    zero_window = 0.1           "window in which voltage fluctuations show as zero";
+pin in  bool    torch_on                    "torch is on; enables buffer write and arc-ok logic";
+pin in  sint    mode                        "operating mode: 0=auto voltage, 1/2=external arc ok";
+pin in  bool    arc_ok_in                   "external arc ok input [mode 1 & 2]";
+pin in  real    arc_ok_low                  "minimum voltage for arc ok [mode 0]";
+pin in  real    arc_ok_high                 "maximum voltage for arc ok [mode 0]";
+pin in  sint    ok_sample_counts = 10       "number of valid samples required for arc ok [mode 0]";
+pin in  real    ok_sample_threshold = 10    "maximum arc voltage deviation for arc ok [mode 0]";
+pin in  real    target_volts                "target voltage used when maintaining arc ok";
+pin in  real    arc_lost_delay              "arc lost delay during a cut (seconds)";
+
+/* OUTPUT PINS */
+pin out real    arc_voltage_out             "filtered and scaled arc voltage";
+pin out bool    arc_ok_out                  "arc is ok";
+
+/* INTERNAL STATE */
+variable double arc_voltage_raw;
+variable int    arc_voltage_buffer_index;
+variable double arc_lost_timer;
+variable rtapi_sint ok_sampler_samples;
+
+;;
+
+#include <rtapi_math.h>
+
+#define BUFFERSIZE 1000
+
+double arc_voltage_buffer[BUFFERSIZE];
+
+/* Count samples in the ring buffer that are outside target +/- threshold. */
+int read_arc_voltage_errors(rtapi_sint size, int index, double target, double threshold){
+    int reads = 0;
+    int errors = 0;
+    while(reads < size){
+        if(arc_voltage_buffer[index] < target - threshold ||
+           arc_voltage_buffer[index] > target + threshold){
+            errors++;
+        }
+        if(index == 0){
+            index = BUFFERSIZE - 1;
+        }else{
+            index--;
+        }
+        reads++;
+    }
+    return errors;
+}
+
+FUNCTION(_) {
+    /* clamp the requested sample count to the ring buffer */
+    if(ok_sample_counts < 1){
+        ok_sampler_samples = 1;
+    }else if(ok_sample_counts > BUFFERSIZE){
+        ok_sampler_samples = BUFFERSIZE;
+    }else{
+        ok_sampler_samples = ok_sample_counts;
+    }
+
+    /* filtered and scaled arc voltage */
+    if(lowpass_frequency){
+        arc_voltage_raw += (arc_voltage_in - arc_voltage_raw) *
+            (1 - exp(-(2 * M_PI * fabs(lowpass_frequency)) * fperiod));
+    }else{
+        arc_voltage_raw = arc_voltage_in;
+    }
+
+    arc_voltage_out_set(round(((fabs(arc_voltage_raw) - arc_voltage_offset) *
+                               fabs(arc_voltage_scale)) * 1000) / 1000);
+    if(arc_voltage_out < zero_window && arc_voltage_out > zero_window * -1){
+        arc_voltage_out_set(0);
+    }
+
+    if(torch_on){
+        /* add the current voltage to the ring buffer */
+        arc_voltage_buffer[arc_voltage_buffer_index] = arc_voltage_out;
+        if(arc_voltage_buffer_index == BUFFERSIZE - 1){
+            arc_voltage_buffer_index = 0;
+        }else{
+            arc_voltage_buffer_index++;
+        }
+
+        if(mode > 0){
+            /* external arc-ok input, stretched by arc-lost-delay */
+            if(arc_ok_in){
+                arc_ok_out_set(TRUE);
+                arc_lost_timer = arc_lost_delay;
+            }else if(arc_lost_timer > 0){
+                arc_lost_timer -= fperiod;
+            }else{
+                arc_ok_out_set(FALSE);
+            }
+        }else{
+            int previous = (arc_voltage_buffer_index == 0)
+                ? BUFFERSIZE - 1
+                : arc_voltage_buffer_index - 1;
+
+            if(!arc_ok_out){
+                /* require a stable voltage in the arc-ok window */
+                if(arc_voltage_out >= arc_ok_low &&
+                   arc_voltage_out <= arc_ok_high &&
+                   read_arc_voltage_errors(ok_sampler_samples, previous,
+                                           arc_voltage_out,
+                                           ok_sample_threshold) == 0){
+                    arc_ok_out_set(TRUE);
+                    arc_lost_timer = arc_lost_delay;
+                }
+            }else if((arc_voltage_out < arc_ok_low ||
+                      arc_voltage_out > arc_ok_high) &&
+                      read_arc_voltage_errors(ok_sampler_samples, previous,
+                                              target_volts,
+                                              ok_sample_threshold) >= ok_sampler_samples){
+                /* require a stable voltage around the target before dropping arc-ok */
+                if(arc_lost_timer <= 0){
+                    arc_ok_out_set(FALSE);
+                }else{
+                    arc_lost_timer -= fperiod;
+                }
+            }
+        }
+    }else{
+        arc_lost_timer = arc_lost_delay;
+        arc_ok_out_set(FALSE);
+    }
+}

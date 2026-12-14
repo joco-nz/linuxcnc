@@ -1,0 +1,29 @@
+# C1 mode-0 arc-ok synthesis. torch-on is driven directly because this test
+# exercises C1 in isolation, not the original state machine.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=fb depth=64
+loadrt sampler cfg=bf depth=64
+loadrt plasma_arc names=arc
+
+net arc-in streamer.0.pin.0 => arc.arc-voltage-in
+net torch  streamer.0.pin.1 => arc.torch-on
+net arc-ok arc.arc-ok-out      => sampler.0.pin.0
+net arc-v  arc.arc-voltage-out => sampler.0.pin.1
+
+setp arc.mode 0
+setp arc.arc-ok-low 50
+setp arc.arc-ok-high 100
+setp arc.ok-sample-counts 3
+setp arc.ok-sample-threshold 5
+setp arc.arc-lost-delay 0.005
+setp arc.arc-voltage-scale 1
+setp arc.arc-voltage-offset 0
+setp arc.target-volts 80
+
+addf streamer.0 servo
+addf arc        servo
+addf sampler.0  servo
+
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 30

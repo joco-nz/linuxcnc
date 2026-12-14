@@ -1,0 +1,24 @@
+# C1 arc-voltage chain vs the original plasmac arc-voltage output.
+# The same streamer pins drive both components in the same servo cycle.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=ffff depth=64
+loadrt sampler cfg=ff depth=64
+loadrt plasmac
+loadrt plasma_arc names=arc
+
+net arc-in      streamer.0.pin.0 => plasmac.arc-voltage-in      arc.arc-voltage-in
+net arc-offset  streamer.0.pin.1 => plasmac.arc-voltage-offset  arc.arc-voltage-offset
+net arc-scale   streamer.0.pin.2 => plasmac.arc-voltage-scale   arc.arc-voltage-scale
+net arc-lowpass streamer.0.pin.3 => plasmac.lowpass-frequency   arc.lowpass-frequency
+
+net baseline plasmac.arc-voltage-out => sampler.0.pin.0
+net candidate arc.arc-voltage-out    => sampler.0.pin.1
+
+addf streamer.0 servo
+addf plasmac    servo
+addf arc        servo
+addf sampler.0  servo
+
+loadusr -w halstreamer ../../common/scenarios/arc-voltage.txt
+start
+loadusr -w halsampler -t -n 20

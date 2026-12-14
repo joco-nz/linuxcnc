@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Check that plasma_arc.arc-voltage-out matches plasmac.arc-voltage-out."""
+
+import sys
+
+
+def main(path):
+    rows = 0
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 3:
+            continue
+        sample = int(fields[0])
+        baseline = float(fields[1])
+        candidate = float(fields[2])
+        rows += 1
+        if abs(baseline - candidate) > 1e-6:
+            print(
+                f"FAIL: sample {sample}: "
+                f"baseline={baseline:.6f} candidate={candidate:.6f}"
+            )
+            return 1
+
+    if rows == 0:
+        print("FAIL: no samples found")
+        return 2
+    print(f"PASS: {rows} arc-voltage samples match")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

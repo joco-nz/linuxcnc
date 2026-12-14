@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Check C9 resolution, scale, velocity, and feed-rate calculations."""
+
+import sys
+
+EXPECTED = {
+    "prog.res": 100.0,
+    "prog.offset-res": 100.0,
+    "prog.offset-scale": 1e-5,
+    "prog.velocity-scale": 100.0 / 60.0,
+    "prog.setup-velocity": 1000.0,
+    "prog.offset-velocity": 500.0,
+    "prog.probe-velocity": 1000.0,
+    "prog.thc-velocity": 20.0,
+    "prog.current-feed-rate": 120.0,
+    "prog.requested-feed-rate": 600.0,
+    "prog.adaptive-feed": 0.5,
+}
+
+
+def main(path):
+    found = {}
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if len(fields) < 5:
+            continue
+        name = fields[-1]
+        if name not in EXPECTED:
+            continue
+        try:
+            found[name] = float(fields[3])
+        except ValueError:
+            print(f"FAIL: cannot parse value for {name}: {line.strip()}")
+            return 2
+
+    failures = 0
+    for name, expected in EXPECTED.items():
+        if name not in found:
+            print(f"FAIL: missing pin {name}")
+            failures += 1
+            continue
+        actual = found[name]
+        if abs(actual - expected) > 1e-6:
+            print(f"FAIL: {name}: got {actual:.9g}, expected {expected:.9g}")
+            failures += 1
+
+    if failures:
+        return 1
+    print(f"PASS: {len(found)} C9 calculation pins match")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

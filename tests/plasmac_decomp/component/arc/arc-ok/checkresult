@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Check C1 mode-0 arc-ok assertion and loss."""
+
+import sys
+
+
+def main(path):
+    rows = 0
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 3:
+            continue
+        sample = int(fields[0])
+        arc_ok = int(float(fields[1]))
+        voltage = float(fields[2])
+        rows += 1
+
+        if 0 <= sample <= 4 and arc_ok != 0:
+            print(f"FAIL: sample {sample}: arc-ok before torch on")
+            return 1
+        if 8 <= sample <= 17:
+            if arc_ok != 1:
+                print(f"FAIL: sample {sample}: arc-ok did not assert")
+                return 1
+            if abs(voltage - 80) > 1e-6:
+                print(f"FAIL: sample {sample}: voltage {voltage:.6f} != 80")
+                return 1
+        if 25 <= sample <= 29:
+            if arc_ok != 0:
+                print(f"FAIL: sample {sample}: arc-ok did not drop")
+                return 1
+            if abs(voltage) > 1e-6:
+                print(f"FAIL: sample {sample}: voltage {voltage:.6f} != 0")
+                return 1
+
+    if rows != 30:
+        print(f"FAIL: expected 30 samples, got {rows}")
+        return 2
+    print("PASS: C1 arc-ok asserted and dropped with the expected timing")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))
