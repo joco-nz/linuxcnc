@@ -1,0 +1,23 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbbbb depth=64
+loadrt sampler cfg=bbbbs depth=64
+loadrt plasma_test_controller names=ctrl
+net rst streamer.0.pin.0 => ctrl.recovery-start
+net c7done streamer.0.pin.1 => ctrl.c7-done
+net c7comp streamer.0.pin.2 => ctrl.c7-recovery-complete
+net sstart streamer.0.pin.3 => ctrl.scribe-start
+net c8done streamer.0.pin.4 => ctrl.c8-done
+net c7start ctrl.c7-start => sampler.0.pin.0
+net c6rdone ctrl.c6-recovery-done => sampler.0.pin.1
+net c8start ctrl.c8-start => sampler.0.pin.2
+net done ctrl.facade-done => sampler.0.pin.3
+net st ctrl.state-out => sampler.0.pin.4
+setp ctrl.recovery-operation 2
+setp ctrl.c7-phase 25
+setp ctrl.c8-phase 22
+addf streamer.0 servo
+addf ctrl servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 5

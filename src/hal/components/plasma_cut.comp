@@ -73,6 +73,9 @@ pin in  real    y_offset_current            "current Y offset";
 pin in  bool    cornerlock_is_locked        "cornerlock active";
 pin in  bool    thc_active                  "THC active";
 pin in  bool    limit_paused                "THC soft limit reached";
+pin in  bool    consumable_change           "consumable change requested";
+pin in  bool    cut_recovery                "cut recovery requested";
+pin in  bool    recovery_done               "recovery component finished";
 pin in  bool    move_up                     "external THC up [mode 2]";
 pin in  bool    move_down                   "external THC down [mode 2]";
 
@@ -98,6 +101,8 @@ pin out bool    busy                        "cut sequence is active";
 pin out bool    done                        "cut sequence completed";
 pin out bool    failed                      "cut sequence failed";
 pin out sint    phase                       "mapped original plasmac state code";
+pin out sint    recovery_request            "0=none, 1=consumable change, 2=cut recovery";
+pin out bool    max_height_reached          "MAX_HEIGHT has reached Z=0";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -182,6 +187,8 @@ FUNCTION(_) {
         feed_hold_set(FALSE);
         cutting_set(FALSE);
         cut_height_last_set(z_offset_counts_in);
+        recovery_request_set(0);
+        max_height_reached_set(FALSE);
         if(mode == 2){
             state = CUT_MODE_2;
         }else{
@@ -350,8 +357,25 @@ FUNCTION(_) {
             z_offset_enable_set(TRUE);
             feed_hold_set(TRUE);
             torch_off_request_set(TRUE);
+            if(recovery_request != 0){
+                if(recovery_done){
+                    if(recovery_request == 2 && !consumable_change){
+                        recovery_request_set(0);
+                        state = (mode == 2) ? CUT_MODE_2 : CUT_MODE_01;
+                    }else{
+                        recovery_request_set(0);
+                        state = END_CUT;
+                    }
+                }
+                break;
+            }
             if(at_target(z_offset_counts_in, z_offset_current,
                          0, offset_res, offset_scale)){
+                max_height_reached_set(TRUE);
+                if((consumable_change || cut_recovery) && !recovery_done){
+                    recovery_request_set(consumable_change ? 1 : 2);
+                    break;
+                }
                 state = END_CUT;
             }else{
                 z_offset_counts_set(offset_move(z_offset_counts_in,

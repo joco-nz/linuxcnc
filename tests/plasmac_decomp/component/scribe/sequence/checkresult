@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+import sys
+
+def main(path):
+    rows=[]
+    for line in open(path, encoding='utf-8', errors='replace'):
+        f=line.split()
+        if len(f)>=5 and f[0].isdigit():
+            rows.append((int(f[0]), [int(float(x)) for x in f[1:5]]))
+    if len(rows)!=12:
+        print(f"FAIL: expected 12 rows, got {len(rows)}"); return 2
+    if rows[0][1] != [1,0,1,22]:
+        print(f"FAIL: sample 0 {rows[0][1]}"); return 1
+    if rows[4][1] != [1,1,1,22]:
+        print(f"FAIL: sample 4 expected scribe on {rows[4][1]}"); return 1
+    if rows[7][1] != [1,1,0,22]:
+        print(f"FAIL: sample 7 expected feed hold release {rows[7][1]}"); return 1
+    print("PASS: C8 scribe sequence")
+    return 0
+if __name__=='__main__': sys.exit(main(sys.argv[1]))

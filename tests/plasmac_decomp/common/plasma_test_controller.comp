@@ -96,8 +96,41 @@ pin out bool    facade_done                 "sequence complete";
 pin out bool    facade_failed               "sequence failed";
 pin out bool    arbiter_error               "more than one offset writer selected";
 
+/* RECOVERY / SCRIBE INTERFACE */
+pin in  bool    recovery_start              "start recovery operation";
+pin in  bool    recovery_abort              "abort recovery";
+pin in  sint    recovery_operation          "C7 operation";
+pin in  bool    c7_busy                     "C7 busy";
+pin in  bool    c7_done                     "C7 done";
+pin in  bool    c7_failed                   "C7 failed";
+pin in  sint    c7_phase                    "C7 phase";
+pin in  bool    c7_recovery_complete        "C7 recovery complete";
+pin in  bool    c7_thc_delay_reload         "C7 THC delay reload";
+pin in  sint    c7_z_offset_counts          "C7 Z counts";
+pin in  sint    c7_x_offset_counts          "C7 X counts";
+pin in  sint    c7_y_offset_counts          "C7 Y counts";
+pin in  bool    c7_z_offset_enable          "C7 Z enable";
+pin in  bool    c7_xy_offset_enable         "C7 XY enable";
+pin in  bool    c6_max_height_reached       "C6 max height reached";
+pin in  sint    c6_recovery_request         "C6 recovery request";
+pin out bool    c7_start                    "start C7";
+pin out bool    c7_abort                    "abort C7";
+pin out sint    c7_operation                "C7 operation";
+pin out bool    c6_recovery_done            "recovery done to C6";
+pin in  bool    scribe_start                "start scribe";
+pin in  bool    scribe_abort                "abort scribe";
+pin in  bool    c8_busy                     "C8 busy";
+pin in  bool    c8_done                     "C8 done";
+pin in  bool    c8_failed                   "C8 failed";
+pin in  sint    c8_phase                    "C8 phase";
+pin out bool    c8_start                    "start C8";
+pin out bool    c8_abort                    "abort C8";
+pin out bool    c6_recovery_done_latched    "unused";
+
 /* INTERNAL STATE */
 variable bool start_old;
+variable bool recovery_start_old;
+variable bool scribe_start_old;
 variable rtapi_sint arbiter_sources;
 
 ;;
@@ -112,6 +145,8 @@ typedef enum{
     F_ARC,
     F_PIERCE_DONE,
     F_CUT,
+    F_RECOVERY,
+    F_SCRIBE,
     F_DONE,
     F_ABORT,
 } facade_state_t;
@@ -120,8 +155,12 @@ facade_state_t state = F_IDLE;
 
 FUNCTION(_) {
     bool start_edge = cut_start && !start_old;
+    bool recovery_edge = recovery_start && !recovery_start_old;
+    bool scribe_edge = scribe_start && !scribe_start_old;
     bool use_c6 = FALSE;
     start_old = cut_start;
+    recovery_start_old = recovery_start;
+    scribe_start_old = scribe_start;
 
     /* one-cycle command pulses */
     c3_start_set(FALSE);
@@ -133,6 +172,11 @@ FUNCTION(_) {
     c6_start_set(FALSE);
     c6_abort_set(FALSE);
     c6_cut_end_set(FALSE);
+    c7_start_set(FALSE);
+    c7_abort_set(FALSE);
+    c8_start_set(FALSE);
+    c8_abort_set(FALSE);
+    c6_recovery_done_set(FALSE);
     c6_limit_paused_set(c2_limit_paused);
     c4_torch_off_set(c6_torch_off_request);
     c5_arc_established_set(c4_arc_established);
@@ -147,8 +191,29 @@ FUNCTION(_) {
         c4_abort_set(TRUE);
         c5_abort_set(TRUE);
         c6_abort_set(TRUE);
+        c7_abort_set(TRUE);
+        c8_abort_set(TRUE);
         c2_active_set(FALSE);
         facade_failed_set(TRUE);
+    }
+
+    if(recovery_edge){
+        facade_done_set(FALSE);
+        facade_failed_set(FALSE);
+        facade_busy_set(TRUE);
+        c7_operation_set(recovery_operation);
+        c7_start_set(TRUE);
+        if(recovery_operation == 2 || recovery_operation == 3){
+            c6_abort_set(TRUE);
+        }
+        state = F_RECOVERY;
+    }
+    if(scribe_edge){
+        facade_done_set(FALSE);
+        facade_failed_set(FALSE);
+        facade_busy_set(TRUE);
+        c8_start_set(TRUE);
+        state = F_SCRIBE;
     }
 
     if(start_edge || (cutting_start && state == F_IDLE)){
@@ -231,6 +296,31 @@ FUNCTION(_) {
         case F_PIERCE_DONE:
             break;
 
+        case F_RECOVERY:
+            if(c7_done){
+                if(c7_recovery_complete){
+                    c6_recovery_done_set(TRUE);
+                }
+                facade_done_set(TRUE);
+                facade_busy_set(FALSE);
+                state = F_DONE;
+            }
+            if(c7_failed){
+                state = F_ABORT;
+            }
+            break;
+
+        case F_SCRIBE:
+            if(c8_done){
+                facade_done_set(TRUE);
+                facade_busy_set(FALSE);
+                state = F_DONE;
+            }
+            if(c8_failed){
+                state = F_ABORT;
+            }
+            break;
+
         case F_ABORT:
             facade_busy_set(FALSE);
             if(start_edge){
@@ -258,6 +348,13 @@ FUNCTION(_) {
         z_offset_enable_set(c5_z_offset_enable);
         xy_offset_enable_set(c5_xy_offset_enable);
         if(c5_z_offset_enable) arbiter_sources += 1;
+    }else if(state == F_RECOVERY){
+        z_offset_counts_set(c7_z_offset_counts);
+        x_offset_counts_set(c7_x_offset_counts);
+        y_offset_counts_set(c7_y_offset_counts);
+        z_offset_enable_set(c7_z_offset_enable);
+        xy_offset_enable_set(c7_xy_offset_enable);
+        if(c7_z_offset_enable) arbiter_sources += 1;
     }else if(state == F_CUT || state == F_DONE){
         use_c6 = (mode == 2) ||
                  (c6_phase == 14) || (c6_phase == 15) ||
@@ -306,6 +403,12 @@ FUNCTION(_) {
             break;
         case F_CUT:
             state_out_set(c6_phase);
+            break;
+        case F_RECOVERY:
+            state_out_set(c7_phase);
+            break;
+        case F_SCRIBE:
+            state_out_set(c8_phase);
             break;
         case F_ABORT:
             state_out_set(15); /* MAX_HEIGHT */

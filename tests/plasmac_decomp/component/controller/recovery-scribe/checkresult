@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+import sys
+def main(path):
+    rows=[]
+    for line in open(path, encoding='utf-8', errors='replace'):
+        f=line.split()
+        if len(f)>=6 and f[0].isdigit():
+            rows.append((int(f[0]), [int(float(x)) for x in f[1:6]]))
+    if len(rows)!=5:
+        print(f"FAIL: expected 5 rows, got {len(rows)}"); return 2
+    exp={0:[1,0,0,0,25],1:[0,1,0,1,0],2:[0,0,1,0,22],3:[0,0,0,1,0]}
+    for i,e in exp.items():
+        if rows[i][1]!=e:
+            print(f"FAIL: sample {i}: {rows[i][1]} != {e}"); return 1
+    print("PASS: facade recovery/scribe sequencing")
+    return 0
+if __name__=='__main__': sys.exit(main(sys.argv[1]))

@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+import sys
+def main(path):
+    rows=[l.split() for l in open(path, encoding='utf-8', errors='replace')]
+    rows=[f for f in rows if len(f)>=6 and f[0].isdigit()]
+    if len(rows)!=3:
+        print(f"FAIL: expected 3 rows, got {len(rows)}"); return 2
+    for f in rows:
+        vals=[int(float(x)) for x in (f[1],f[2],f[3])]
+        if vals != [1,1,0] or abs(float(f[4])-0.5)>1e-6 or int(float(f[5]))!=19:
+            print(f"FAIL: unexpected paused-motion row {f}"); return 1
+    print("PASS: C7 paused motion")
+    return 0
+if __name__=='__main__': sys.exit(main(sys.argv[1]))

@@ -1,0 +1,125 @@
+component plasma_scribe "Air scribe arm/on delay sequence";
+
+description
+"""
+This is the C8 slice of the PlasmaC decomposition.
+
+C8 owns the original SCRIBING state: arm the scribe, wait for the arm
+feedback, turn the scribe on, wait for the on feedback, then release feed
+hold. Spotting remains in plasma_torch.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+pin in  bool    start                       "rising edge starts scribing";
+pin in  bool    abort                       "abort scribing";
+pin in  sint    tool                        "tool: 2=SCRIBE";
+pin in  bool    program_is_paused           "program is paused";
+pin in  real    scribe_arm_delay            "arm to on delay (seconds)";
+pin in  real    scribe_on_delay             "on to motion delay (seconds)";
+pin in  bool    scribe_arm_in               "scribe arm feedback";
+pin in  bool    scribe_on_in                "scribe on feedback";
+
+pin out bool    scribe_arm                  "arm the scribe";
+pin out bool    scribe_on                   "turn the scribe on";
+pin out bool    feed_hold                   "feed hold";
+pin out bool    busy                        "scribe sequence active";
+pin out bool    done                        "scribe sequence complete";
+pin out bool    failed                      "invalid tool";
+pin out sint    phase                       "mapped original state code (22=SCRIBING)";
+
+variable bool start_old;
+variable double scribe_arm_timer;
+variable double scribe_on_timer;
+
+;;
+
+typedef enum{
+    IDLE,
+    SCRIBING,
+} scribe_state_t;
+
+scribe_state_t state = IDLE;
+
+FUNCTION(_) {
+    bool start_edge = start && !start_old;
+    start_old = start;
+
+    done_set(FALSE);
+    failed_set(FALSE);
+
+    if(abort){
+        scribe_arm_set(FALSE);
+        scribe_on_set(FALSE);
+        feed_hold_set(FALSE);
+        busy_set(FALSE);
+        state = IDLE;
+    }
+
+    if(start_edge){
+        if(tool != 2){
+            failed_set(TRUE);
+            busy_set(FALSE);
+            done_set(TRUE);
+            state = IDLE;
+        }else{
+            scribe_arm_set(FALSE);
+            scribe_on_set(FALSE);
+            feed_hold_set(FALSE);
+            scribe_arm_timer = scribe_arm_delay;
+            scribe_on_timer = 0;
+            busy_set(TRUE);
+            state = SCRIBING;
+        }
+    }
+
+    switch(state){
+        case IDLE:
+            break;
+
+        case SCRIBING:
+            if(tool != 2){
+                scribe_arm_set(FALSE);
+                scribe_on_set(FALSE);
+                feed_hold_set(FALSE);
+                scribe_arm_timer = 0;
+                scribe_on_timer = 0;
+                busy_set(FALSE);
+                done_set(TRUE);
+                state = IDLE;
+            }else if(program_is_paused){
+                scribe_arm_set(FALSE);
+                scribe_on_set(FALSE);
+                feed_hold_set(FALSE);
+                scribe_arm_timer = scribe_arm_delay;
+                scribe_on_timer = 0;
+            }else{
+                scribe_arm_set(TRUE);
+                if(scribe_arm_timer > 0){
+                    feed_hold_set(TRUE);
+                    scribe_arm_timer -= fperiod;
+                    if(scribe_arm_timer < 0){
+                        scribe_arm_timer = 0;
+                    }
+                }else if(scribe_on_timer > 0){
+                    feed_hold_set(TRUE);
+                    scribe_on_timer -= fperiod;
+                    if(scribe_on_timer < 0){
+                        scribe_on_timer = 0;
+                    }
+                }else if(scribe_arm_in && scribe_arm_timer == 0 && !scribe_on){
+                    feed_hold_set(TRUE);
+                    scribe_on_timer = scribe_on_delay;
+                    scribe_on_set(TRUE);
+                }else if(scribe_on_in && scribe_on_timer == 0){
+                    feed_hold_set(FALSE);
+                }
+            }
+            break;
+    }
+
+    phase_set(state == SCRIBING ? 22 : 0);
+}

@@ -30,6 +30,12 @@ components:
   plasma_cut:
     order: 70
     status: implemented
+  plasma_recovery:
+    order: 80
+    status: implemented
+  plasma_scribe:
+    order: 85
+    status: implemented
   plasma_controller:
     order: 90
     status: planned

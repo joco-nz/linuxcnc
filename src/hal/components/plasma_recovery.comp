@@ -1,0 +1,438 @@
+component plasma_recovery "Consumable change, cut recovery, paused motion, and probe-test recovery";
+
+description
+"""
+This is the C7 slice of the PlasmaC decomposition.
+
+C7 owns the original CONSUMABLE_CHANGE_ON/OFF, CUT_RECOVERY_ON/OFF,
+PAUSED_MOTION, and PROBE_TEST states. It is a command/status component:
+C10-lite starts an operation, C7 owns the offset motion for that operation,
+and C10-lite arbitrates the final offset outputs.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* COMMAND INPUTS */
+pin in  bool    start                       "rising edge starts the selected operation";
+pin in  bool    abort                       "abort the active operation";
+pin in  sint    operation                   "0=consumable ON,1=consumable OFF,2=cut recovery ON,3=cut recovery OFF,4=paused motion,5=probe test";
+
+/* SHARED INPUTS */
+pin in  bool    sensor_active               "any breakaway/float/ohmic sensor active";
+pin in  bool    program_is_running           "program is running";
+pin in  bool    program_is_paused            "program is paused";
+pin in  bool    consumable_change            "consumable change request";
+pin in  bool    cut_recovery                 "cut recovery request";
+pin in  bool    laser_recovery_start        "start laser recovery alignment";
+pin in  sint    laser_x_offset               "laser recovery X offset";
+pin in  sint    laser_y_offset               "laser recovery Y offset";
+pin in  sint    x_offset                     "consumable/recovery X offset";
+pin in  sint    y_offset                     "consumable/recovery Y offset";
+pin in  real    xy_feed_rate                 "consumable change XY feed rate";
+pin in  real    cut_feed_rate                "cut feed rate";
+pin in  real    recovery_velocity            "cut recovery velocity";
+pin in  real    velocity_scale               "feed rate to velocity scale";
+pin in  real    offset_scale                 "offset scale";
+pin in  sint    offset_res                   "offset comparison resolution";
+pin in  sint    x_offset_counts_in           "current X offset counts";
+pin in  sint    y_offset_counts_in           "current Y offset counts";
+pin in  sint    z_offset_counts_in           "current Z offset counts";
+pin in  real    x_offset_current             "current X offset";
+pin in  real    y_offset_current             "current Y offset";
+pin in  real    z_offset_current             "current Z offset";
+pin in  real    paused_motion_speed          "paused motion speed multiplier";
+pin in  bool    torch_enable                 "torch enabled";
+pin in  bool    torch_pulse_start            "torch pulse request";
+pin in  bool    ohmic_test                   "ohmic test request";
+pin in  bool    ohmic_probe_enable           "ohmic probe enabled";
+pin in  bool    breakaway                    "breakaway switch";
+pin in  bool    float_switch                 "float switch";
+pin in  bool    ohmic_probe                  "ohmic probe input";
+pin in  real    puddle_jump_delay            "puddle jump delay (warning context)";
+pin in  real    puddle_jump_percent          "puddle jump percent (warning context)";
+pin in  bool    torch_pulse_done             "C4 pulse complete";
+pin in  bool    ohmic_test_done              "C4 ohmic test complete";
+pin in  bool    probe_test                   "probe test input";
+pin in  real    setup_velocity               "setup move velocity";
+pin in  sint    op_x_velocity                "offset probe X velocity";
+pin in  sint    op_y_velocity                "offset probe Y velocity";
+pin in  real    offset_probe_x               "offset probe X distance";
+pin in  real    offset_probe_y               "offset probe Y distance";
+pin in  bool    probe_testing                "probe test active";
+pin in  bool    probe_inhibit                "probe inhibit input";
+pin in  bool    probe_required               "probe required input";
+
+/* OUTPUTS */
+pin out sint    x_offset_counts              "requested X offset counts";
+pin out sint    y_offset_counts              "requested Y offset counts";
+pin out sint    z_offset_counts              "requested Z offset counts";
+pin out bool    z_offset_enable              "enable Z offsets";
+pin out bool    xy_offset_enable             "enable XY offsets";
+pin out bool    feed_hold                    "feed hold";
+pin out real    adaptive_feed                "adaptive feed";
+pin out bool    program_pause                "program pause pulse";
+pin out bool    program_resume               "program resume pulse";
+pin out bool    consumable_changing          "consumable changing indicator";
+pin out bool    cut_recovering               "cut recovering indicator";
+pin out sint    laser_recovery_state         "laser recovery state";
+pin out bool    paused_motion                "paused motion active";
+pin out bool    probe_inhibit_out            "probe inhibit output";
+pin out bool    probe_required_out           "probe required output";
+pin out bool    probe_testing_out            "probe testing output";
+pin out bool    ohmic_enable                 "ohmic enable request";
+pin out bool    torch_pulse_request          "torch pulse request to controller";
+pin out bool    ohmic_test_request           "ohmic test request to controller";
+pin out bool    thc_delay_reload             "reload THC delay after recovery";
+pin out bool    cut_recovery_complete        "cut recovery completed";
+pin out bool    busy                         "operation active";
+pin out bool    done                         "operation complete";
+pin out bool    failed                       "operation failed";
+pin out sint    phase                        "mapped original plasmac state code";
+
+/* INTERNAL STATE */
+variable bool start_old;
+variable bool error_message;
+variable bool laser_started;
+variable bool pulse_requested;
+variable bool ohmic_requested;
+variable double x_velocity;
+variable double y_velocity;
+variable double angle_x_y;
+variable rtapi_sint laser_x_target;
+variable rtapi_sint laser_y_target;
+
+;;
+
+#include <rtapi_math.h>
+
+typedef enum{
+    IDLE,
+    CONSUMABLE_CHANGE_ON,
+    CONSUMABLE_CHANGE_OFF,
+    CUT_RECOVERY_ON,
+    CUT_RECOVERY_OFF,
+    PAUSED_MOTION,
+    PROBE_TEST,
+} recovery_state_t;
+
+recovery_state_t state = IDLE;
+
+static rtapi_sint offset_move(rtapi_sint offset, rtapi_sint vel, rtapi_sint target){
+    if(offset - vel > target){
+        offset -= vel;
+    }else if(offset + vel < target){
+        offset += vel;
+    }else{
+        offset = target;
+    }
+    return offset;
+}
+
+static bool at_target(rtapi_sint counts, double current, rtapi_sint target,
+                      rtapi_sint res, double scale){
+    if(counts != target){
+        return false;
+    }
+    return (rtapi_sint)(current * res) == (rtapi_sint)(target * scale * res);
+}
+
+FUNCTION(_) {
+    bool start_edge = start && !start_old;
+    start_old = start;
+
+    program_pause_set(FALSE);
+    program_resume_set(FALSE);
+    done_set(FALSE);
+    thc_delay_reload_set(FALSE);
+    cut_recovery_complete_set(FALSE);
+    torch_pulse_request_set(FALSE);
+    ohmic_test_request_set(FALSE);
+
+    if(z_offset_enable == 0){
+        z_offset_enable_set(FALSE);
+    }
+    if(xy_offset_enable == 0){
+        xy_offset_enable_set(FALSE);
+    }
+
+    if(abort){
+        feed_hold_set(FALSE);
+        z_offset_enable_set(FALSE);
+        xy_offset_enable_set(FALSE);
+        ohmic_enable_set(FALSE);
+        busy_set(FALSE);
+        paused_motion_set(FALSE);
+        state = IDLE;
+    }
+
+    if(start_edge){
+        failed_set(FALSE);
+        done_set(FALSE);
+        thc_delay_reload_set(FALSE);
+        cut_recovery_complete_set(FALSE);
+        laser_recovery_state_set(0);
+        laser_started = FALSE;
+        pulse_requested = FALSE;
+        ohmic_requested = FALSE;
+        feed_hold_set(FALSE);
+        adaptive_feed_set(1);
+        z_offset_enable_set(FALSE);
+        xy_offset_enable_set(FALSE);
+        ohmic_enable_set(FALSE);
+        paused_motion_set(FALSE);
+        probe_inhibit_out_set(probe_inhibit);
+        probe_required_out_set(probe_required);
+        probe_testing_out_set(probe_testing);
+        error_message = FALSE;
+        busy_set(TRUE);
+        switch(operation){
+            case 0: state = CONSUMABLE_CHANGE_ON; break;
+            case 1: state = CONSUMABLE_CHANGE_OFF; break;
+            case 2: state = CUT_RECOVERY_ON; break;
+            case 3: state = CUT_RECOVERY_OFF; break;
+            case 4: state = PAUSED_MOTION; break;
+            case 5: state = PROBE_TEST; break;
+            default:
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+        }
+    }
+
+    switch(state){
+        case IDLE:
+            break;
+
+        case CONSUMABLE_CHANGE_ON:
+            xy_offset_enable_set(TRUE);
+            feed_hold_set(TRUE);
+            if(sensor_active){
+                if(!error_message){
+                    error_message = TRUE;
+                    rtapi_print_msg(RTAPI_MSG_ERR,
+                        "breakaway, float, or ohmic activated during consumable change, motion paused.\n");
+                }
+                break;
+            }
+            error_message = FALSE;
+            if(!consumable_changing){
+                if(x_offset == 0 && y_offset == 0){
+                    x_velocity = 0; y_velocity = 0;
+                }else if(x_offset == 0){
+                    x_velocity = 0; y_velocity = xy_feed_rate * velocity_scale;
+                }else if(y_offset == 0){
+                    x_velocity = xy_feed_rate * velocity_scale; y_velocity = 0;
+                }else{
+                    angle_x_y = atan2(y_offset, x_offset);
+                    x_velocity = fabs(xy_feed_rate * velocity_scale * cos(angle_x_y));
+                    y_velocity = fabs(xy_feed_rate * velocity_scale * sin(angle_x_y));
+                }
+                consumable_changing_set(TRUE);
+            }else{
+                if((at_target(x_offset_counts_in, x_offset_current, x_offset, offset_res, offset_scale) &&
+                   at_target(y_offset_counts_in, y_offset_current, y_offset, offset_res, offset_scale)) || !consumable_change){
+                    state = IDLE;
+                    busy_set(FALSE);
+                    done_set(TRUE);
+                }else if(consumable_change){
+                    if(x_velocity && x_offset_counts_in != x_offset){
+                        if(x_offset > 0){
+                            x_offset_counts_set(offset_move(x_offset_counts_in, (rtapi_sint)x_velocity, x_offset));
+                        }else{
+                            x_offset_counts_set(offset_move(x_offset_counts_in, (rtapi_sint)x_velocity, x_offset));
+                        }
+                    }
+                    if(y_velocity && y_offset_counts_in != y_offset){
+                        y_offset_counts_set(offset_move(y_offset_counts_in, (rtapi_sint)y_velocity, y_offset));
+                    }
+                }
+            }
+            break;
+
+        case CONSUMABLE_CHANGE_OFF:
+            xy_offset_enable_set(TRUE);
+            if(sensor_active){
+                if(!error_message){
+                    error_message = TRUE;
+                    rtapi_print_msg(RTAPI_MSG_ERR,
+                        "breakaway, float, or ohmic activated during consumable change, motion paused.\n");
+                }
+                break;
+            }
+            error_message = FALSE;
+            if(at_target(x_offset_counts_in, x_offset_current, 0, offset_res, offset_scale) &&
+               at_target(y_offset_counts_in, y_offset_current, 0, offset_res, offset_scale)){
+                consumable_changing_set(FALSE);
+                feed_hold_set(FALSE);
+                busy_set(FALSE);
+                done_set(TRUE);
+                state = IDLE;
+            }else{
+                if(x_velocity && x_offset_counts_in != 0){
+                    x_offset_counts_set(offset_move(x_offset_counts_in, (rtapi_sint)x_velocity, 0));
+                }
+                if(y_velocity && y_offset_counts_in != 0){
+                    y_offset_counts_set(offset_move(y_offset_counts_in, (rtapi_sint)y_velocity, 0));
+                }
+            }
+            break;
+
+        case CUT_RECOVERY_ON:
+            xy_offset_enable_set(TRUE);
+            if(program_is_running){
+                busy_set(FALSE);
+                done_set(TRUE);
+                state = IDLE;
+                break;
+            }
+            if(!cut_recovering){
+                cut_recovering_set(TRUE);
+                if(puddle_jump_delay || puddle_jump_percent != 100){
+                    rtapi_print_msg(RTAPI_MSG_ERR, "Puddle Jump is disabled during Cut Recovery.\n");
+                }
+            }
+            if(torch_pulse_start && torch_enable && !breakaway && !float_switch && !ohmic_probe){
+                feed_hold_set(TRUE);
+                torch_pulse_request_set(TRUE);
+                if(torch_pulse_done){
+                    feed_hold_set(FALSE);
+                }
+                break;
+            }
+            if(ohmic_test && ohmic_probe_enable){
+                feed_hold_set(TRUE);
+                ohmic_enable_set(TRUE);
+                ohmic_test_request_set(TRUE);
+                if(ohmic_test_done){
+                    ohmic_enable_set(FALSE);
+                    feed_hold_set(FALSE);
+                }
+                break;
+            }
+            if(laser_recovery_start && laser_recovery_state == 0){
+                laser_recovery_state_set(1);
+            }else if(laser_recovery_state == 1){
+                angle_x_y = atan2(laser_y_offset, laser_x_offset);
+                x_velocity = fabs(cut_feed_rate * velocity_scale * cos(angle_x_y));
+                y_velocity = fabs(cut_feed_rate * velocity_scale * sin(angle_x_y));
+                laser_x_target = x_offset_counts_in + laser_x_offset;
+                laser_y_target = y_offset_counts_in + laser_y_offset;
+                laser_recovery_state_set(2);
+            }else if(laser_recovery_state == 2){
+                if(x_offset_counts_in == laser_x_target &&
+                   y_offset_counts_in == laser_y_target){
+                    laser_recovery_state_set(3);
+                }else{
+                    if(x_offset_counts_in != laser_x_target){
+                        x_offset_counts_set(offset_move(x_offset_counts_in, (rtapi_sint)x_velocity, laser_x_target));
+                    }
+                    if(y_offset_counts_in != laser_y_target){
+                        y_offset_counts_set(offset_move(y_offset_counts_in, (rtapi_sint)y_velocity, laser_y_target));
+                    }
+                }
+            }else if(cut_recovery){
+                rtapi_sint xt = x_offset + laser_x_offset * (laser_recovery_state > 1);
+                rtapi_sint yt = y_offset + laser_y_offset * (laser_recovery_state > 1);
+                if(x_offset_counts_in != xt){
+                    x_offset_counts_set(offset_move(x_offset_counts_in, (rtapi_sint)recovery_velocity, xt));
+                }
+                if(y_offset_counts_in != yt){
+                    y_offset_counts_set(offset_move(y_offset_counts_in, (rtapi_sint)recovery_velocity, yt));
+                }
+            }else{
+                state = CUT_RECOVERY_OFF;
+            }
+            if(paused_motion_speed){
+                state = PAUSED_MOTION;
+            }
+            break;
+
+        case CUT_RECOVERY_OFF:
+            xy_offset_enable_set(TRUE);
+            angle_x_y = atan2(-y_offset_counts_in, -x_offset_counts_in);
+            if(program_is_running){
+                x_velocity = fabs(cut_feed_rate * velocity_scale * cos(angle_x_y));
+                y_velocity = fabs(cut_feed_rate * velocity_scale * sin(angle_x_y));
+            }else{
+                x_velocity = fabs(recovery_velocity * cos(angle_x_y));
+                y_velocity = fabs(recovery_velocity * sin(angle_x_y));
+            }
+            if(at_target(x_offset_counts_in, x_offset_current, 0, offset_res, offset_scale) &&
+               at_target(y_offset_counts_in, y_offset_current, 0, offset_res, offset_scale)){
+                laser_recovery_state_set(0);
+                if(cut_recovering){
+                    cut_recovering_set(FALSE);
+                    feed_hold_set(FALSE);
+                    thc_delay_reload_set(TRUE);
+                    cut_recovery_complete_set(cut_recovery);
+                }
+                busy_set(FALSE);
+                done_set(TRUE);
+                state = IDLE;
+            }else{
+                if(x_offset_counts_in != 0){
+                    x_offset_counts_set(offset_move(x_offset_counts_in, (rtapi_sint)x_velocity, 0));
+                }
+                if(y_offset_counts_in != 0){
+                    y_offset_counts_set(offset_move(y_offset_counts_in, (rtapi_sint)y_velocity, 0));
+                }
+            }
+            break;
+
+        case PAUSED_MOTION:
+            if(paused_motion_speed){
+                paused_motion_set(TRUE);
+                adaptive_feed_set(paused_motion_speed);
+                program_resume_set(TRUE);
+                feed_hold_set(FALSE);
+            }else if(program_is_running){
+                program_pause_set(TRUE);
+                feed_hold_set(TRUE);
+                adaptive_feed_set(1);
+            }else if(program_is_paused && feed_hold){
+                paused_motion_set(FALSE);
+                state = CUT_RECOVERY_ON;
+            }
+            break;
+
+        case PROBE_TEST:
+            z_offset_enable_set(TRUE);
+            if(!probe_test){
+                if(z_offset_counts_in != 0){
+                    z_offset_counts_set(offset_move(z_offset_counts_in, (rtapi_sint)setup_velocity, 0));
+                }
+                if((offset_probe_x || offset_probe_y) &&
+                   (x_offset_counts_in || y_offset_counts_in)){
+                    if(x_offset_counts_in != 0){
+                        x_offset_counts_set(offset_move(x_offset_counts_in, op_x_velocity, 0));
+                    }
+                    if(y_offset_counts_in != 0){
+                        y_offset_counts_set(offset_move(y_offset_counts_in, op_y_velocity, 0));
+                    }
+                }
+                if(z_offset_counts_in == 0 && x_offset_counts_in == 0 && y_offset_counts_in == 0){
+                    probe_inhibit_out_set(FALSE);
+                    probe_testing_out_set(FALSE);
+                    probe_required_out_set(TRUE);
+                    busy_set(FALSE);
+                    done_set(TRUE);
+                    state = IDLE;
+                }
+            }
+            break;
+    }
+
+    switch(state){
+        case CONSUMABLE_CHANGE_ON: phase_set(23); break;
+        case CONSUMABLE_CHANGE_OFF: phase_set(24); break;
+        case CUT_RECOVERY_ON: phase_set(25); break;
+        case CUT_RECOVERY_OFF: phase_set(26); break;
+        case PAUSED_MOTION: phase_set(19); break;
+        case PROBE_TEST: phase_set(21); break;
+        default: phase_set(0); break;
+    }
+}
