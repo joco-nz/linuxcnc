@@ -59,6 +59,8 @@ tests/plasmac_decomp/
 │   ├── controller/       # test-only C10-lite sequencing/mux
 │   └── thc/              # C2 plasma_thc: PID, locks, override, limits
 ├── differential/
+│   ├── recovery/         # C7 expected-trace recovery sequence
+│   ├── scribe/           # C8 expected-trace scribe sequence
 │   ├── smoke/            # baseline-vs-baseline; must always pass
 │   ├── mode0/            # C1 arc voltage vs baseline plasmac
 │   └── audit/            # baseline captures for LA-01..LA-05

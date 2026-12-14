@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""LA-03 baseline: target_total/count leak across cuts is intentionally preserved."""
+import sys
+rows=[]
+for l in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=l.split()
+    if len(f)>=3 and f[0].isdigit():
+        rows.append((int(f[0]), float(f[1]), int(float(f[2]))))
+if len(rows)!=12:
+    print(f"FAIL: expected 12 rows, got {len(rows)}"); sys.exit(2)
+# Second cut starts at sample 6; old two samples of 10 leak into the third sample of 20.
+if abs(rows[6][1] - 40.0/3.0) > 1e-4:
+    print(f"FAIL: LA-03 baseline changed: target_volts={rows[6][1]}, expected 13.333333"); sys.exit(1)
+if rows[11][1] != 0.0:
+    print(f"FAIL: target_volts not cleared on END_CUT: {rows[11]}"); sys.exit(1)
+print("PASS: LA-03 target-total leakage baseline")
