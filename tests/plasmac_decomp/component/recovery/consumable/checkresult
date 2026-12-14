@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+import sys
+rows=[l.split() for l in open(sys.argv[1], encoding='utf-8', errors='replace')]
+rows=[f for f in rows if len(f)>=4 and f[0].isdigit()]
+if len(rows)!=3:
+    print(f"FAIL: expected 3 rows, got {len(rows)}"); sys.exit(2)
+if [f[1] for f in rows] != ['1','1','1']:
+    print(f"FAIL: consumable_changing not preserved: {rows}"); sys.exit(1)
+if [f[2] for f in rows] != ['0','1','0']:
+    print(f"FAIL: unexpected done sequence: {rows}"); sys.exit(1)
+print("PASS: C7 consumable change baseline")

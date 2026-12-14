@@ -173,20 +173,18 @@ FUNCTION(_) {
         done_set(FALSE);
         thc_delay_reload_set(FALSE);
         cut_recovery_complete_set(FALSE);
-        laser_recovery_state_set(0);
         laser_started = FALSE;
         pulse_requested = FALSE;
         ohmic_requested = FALSE;
-        feed_hold_set(FALSE);
-        adaptive_feed_set(1);
-        z_offset_enable_set(FALSE);
-        xy_offset_enable_set(FALSE);
-        ohmic_enable_set(FALSE);
-        paused_motion_set(FALSE);
-        probe_inhibit_out_set(probe_inhibit);
-        probe_required_out_set(probe_required);
-        probe_testing_out_set(probe_testing);
         error_message = FALSE;
+        if(operation == 2){
+            laser_recovery_state_set(0);
+        }
+        if(operation == 5){
+            probe_inhibit_out_set(probe_inhibit);
+            probe_required_out_set(probe_required);
+            probe_testing_out_set(probe_testing);
+        }
         busy_set(TRUE);
         switch(operation){
             case 0: state = CONSUMABLE_CHANGE_ON; break;

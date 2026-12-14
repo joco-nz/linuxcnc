@@ -63,7 +63,9 @@ FUNCTION(_) {
         if(tool != 2){
             failed_set(TRUE);
             busy_set(FALSE);
-            done_set(TRUE);
+            scribe_arm_set(FALSE);
+            scribe_on_set(FALSE);
+            feed_hold_set(FALSE);
             state = IDLE;
         }else{
             scribe_arm_set(FALSE);

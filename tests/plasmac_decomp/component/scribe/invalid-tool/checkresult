@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+import sys
+rows=[l.split() for l in open(sys.argv[1], encoding='utf-8', errors='replace')]
+rows=[f for f in rows if len(f)>=4 and f[0].isdigit()]
+if len(rows)!=2:
+    print(f"FAIL: expected 2 rows, got {len(rows)}"); sys.exit(2)
+if rows[0][1:4] != ['1','0','0']:
+    print(f"FAIL: expected failed/not-done/not-busy, got {rows[0]}"); sys.exit(1)
+print("PASS: C8 invalid tool rejected")

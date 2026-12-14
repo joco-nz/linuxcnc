@@ -1,0 +1,23 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=b depth=32
+loadrt sampler cfg=bbs depth=32
+loadrt plasma_recovery names=rec
+net start streamer.0.pin.0 => rec.start
+net cc rec.consumable-changing => sampler.0.pin.0
+net done rec.done => sampler.0.pin.1
+net phase rec.phase => sampler.0.pin.2
+setp rec.operation 0
+setp rec.consumable-change 1
+setp rec.sensor-active 0
+setp rec.x-offset 0
+setp rec.y-offset 0
+setp rec.xy-feed-rate 100
+setp rec.velocity-scale 1
+setp rec.offset-scale 1
+setp rec.offset-res 1
+addf streamer.0 servo
+addf rec servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 3

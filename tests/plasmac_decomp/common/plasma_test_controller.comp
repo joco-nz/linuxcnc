@@ -113,6 +113,7 @@ pin in  bool    c7_z_offset_enable          "C7 Z enable";
 pin in  bool    c7_xy_offset_enable         "C7 XY enable";
 pin in  bool    c6_max_height_reached       "C6 max height reached";
 pin in  sint    c6_recovery_request         "C6 recovery request";
+pin in  bool    consumable_change           "consumable change request";
 pin out bool    c7_start                    "start C7";
 pin out bool    c7_abort                    "abort C7";
 pin out sint    c7_operation                "C7 operation";
@@ -125,13 +126,13 @@ pin in  bool    c8_failed                   "C8 failed";
 pin in  sint    c8_phase                    "C8 phase";
 pin out bool    c8_start                    "start C8";
 pin out bool    c8_abort                    "abort C8";
-pin out bool    c6_recovery_done_latched    "unused";
 
 /* INTERNAL STATE */
 variable bool start_old;
 variable bool recovery_start_old;
 variable bool scribe_start_old;
 variable rtapi_sint arbiter_sources;
+variable rtapi_sint auto_recovery_request;
 
 ;;
 
@@ -146,6 +147,7 @@ typedef enum{
     F_PIERCE_DONE,
     F_CUT,
     F_RECOVERY,
+    F_RECOVERY_WAIT,
     F_SCRIBE,
     F_DONE,
     F_ABORT,
@@ -201,6 +203,7 @@ FUNCTION(_) {
         facade_done_set(FALSE);
         facade_failed_set(FALSE);
         facade_busy_set(TRUE);
+        auto_recovery_request = 0;
         c7_operation_set(recovery_operation);
         c7_start_set(TRUE);
         if(recovery_operation == 2 || recovery_operation == 3){
@@ -216,6 +219,16 @@ FUNCTION(_) {
         state = F_SCRIBE;
     }
 
+    if(c6_recovery_request != 0 && state != F_RECOVERY &&
+       state != F_RECOVERY_WAIT && !recovery_edge){
+        auto_recovery_request = c6_recovery_request;
+        c7_operation_set(c6_recovery_request == 1 ? 0 : 2);
+        c7_start_set(TRUE);
+        facade_done_set(FALSE);
+        facade_busy_set(TRUE);
+        state = F_RECOVERY;
+    }
+
     if(start_edge || (cutting_start && state == F_IDLE)){
         facade_done_set(FALSE);
         facade_failed_set(FALSE);
@@ -223,6 +236,7 @@ FUNCTION(_) {
         c2_active_set(FALSE);
         c2_enable_set(FALSE);
         c4_operation_set(0);
+        auto_recovery_request = 0;
         c6_cut_end_set(FALSE);
         c3_start_set(TRUE);
         state = F_PROBE;
@@ -298,15 +312,39 @@ FUNCTION(_) {
 
         case F_RECOVERY:
             if(c7_done){
-                if(c7_recovery_complete){
+                if(auto_recovery_request == 1 && c7_operation == 0){
+                    if(consumable_change){
+                        state = F_RECOVERY_WAIT;
+                    }else{
+                        c7_operation_set(1);
+                        c7_start_set(TRUE);
+                    }
+                }else if(auto_recovery_request == 1 && c7_operation == 1){
                     c6_recovery_done_set(TRUE);
+                    auto_recovery_request = 0;
+                    facade_done_set(TRUE);
+                    facade_busy_set(FALSE);
+                    state = F_DONE;
+                }else{
+                    if(c7_recovery_complete){
+                        c6_recovery_done_set(TRUE);
+                    }
+                    auto_recovery_request = 0;
+                    facade_done_set(TRUE);
+                    facade_busy_set(FALSE);
+                    state = F_DONE;
                 }
-                facade_done_set(TRUE);
-                facade_busy_set(FALSE);
-                state = F_DONE;
             }
             if(c7_failed){
                 state = F_ABORT;
+            }
+            break;
+
+        case F_RECOVERY_WAIT:
+            if(!consumable_change){
+                c7_operation_set(1);
+                c7_start_set(TRUE);
+                state = F_RECOVERY;
             }
             break;
 
@@ -348,7 +386,7 @@ FUNCTION(_) {
         z_offset_enable_set(c5_z_offset_enable);
         xy_offset_enable_set(c5_xy_offset_enable);
         if(c5_z_offset_enable) arbiter_sources += 1;
-    }else if(state == F_RECOVERY){
+    }else if(state == F_RECOVERY || state == F_RECOVERY_WAIT){
         z_offset_counts_set(c7_z_offset_counts);
         x_offset_counts_set(c7_x_offset_counts);
         y_offset_counts_set(c7_y_offset_counts);
@@ -405,6 +443,7 @@ FUNCTION(_) {
             state_out_set(c6_phase);
             break;
         case F_RECOVERY:
+        case F_RECOVERY_WAIT:
             state_out_set(c7_phase);
             break;
         case F_SCRIBE:
