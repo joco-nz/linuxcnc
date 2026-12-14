@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""C1 THC sample window: average is valid only when the whole window is stable."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 4:
+            continue
+        rows.append((int(fields[0]), float(fields[1]), int(float(fields[2])),
+                     float(fields[3])))
+
+    if len(rows) != 12:
+        print(f"FAIL: expected 12 samples, got {len(rows)}")
+        return 2
+
+    for sample, average, valid, voltage in rows:
+        if 2 <= sample <= 5 or 9 <= sample <= 11:
+            if valid != 1 or abs(average - 80) > 1e-6:
+                print(
+                    f"FAIL: sample {sample}: expected valid average 80, "
+                    f"got valid={valid} average={average}"
+                )
+                return 1
+        if 6 <= sample <= 8:
+            if valid != 0 or abs(average) > 1e-6:
+                print(
+                    f"FAIL: sample {sample}: expected invalid zero average, "
+                    f"got valid={valid} average={average}"
+                )
+                return 1
+        if sample != 6 and abs(voltage - 80) > 1e-6:
+            print(f"FAIL: sample {sample}: unexpected voltage {voltage}")
+            return 1
+
+    print("PASS: C1 THC average validity window")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

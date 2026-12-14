@@ -37,18 +37,23 @@ pin in  real    arc_ok_low                  "minimum voltage for arc ok [mode 0]
 pin in  real    arc_ok_high                 "maximum voltage for arc ok [mode 0]";
 pin in  sint    ok_sample_counts = 10       "number of valid samples required for arc ok [mode 0]";
 pin in  real    ok_sample_threshold = 10    "maximum arc voltage deviation for arc ok [mode 0]";
+pin in  sint    thc_sample_counts = 50      "number of samples used for the THC voltage average";
+pin in  real    thc_sample_threshold = 1    "maximum deviation for a valid THC voltage average";
 pin in  real    target_volts                "target voltage used when maintaining arc ok";
 pin in  real    arc_lost_delay              "arc lost delay during a cut (seconds)";
 
 /* OUTPUT PINS */
 pin out real    arc_voltage_out             "filtered and scaled arc voltage";
 pin out bool    arc_ok_out                  "arc is ok";
+pin out real    arc_voltage_average         "average of the last THC sample window";
+pin out bool    arc_voltage_average_valid   "THC sample window is stable around the current voltage";
 
 /* INTERNAL STATE */
 variable double arc_voltage_raw;
 variable int    arc_voltage_buffer_index;
 variable double arc_lost_timer;
 variable rtapi_sint ok_sampler_samples;
+variable rtapi_sint thc_sampler_samples;
 
 ;;
 
@@ -77,6 +82,34 @@ int read_arc_voltage_errors(rtapi_sint size, int index, double target, double th
     return errors;
 }
 
+/* Average the last `size` samples, but only if every sample is inside
+ * target +/- threshold. Returns 0 if the window is not stable. */
+int read_arc_voltage_average(rtapi_sint size, int index, double target,
+                             double threshold, double *average){
+    int reads = 0;
+    double sum = 0;
+
+    while(reads < size){
+        double value = arc_voltage_buffer[index];
+        if(value < target - threshold || value > target + threshold){
+            return 0;
+        }
+        sum += value;
+        if(index == 0){
+            index = BUFFERSIZE - 1;
+        }else{
+            index--;
+        }
+        reads++;
+    }
+
+    if(reads == 0){
+        return 0;
+    }
+    *average = sum / reads;
+    return 1;
+}
+
 FUNCTION(_) {
     /* clamp the requested sample count to the ring buffer */
     if(ok_sample_counts < 1){
@@ -85,6 +118,14 @@ FUNCTION(_) {
         ok_sampler_samples = BUFFERSIZE;
     }else{
         ok_sampler_samples = ok_sample_counts;
+    }
+
+    if(thc_sample_counts < 1){
+        thc_sampler_samples = 1;
+    }else if(thc_sample_counts > BUFFERSIZE){
+        thc_sampler_samples = BUFFERSIZE;
+    }else{
+        thc_sampler_samples = thc_sample_counts;
     }
 
     /* filtered and scaled arc voltage */
@@ -102,12 +143,29 @@ FUNCTION(_) {
     }
 
     if(torch_on){
+        int previous;
+        double average;
+
         /* add the current voltage to the ring buffer */
         arc_voltage_buffer[arc_voltage_buffer_index] = arc_voltage_out;
         if(arc_voltage_buffer_index == BUFFERSIZE - 1){
             arc_voltage_buffer_index = 0;
         }else{
             arc_voltage_buffer_index++;
+        }
+
+        previous = (arc_voltage_buffer_index == 0)
+            ? BUFFERSIZE - 1
+            : arc_voltage_buffer_index - 1;
+
+        if(read_arc_voltage_average(thc_sampler_samples, previous,
+                                    arc_voltage_out,
+                                    thc_sample_threshold, &average)){
+            arc_voltage_average_set(average);
+            arc_voltage_average_valid_set(TRUE);
+        }else{
+            arc_voltage_average_set(0);
+            arc_voltage_average_valid_set(FALSE);
         }
 
         if(mode > 0){
@@ -121,10 +179,6 @@ FUNCTION(_) {
                 arc_ok_out_set(FALSE);
             }
         }else{
-            int previous = (arc_voltage_buffer_index == 0)
-                ? BUFFERSIZE - 1
-                : arc_voltage_buffer_index - 1;
-
             if(!arc_ok_out){
                 /* require a stable voltage in the arc-ok window */
                 if(arc_voltage_out >= arc_ok_low &&
@@ -151,5 +205,7 @@ FUNCTION(_) {
     }else{
         arc_lost_timer = arc_lost_delay;
         arc_ok_out_set(FALSE);
+        arc_voltage_average_set(0);
+        arc_voltage_average_valid_set(FALSE);
     }
 }

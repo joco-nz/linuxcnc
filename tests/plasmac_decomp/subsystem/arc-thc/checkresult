@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""C1+C2 subsystem: filtered arc voltage drives the THC P term."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 4:
+            continue
+        rows.append((int(fields[0]), float(fields[1]), float(fields[2]),
+                     float(fields[3])))
+
+    if len(rows) != 4:
+        print(f"FAIL: expected 4 samples, got {len(rows)}")
+        return 2
+
+    for index, (sample, voltage, z, pid) in enumerate(rows):
+        expected_z = 200 * (index + 1)
+        if abs(voltage - 80) > 1e-6:
+            print(f"FAIL: sample {sample}: arc voltage {voltage} != 80")
+            return 1
+        if abs(z - expected_z) > 1e-6 or abs(pid - 200) > 1e-6:
+            print(
+                f"FAIL: sample {sample}: expected z={expected_z} pid=200, "
+                f"got z={z} pid={pid}"
+            )
+            return 1
+
+    print("PASS: C1 -> C2 arc-voltage P-term")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

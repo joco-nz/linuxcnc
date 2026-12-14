@@ -1,0 +1,206 @@
+component plasma_thc "Torch height control: PID, cornerlock, voidlock, and height override";
+
+description
+"""
+This is the C2 slice of the PlasmaC decomposition.
+
+C2 owns the THC behavior that was embedded in the `CUT_MODE_01`/`CUT_MODE_2`
+cases of `plasmac.comp`: the voltage PID, cornerlock, voidlock, height
+override, and the Z soft-limit check.
+
+This slice deliberately preserves the original PID law. In particular,
+`pid-i-gain` is still applied as a per-period term rather than an accumulated
+integral term (audit finding LA-02). A separate change can make it a true
+integral controller after the baseline is locked down.
+
+C2 is a command/status component. `active` means the cut mode is running;
+`enable` means THC is allowed. C6 supplies the target voltage and feed-rate
+context. C10 arbitrates the Z offset write.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* INPUT PINS */
+pin in  bool    active                      "cut mode is active";
+pin in  bool    enable                      "THC is enabled";
+pin in  real    arc_voltage                 "filtered arc voltage from plasma_arc";
+pin in  real    target_volts                "target arc voltage from plasma_cut";
+pin in  real    pid_p_gain                  "proportional gain";
+pin in  real    pid_i_gain                  "integral gain (original non-accumulating law)";
+pin in  real    pid_d_gain                  "derivative gain";
+pin in  real    thc_threshold               "voltage change threshold";
+pin in  real    thc_velocity                "maximum THC velocity (counts per period)";
+pin in  real    current_velocity            "current machine velocity";
+pin in  real    requested_feed_rate         "requested feed rate";
+pin in  bool    cornerlock_enable           "enable cornerlock";
+pin in  real    cornerlock_threshold        "cornerlock threshold, percent of requested feed";
+pin in  bool    voidlock_enable             "enable voidlock";
+pin in  sint    voidlock_slope              "voidlock slope, volts per second";
+pin in  sint    voidlock_on_cycles          "cycles to activate voidlock";
+pin in  sint    voidlock_off_cycles         "cycles to deactivate voidlock";
+pin in  real    height_override             "height override adjustment (volts)";
+pin in  real    height_per_volt             "torch height change per volt";
+pin in  real    offset_scale                "offset scale";
+pin in  sint    res                         "validated resolution";
+pin in  sint    offset_min                  "minimum Z offset count";
+pin in  sint    offset_max                  "maximum Z offset count";
+pin in  sint    z_offset_counts_in          "current Z offset count";
+pin in  real    setup_velocity              "height override velocity (counts per period)";
+
+/* OUTPUT PINS */
+pin out sint    z_offset_counts             "requested Z offset count";
+pin out bool    z_offset_enable             "enable Z offsets";
+pin out bool    thc_active                  "THC is actively controlling height";
+pin out bool    cornerlock_is_locked        "cornerlock is active";
+pin out bool    voidlock_is_locked          "voidlock is active";
+pin out bool    led_up                      "THC moving up indicator";
+pin out bool    led_down                    "THC moving down indicator";
+pin out bool    limit_paused                "Z soft limit reached";
+pin out real    pid_output                  "last PID output (diagnostic)";
+
+/* INTERNAL STATE */
+variable double pid_error_now;
+variable double pid_error_old;
+variable double last_arc_voltage;
+variable rtapi_sint height_ovr_counts;
+variable double height_ovr_old;
+variable double voidlock_threshold;
+variable double voidlock_change;
+variable rtapi_sint voidlock_on_count;
+variable rtapi_sint voidlock_off_count;
+variable bool limit_latched;
+
+;;
+
+#include <rtapi_math.h>
+
+FUNCTION(_) {
+    double output = 0;
+    bool limited = FALSE;
+
+    if(!active){
+        z_offset_counts_set(0);
+        z_offset_enable_set(FALSE);
+        thc_active_set(FALSE);
+        cornerlock_is_locked_set(FALSE);
+        voidlock_is_locked_set(FALSE);
+        led_up_set(FALSE);
+        led_down_set(FALSE);
+        pid_output_set(0);
+        height_ovr_counts = 0;
+        height_ovr_old = 0;
+        voidlock_on_count = 0;
+        voidlock_off_count = 0;
+        limit_latched = FALSE;
+        return;
+    }
+
+    z_offset_enable_set(TRUE);
+    z_offset_counts_set(z_offset_counts_in);
+
+    /* cornerlock */
+    if(cornerlock_enable){
+        if(current_velocity * 60 <
+           requested_feed_rate * cornerlock_threshold * 0.01){
+            cornerlock_is_locked_set(TRUE);
+        }else if(cornerlock_is_locked &&
+                 current_velocity * 60 > requested_feed_rate * 0.99){
+            cornerlock_is_locked_set(FALSE);
+        }
+    }else{
+        cornerlock_is_locked_set(FALSE);
+    }
+
+    /* voidlock */
+    if(voidlock_enable){
+        voidlock_threshold = voidlock_slope * voidlock_on_cycles * fperiod;
+        voidlock_change = fabs(arc_voltage - last_arc_voltage);
+        last_arc_voltage = arc_voltage;
+
+        if(voidlock_change > voidlock_threshold){
+            if(voidlock_on_count >= voidlock_on_cycles){
+                voidlock_off_count = 0;
+                voidlock_is_locked_set(TRUE);
+            }else{
+                voidlock_on_count += 1;
+            }
+        }else if(voidlock_is_locked){
+            voidlock_off_count += 1;
+        }else{
+            voidlock_on_count = 0;
+        }
+
+        if(voidlock_is_locked && voidlock_off_count >= voidlock_off_cycles){
+            voidlock_is_locked_set(FALSE);
+        }
+    }else{
+        voidlock_is_locked_set(FALSE);
+        voidlock_on_count = 0;
+        last_arc_voltage = arc_voltage;
+    }
+
+    if(target_volts != 0){
+        if(fabs(height_override - height_ovr_old) > 0.005){
+            height_ovr_counts -=
+                (height_override - height_ovr_old) * height_per_volt / offset_scale;
+            height_ovr_old = height_override;
+        }else if(height_ovr_counts != 0){
+            rtapi_sint velocity = (rtapi_sint)setup_velocity;
+            if(velocity < height_ovr_counts){
+                z_offset_counts_set(z_offset_counts_in - velocity);
+                height_ovr_counts -= velocity;
+            }else{
+                z_offset_counts_set(z_offset_counts_in - height_ovr_counts);
+                height_ovr_counts = 0;
+            }
+        }else if(enable && !cornerlock_is_locked && !voidlock_is_locked){
+            double velocity = thc_velocity < 1 ? 1 : thc_velocity;
+
+            pid_error_now = (target_volts + height_override - arc_voltage) * 0.1;
+            if(fabs(pid_error_now) < fabs(thc_threshold * 0.1)){
+                pid_error_now = 0;
+            }
+
+            output = pid_error_now * pid_p_gain * res;
+            output += pid_error_now * pid_i_gain * res * fperiod;
+            output += (pid_error_now - pid_error_old) * pid_d_gain * res / fperiod;
+            pid_error_old = pid_error_now;
+
+            if(output > velocity){
+                output = velocity;
+            }else if(output < -velocity){
+                output = -velocity;
+            }
+
+            if(z_offset_counts_in + output <= offset_min ||
+               z_offset_counts_in + output >= offset_max){
+                output = 0;
+                limited = TRUE;
+            }else{
+                z_offset_counts_set(z_offset_counts_in + output);
+            }
+        }
+    }
+
+    if(limited){
+        limit_latched = TRUE;
+    }
+    thc_active_set(enable && !cornerlock_is_locked && !voidlock_is_locked &&
+                   target_volts != 0 && !limit_latched);
+    limit_paused_set(limit_latched);
+
+    pid_output_set(output);
+    if(output > 0){
+        led_up_set(TRUE);
+        led_down_set(FALSE);
+    }else if(output < 0){
+        led_up_set(FALSE);
+        led_down_set(TRUE);
+    }else{
+        led_up_set(FALSE);
+        led_down_set(FALSE);
+    }
+}

@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""C2 height override baseline.
+
+This preserves the original behavior: a positive override change creates a
+negative count adjustment, but the current code applies a negative difference
+in one cycle instead of stepping it. Documented here so a later fix is an
+explicit behavior change.
+"""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 2:
+            continue
+        rows.append((int(fields[0]), int(float(fields[1]))))
+
+    if len(rows) != 15:
+        print(f"FAIL: expected 15 samples, got {len(rows)}")
+        return 2
+
+    for sample, z in rows[:3]:
+        if z != 0:
+            print(f"FAIL: sample {sample}: expected z=0, got {z}")
+            return 1
+
+    for sample, z in rows[3:]:
+        if z != 10000:
+            print(f"FAIL: sample {sample}: expected the baseline z=10000, got {z}")
+            return 1
+
+    print("PASS: C2 height-override baseline")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

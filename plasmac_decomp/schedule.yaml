@@ -1,0 +1,123 @@
+# PlasmaC decomposition execution schedule.
+#
+# This is the contract the tests and the eventual C10 controller must honour.
+# `order` is the required addf order within the servo thread. Lower numbers
+# execute first. A producer listed before a consumer can be sampled by that
+# consumer in the same servo cycle unless the edge is marked next-cycle.
+
+version: 1
+thread: servo
+
+components:
+  plasma_arc:
+    order: 10
+    status: implemented
+  plasma_program:
+    order: 20
+    status: partial
+  plasma_probe:
+    order: 30
+    status: planned
+  plasma_torch:
+    order: 40
+    status: implemented
+  plasma_pierce:
+    order: 50
+    status: implemented
+  plasma_thc:
+    order: 60
+    status: implemented
+  plasma_cut:
+    order: 70
+    status: planned
+  plasma_controller:
+    order: 90
+    status: planned
+
+edges:
+  # Arc signal chain
+  - from: plasma_arc.arc-voltage-out
+    to: plasma_thc.arc-voltage
+    latency: same-cycle
+  - from: plasma_arc.arc-voltage-out
+    to: plasma_cut.arc-voltage
+    latency: same-cycle
+  - from: plasma_arc.arc-voltage-average
+    to: plasma_cut.arc-voltage-average
+    latency: same-cycle
+  - from: plasma_arc.arc-ok-out
+    to: plasma_torch.arc-ok-in
+    latency: same-cycle
+  - from: plasma_torch.torch-on
+    to: plasma_arc.torch-on
+    latency: next-cycle
+
+  # Torch to pierce handshake
+  - from: plasma_torch.arc-established
+    to: plasma_pierce.arc-established
+    latency: same-cycle
+
+  # Probe targets feed pierce and cut
+  - from: plasma_probe.pierce-target
+    to: plasma_pierce.pierce-target
+    latency: same-cycle
+  - from: plasma_probe.pierce-end-target
+    to: plasma_pierce.pierce-end-target
+    latency: same-cycle
+  - from: plasma_probe.puddle-jump-target
+    to: plasma_pierce.puddle-jump-target
+    latency: same-cycle
+  - from: plasma_probe.cut-target
+    to: plasma_pierce.cut-target
+    latency: same-cycle
+  - from: plasma_probe.cut-target
+    to: plasma_cut.cut-target
+    latency: same-cycle
+  - from: plasma_probe.safe-target
+    to: plasma_cut.safe-target
+    latency: same-cycle
+
+  # Feed and scaling context
+  - from: plasma_program.setup-velocity
+    to: plasma_pierce.setup-velocity
+    latency: same-cycle
+  - from: plasma_program.setup-velocity
+    to: plasma_thc.setup-velocity
+    latency: same-cycle
+  - from: plasma_program.velocity-scale
+    to: plasma_pierce.velocity-scale
+    latency: same-cycle
+  - from: plasma_program.offset-scale
+    to: plasma_thc.offset-scale
+    latency: same-cycle
+  - from: plasma_program.res
+    to: plasma_thc.res
+    latency: same-cycle
+
+  # Offset arbitration: C10 selects one source per axis.
+  - from: plasma_probe.z-offset-counts
+    to: plasma_controller.z-selected-counts
+    latency: same-cycle
+  - from: plasma_pierce.z-offset-counts
+    to: plasma_controller.z-selected-counts
+    latency: same-cycle
+  - from: plasma_thc.z-offset-counts
+    to: plasma_controller.z-selected-counts
+    latency: same-cycle
+  - from: plasma_cut.z-offset-counts
+    to: plasma_controller.z-selected-counts
+    latency: same-cycle
+
+  # Statistics and program control
+  - from: plasma_torch.torch-time
+    to: plasma_program.torch-time
+    latency: next-cycle
+  - from: plasma_torch.pierce-count
+    to: plasma_program.pierce-count
+    latency: next-cycle
+  - from: plasma_cut.cut-time
+    to: plasma_program.cut-time
+    latency: next-cycle
+  - from: plasma_cut.cut-length
+    to: plasma_program.cut-length
+    latency: next-cycle

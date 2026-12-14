@@ -1,0 +1,18 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=fb depth=64
+loadrt sampler cfg=fbf depth=64
+loadrt plasma_arc names=arc
+net v streamer.0.pin.0 => arc.arc-voltage-in
+net t streamer.0.pin.1 => arc.torch-on
+net avg arc.arc-voltage-average => sampler.0.pin.0
+net valid arc.arc-voltage-average-valid => sampler.0.pin.1
+net out arc.arc-voltage-out => sampler.0.pin.2
+setp arc.arc-voltage-scale 1
+setp arc.thc-sample-counts 3
+setp arc.thc-sample-threshold 5
+addf streamer.0 servo
+addf arc servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 12

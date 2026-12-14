@@ -47,16 +47,18 @@ tests/plasmac_decomp/
 │   ├── test.sh
 │   └── checkresult
 ├── component/
-│   ├── arc/              # C1 plasma_arc: voltage and mode-0 arc-ok
+│   ├── arc/              # C1 plasma_arc: voltage, arc-ok, THC average
 │   ├── program/          # C9 plasma_program: math and program statistics
 │   ├── torch/            # C4 plasma_torch: ignition, retry, pulse, ohmic
-│   └── pierce/           # C5 plasma_pierce: height, pierce, puddle, cut
+│   ├── pierce/           # C5 plasma_pierce: height, pierce, puddle, cut
+│   └── thc/              # C2 plasma_thc: PID, locks, override, limits
 ├── differential/
 │   ├── smoke/            # baseline-vs-baseline; must always pass
 │   ├── mode0/            # C1 arc voltage vs baseline plasmac
 │   └── audit/            # baseline captures for LA-01..LA-05
 ├── subsystem/
-│   └── arc-torch/        # C1 arc-ok -> C4 ignition
+│   ├── arc-torch/        # C1 arc-ok -> C4 ignition
+│   └── arc-thc/          # C1 arc voltage -> C2 P term
 └── system/               # added with full QtPlasmaC scenarios
 ```
 
@@ -67,6 +69,10 @@ Implemented components:
   time statistics, scaling, and feed-rate math)
 - `src/hal/components/plasma_torch.comp` (C4 command/status torch sequence)
 - `src/hal/components/plasma_pierce.comp` (C5 command/status pierce sequence)
+- `src/hal/components/plasma_thc.comp` (C2 THC; original non-accumulating PID law preserved)
+
+The execution order and producer/consumer edges are recorded in
+`plasmac_decomp/schedule.yaml`.
 
 ## Test conventions
 
