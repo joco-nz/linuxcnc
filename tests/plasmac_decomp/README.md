@@ -52,6 +52,7 @@ tests/plasmac_decomp/
 │   ├── torch/            # C4 plasma_torch: ignition, retry, pulse, ohmic
 │   ├── pierce/           # C5 plasma_pierce: height, pierce, puddle, cut
 │   ├── probe/            # C3 plasma_probe: probe sequence and height targets
+│   ├── cut/              # C6 plasma_cut: cut modes, target volts, safe height
 │   └── thc/              # C2 plasma_thc: PID, locks, override, limits
 ├── differential/
 │   ├── smoke/            # baseline-vs-baseline; must always pass
@@ -72,6 +73,7 @@ Implemented components:
 - `src/hal/components/plasma_pierce.comp` (C5 command/status pierce sequence)
 - `src/hal/components/plasma_thc.comp` (C2 THC; original non-accumulating PID law preserved)
 - `src/hal/components/plasma_probe.comp` (C3 probe sequence and height targets)
+- `src/hal/components/plasma_cut.comp` (C6 cut modes, target voltage, safe-height/end-cut)
 
 The execution order and producer/consumer edges are recorded in
 `plasmac_decomp/schedule.yaml`.

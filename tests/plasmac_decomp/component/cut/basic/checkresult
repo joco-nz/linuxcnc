@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""C6 basic cut: target voltage, cut end, safe height, done."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 8:
+            continue
+        rows.append((int(fields[0]), float(fields[1]), int(float(fields[2])),
+                     int(float(fields[3])), int(float(fields[4])),
+                     int(float(fields[5])), int(float(fields[6])),
+                     int(float(fields[7]))))
+
+    if len(rows) != 12:
+        print(f"FAIL: expected 12 samples, got {len(rows)}")
+        return 2
+
+    # sample: z, target_volts, cutting, feed_hold, torch_off, done, busy
+    if rows[0][1:] != (0, 100, 1, 0, 0, 0, 1):
+        print(f"FAIL: sample 0: {rows[0][1:]}")
+        return 1
+    if rows[5][2:] != (0, 0, 1, 1, 0, 1):
+        print(f"FAIL: sample 5: expected target 0/cutting 0, got {rows[5][1:]}")
+        return 1
+    if rows[6][6:] != (1, 0):
+        print(f"FAIL: sample 6: expected done, not busy, got {rows[6][1:]}")
+        return 1
+
+    print("PASS: C6 basic cut sequence")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))
