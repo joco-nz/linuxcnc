@@ -1,0 +1,263 @@
+component plasma_torch "Torch ignition, retry, pulse, spotting, and ohmic-test control";
+
+description
+"""
+This is the C4 slice of the PlasmaC decomposition.
+
+C4 owns the torch sequence that was embedded in the `TORCH_ON`, `ARC_OK`,
+`TORCHPULSE`, and `OHMIC_TEST` cases of `plasmac.comp`. It is a
+command/status component: C10 asserts `start` with an `operation`, waits for
+`busy` to drop, and then uses `done`, `failed`, `arc-established`, or the
+operation-specific done flags.
+
+Operations:
+
+* 0 - torch ignition sequence: retry until `arc-ok-in` or `ignore-arc-ok`.
+* 1 - torch pulse: use `torch-pulse-time` and `torch-pulse-hold`.
+* 2 - ohmic test: assert `ohmic-enable` until `ohmic-test` is released.
+
+The component does not own the global cut state, program pause, or the pierce
+sequence. C10 routes `failed` and the done flags.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* INPUT PINS */
+pin in  bool    start                       "rising edge starts the selected operation";
+pin in  bool    abort                       "abort the active operation";
+pin in  sint    operation                   "0=torch sequence, 1=torch pulse, 2=ohmic test";
+pin in  bool    torch_enable                "torch is enabled";
+pin in  bool    torch_off                   "external torch off";
+pin in  bool    arc_ok_in                   "arc ok from plasma_arc";
+pin in  bool    ignore_arc_ok_0             "ignore arc ok during start [mode 0]";
+pin in  bool    ignore_arc_ok_1             "ignore arc ok during start [mode 1]";
+pin in  real    arc_fail_delay              "arc start failure timeout (seconds)";
+pin in  sint    arc_max_starts              "maximum attempts at starting the arc";
+pin in  real    restart_delay               "delay between restart attempts (seconds)";
+pin in  sint    tool                        "tool: 0=empty, 1=cutting, 2=scribe, 3=spotting";
+pin in  real    arc_voltage_in              "filtered arc voltage from plasma_arc";
+pin in  real    spotting_threshold          "voltage threshold for spotting delay";
+pin in  real    spotting_time               "spotting hold time (milliseconds)";
+pin in  bool    program_is_idle             "program is idle";
+pin in  bool    torch_pulse_hold            "hold the torch pulse on";
+pin in  bool    torch_pulse_abort           "abort the torch pulse";
+pin in  real    torch_pulse_time            "torch pulse duration (seconds)";
+pin in  bool    ohmic_test                  "ohmic short test request";
+pin in  bool    ohmic_probe_enable          "ohmic probing is enabled";
+
+/* OUTPUT PINS */
+pin out bool    torch_on                    "torch on command";
+pin out sint    pierce_count                "number of pierce attempts";
+pin out real    torch_time                  "torch on time accumulator";
+pin out bool    cutting_stop                "stop a manual cut after failed starts";
+pin out bool    feed_hold                   "feed hold while the torch sequence is active";
+pin out bool    busy                        "an operation is in progress";
+pin out bool    done                        "operation completed successfully";
+pin out bool    failed                      "torch sequence exhausted its start attempts";
+pin out bool    arc_established             "arc ok was established";
+pin out bool    pulse_done                  "torch pulse completed";
+pin out bool    ohmic_done                  "ohmic test completed";
+pin out bool    ohmic_enable                "ohmic sense enable during the test";
+
+/* INTERNAL STATE */
+variable bool start_old;
+variable bool error_message;
+variable rtapi_sint arc_starts;
+variable double arc_fail_timer;
+variable double restart_timer;
+variable bool spotting;
+variable double spotting_timer;
+variable double torch_pulse_timer;
+
+;;
+
+typedef enum{
+    IDLE,
+    TORCH_ON,
+    ARC_OK,
+    ESTABLISHED,
+    PULSE,
+    OHMIC,
+} torch_state_t;
+
+torch_state_t state = IDLE;
+
+FUNCTION(_) {
+    bool start_edge = start && !start_old;
+    start_old = start;
+
+    /* done flags are one-cycle pulses unless an operation latches one */
+    done_set(FALSE);
+    pulse_done_set(FALSE);
+    ohmic_done_set(FALSE);
+
+    if(torch_off){
+        torch_on_set(FALSE);
+    }
+
+    if(abort){
+        torch_on_set(FALSE);
+        ohmic_enable_set(FALSE);
+        torch_pulse_timer = 0;
+        busy_set(FALSE);
+        state = IDLE;
+    }
+
+    if(start_edge){
+        failed_set(FALSE);
+        done_set(FALSE);
+        pulse_done_set(FALSE);
+        ohmic_done_set(FALSE);
+        arc_established_set(FALSE);
+        cutting_stop_set(FALSE);
+        torch_on_set(FALSE);
+        ohmic_enable_set(FALSE);
+        busy_set(FALSE);
+        torch_pulse_timer = 0;
+        spotting = FALSE;
+        spotting_timer = 0;
+        error_message = FALSE;
+
+        if(operation == 0){
+            state = TORCH_ON;
+            arc_starts = 0;
+            restart_timer = 0;
+            busy_set(TRUE);
+        }else if(operation == 1 && torch_enable){
+            state = PULSE;
+            torch_pulse_timer = torch_pulse_time;
+            torch_on_set(TRUE);
+            busy_set(TRUE);
+        }else if(operation == 2 && ohmic_probe_enable){
+            state = OHMIC;
+            ohmic_enable_set(TRUE);
+            busy_set(TRUE);
+        }else{
+            failed_set(TRUE);
+            state = IDLE;
+        }
+    }
+
+    switch(state){
+        case IDLE:
+        case ESTABLISHED:
+            break;
+
+        case TORCH_ON:
+            feed_hold_set(TRUE);
+            if(arc_starts > arc_max_starts - 1){
+                restart_timer = 0;
+                torch_on_set(FALSE);
+                busy_set(FALSE);
+                failed_set(TRUE);
+                if(program_is_idle){
+                    cutting_stop_set(TRUE);
+                }
+                if(!error_message){
+                    rtapi_print_msg(RTAPI_MSG_ERR,
+                                    "no arc detected after %ld start attempts\n",
+                                    (long)arc_max_starts);
+                    error_message = TRUE;
+                }
+                state = IDLE;
+            }else{
+                error_message = FALSE;
+                restart_timer -= fperiod;
+                if(restart_timer <= 0){
+                    restart_timer = 0;
+                    arc_fail_timer = arc_fail_delay;
+                    if(torch_enable){
+                        torch_on_set(TRUE);
+                        pierce_count_set(pierce_count + 1);
+                    }
+                    spotting = FALSE;
+                    state = ARC_OK;
+                }
+            }
+            break;
+
+        case ARC_OK:
+            feed_hold_set(TRUE);
+
+            if(tool == 3){ /* SPOTTING */
+                if(!spotting){
+                    if(arc_voltage_in >= spotting_threshold){
+                        spotting = TRUE;
+                        spotting_timer = spotting_time * 0.001;
+                    }
+                }else{
+                    spotting_timer -= fperiod;
+                    if(spotting_timer <= 0){
+                        spotting = FALSE;
+                        spotting_timer = 0;
+                        torch_on_set(FALSE);
+                        done_set(TRUE);
+                        busy_set(FALSE);
+                        state = ESTABLISHED;
+                        break;
+                    }
+                }
+            }
+
+            arc_fail_timer -= fperiod;
+            if(arc_fail_timer <= 0){
+                torch_on_set(FALSE);
+                restart_timer = restart_delay;
+                arc_starts += 1;
+                state = TORCH_ON;
+            }else if((arc_ok_in || ignore_arc_ok_0 || ignore_arc_ok_1) &&
+                     tool != 3){
+                arc_established_set(TRUE);
+                done_set(TRUE);
+                busy_set(FALSE);
+                state = ESTABLISHED;
+            }
+            break;
+
+        case PULSE:
+            if(!torch_enable || torch_pulse_abort){
+                torch_on_set(FALSE);
+                torch_pulse_timer = 0;
+                pulse_done_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+            }
+            if(!torch_on){
+                torch_pulse_timer = torch_pulse_time;
+                torch_on_set(TRUE);
+                break;
+            }
+            if(torch_pulse_timer > 0){
+                torch_pulse_timer -= fperiod;
+                if(torch_pulse_timer < 0){
+                    torch_pulse_timer = 0;
+                }
+            }
+            if(torch_pulse_timer > 0 || torch_pulse_hold){
+                torch_on_set(TRUE);
+            }else{
+                torch_on_set(FALSE);
+                pulse_done_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+            }
+            break;
+
+        case OHMIC:
+            if(!ohmic_test){
+                ohmic_enable_set(FALSE);
+                ohmic_done_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+            }
+            break;
+    }
+
+    if(torch_on){
+        torch_time_set(torch_time + fperiod);
+    }
+}

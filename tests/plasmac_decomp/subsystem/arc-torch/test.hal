@@ -1,0 +1,45 @@
+# C1 -> C4 subsystem: plasma_arc synthesizes arc-ok from the voltage trace,
+# plasma_torch uses it to complete the ignition sequence.
+#
+# Schedule: plasma_arc runs before plasma_torch in the same servo thread.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=fb depth=64
+loadrt sampler cfg=bbbbbsb depth=64
+loadrt plasma_arc names=arc
+loadrt plasma_torch names=torch
+
+net arc-v  streamer.0.pin.0 => arc.arc-voltage-in
+net start  streamer.0.pin.1 => torch.start
+net torch-on torch.torch-on => arc.torch-on sampler.0.pin.0
+net arc-ok   arc.arc-ok-out => torch.arc-ok-in sampler.0.pin.1
+
+net established torch.arc-established => sampler.0.pin.2
+net done        torch.done            => sampler.0.pin.3
+net failed      torch.failed          => sampler.0.pin.4
+net pierces     torch.pierce-count    => sampler.0.pin.5
+net busy        torch.busy            => sampler.0.pin.6
+
+setp arc.mode 0
+setp arc.arc-ok-low 50
+setp arc.arc-ok-high 100
+setp arc.ok-sample-counts 3
+setp arc.ok-sample-threshold 5
+setp arc.target-volts 80
+setp arc.arc-voltage-scale 1
+
+setp torch.operation 0
+setp torch.torch-enable 1
+setp torch.arc-fail-delay 0.02
+setp torch.arc-max-starts 3
+setp torch.restart-delay 0
+setp torch.program-is-idle 1
+setp torch.tool 1
+
+addf streamer.0 servo
+addf arc        servo
+addf torch      servo
+addf sampler.0  servo
+
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 15

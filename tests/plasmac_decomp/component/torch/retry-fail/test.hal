@@ -1,0 +1,32 @@
+# C4 exhausts arc-start attempts and stops a manual cut.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bb depth=128
+loadrt sampler cfg=bbbbbsb depth=128
+loadrt plasma_torch names=torch
+
+net start  streamer.0.pin.0 => torch.start
+net arc-ok streamer.0.pin.1 => torch.arc-ok-in
+
+net torch-on   torch.torch-on        => sampler.0.pin.0
+net busy       torch.busy            => sampler.0.pin.1
+net done       torch.done            => sampler.0.pin.2
+net failed     torch.failed          => sampler.0.pin.3
+net arc-est    torch.arc-established => sampler.0.pin.4
+net pierces    torch.pierce-count    => sampler.0.pin.5
+net cut-stop   torch.cutting-stop    => sampler.0.pin.6
+
+setp torch.operation 0
+setp torch.torch-enable 1
+setp torch.arc-fail-delay 0.002
+setp torch.arc-max-starts 2
+setp torch.restart-delay 0.001
+setp torch.program-is-idle 1
+setp torch.tool 1
+
+addf streamer.0 servo
+addf torch      servo
+addf sampler.0  servo
+
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 30

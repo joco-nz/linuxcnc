@@ -48,12 +48,15 @@ tests/plasmac_decomp/
 │   └── checkresult
 ├── component/
 │   ├── arc/              # C1 plasma_arc: voltage and mode-0 arc-ok
-│   └── program/          # C9 plasma_program: math and program statistics
+│   ├── program/          # C9 plasma_program: math and program statistics
+│   ├── torch/            # C4 plasma_torch: ignition, retry, pulse, ohmic
+│   └── pierce/           # C5 plasma_pierce: height, pierce, puddle, cut
 ├── differential/
 │   ├── smoke/            # baseline-vs-baseline; must always pass
 │   ├── mode0/            # C1 arc voltage vs baseline plasmac
 │   └── audit/            # baseline captures for LA-01..LA-05
-├── subsystem/            # added when multi-component interfaces are extracted
+├── subsystem/
+│   └── arc-torch/        # C1 arc-ok -> C4 ignition
 └── system/               # added with full QtPlasmaC scenarios
 ```
 
@@ -62,6 +65,8 @@ Implemented components:
 - `src/hal/components/plasma_arc.comp` (C1)
 - `src/hal/components/plasma_program.comp` (C9 first slice: program pulses,
   time statistics, scaling, and feed-rate math)
+- `src/hal/components/plasma_torch.comp` (C4 command/status torch sequence)
+- `src/hal/components/plasma_pierce.comp` (C5 command/status pierce sequence)
 
 ## Test conventions
 

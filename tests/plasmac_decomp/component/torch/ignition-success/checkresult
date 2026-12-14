@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""C4 ignition success: torch on, one pierce, arc established, one done pulse."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 8:
+            continue
+        rows.append((int(fields[0]), [int(float(v)) for v in fields[1:8]]))
+
+    if len(rows) != 15:
+        print(f"FAIL: expected 15 samples, got {len(rows)}")
+        return 2
+
+    sample0 = rows[0][1]
+    if sample0[0] != 1 or sample0[1] != 1 or sample0[5] != 1:
+        print(f"FAIL: sample 0: expected torch-on/busy/pierce=1, got {sample0}")
+        return 1
+
+    sample3 = rows[3][1]
+    if sample3[2] != 1 or sample3[4] != 1 or sample3[0] != 1 or sample3[1] != 0:
+        print(f"FAIL: sample 3: expected done/arc-established and torch-on, got {sample3}")
+        return 1
+
+    final = rows[-1][1]
+    if final != [1, 0, 0, 0, 1, 1, 0]:
+        print(f"FAIL: final state {final}, expected [1, 0, 0, 0, 1, 1, 0]")
+        return 1
+
+    print("PASS: C4 ignition success sequence")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

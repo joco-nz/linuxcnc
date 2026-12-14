@@ -1,0 +1,37 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bb depth=128
+loadrt sampler cfg=sbbbbb depth=128
+loadrt plasma_pierce names=pierce
+loadrt conv_sint_real names=zconv
+net start streamer.0.pin.0 => pierce.start
+net arc streamer.0.pin.1 => pierce.arc-established
+net z pierce.z-offset-counts => pierce.z-offset-counts-in zconv.in sampler.0.pin.0
+net zcur zconv.out => pierce.z-offset-current
+net zen pierce.z-offset-enable => sampler.0.pin.1
+net ath pierce.at-pierce-height => sampler.0.pin.2
+net busy pierce.busy => sampler.0.pin.3
+net done pierce.done => sampler.0.pin.4
+net hold pierce.feed-hold => sampler.0.pin.5
+setp pierce.offset-scale 1
+setp pierce.offset-res 1
+setp pierce.setup-velocity 100
+setp pierce.pierce-target 1000
+setp pierce.cut-target 0
+setp pierce.puddle-jump-target 800
+setp pierce.pierce-end-target 0
+setp pierce.pierce-height 1
+setp pierce.cut-height 0.5
+setp pierce.use-auto-volts 0
+setp pierce.cut-volts 100
+setp pierce.pierce-delay 0.002
+setp pierce.cut-height-delay 0
+setp pierce.pierce-type 0
+setp pierce.puddle-jump-delay 0.002
+setp pierce.puddle-jump-percent 50
+addf streamer.0 servo
+addf pierce servo
+addf zconv servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 30
