@@ -103,6 +103,7 @@ pin out bool    busy                        "probe sequence is active";
 pin out bool    done                        "probe sequence completed";
 pin out bool    failed                      "probe sequence failed";
 pin out bool    at_probe_bottom             "probe bottom limit reached";
+pin out sint    phase                       "mapped original plasmac state code";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -490,5 +491,13 @@ FUNCTION(_) {
             feed_hold_set(FALSE);
             state = DONE;
             break;
+    }
+
+    switch(state){
+        case PROBE_HEIGHT: phase_set(1); break;
+        case PROBE_DOWN:   phase_set(2); break;
+        case PROBE_UP:     phase_set(3); break;
+        case ZERO_HEIGHT:  phase_set(4); break;
+        default:           phase_set(0); break;
     }
 }

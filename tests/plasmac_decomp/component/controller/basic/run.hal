@@ -1,0 +1,39 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbbbbbbb depth=64
+loadrt sampler cfg=bbbbbbss depth=64
+loadrt plasma_test_controller names=ctrl
+net cutstart streamer.0.pin.0 => ctrl.cut-start
+net c3done streamer.0.pin.1 => ctrl.c3-done
+net c5height streamer.0.pin.2 => ctrl.c5-at-pierce-height
+net c4arc streamer.0.pin.3 => ctrl.c4-arc-established
+net c5done streamer.0.pin.4 => ctrl.c5-done
+net c6done streamer.0.pin.5 => ctrl.c6-done
+net cutend streamer.0.pin.6 => ctrl.cut-end
+net c3fail streamer.0.pin.7 => ctrl.c3-failed
+net c3start ctrl.c3-start => sampler.0.pin.0
+net c5start ctrl.c5-start => sampler.0.pin.1
+net c4start ctrl.c4-start => sampler.0.pin.2
+net c6start ctrl.c6-start => sampler.0.pin.3
+net c2act ctrl.c2-active => sampler.0.pin.4
+net done ctrl.facade-done => sampler.0.pin.5
+net st ctrl.state-out => sampler.0.pin.6
+net zout ctrl.z-offset-counts => sampler.0.pin.7
+setp ctrl.mode 0
+setp ctrl.c3-phase 1
+setp ctrl.c5-phase 5
+setp ctrl.c4-phase 6
+setp ctrl.c6-phase 11
+setp ctrl.c2-z-offset-counts 500
+setp ctrl.c2-z-offset-enable 1
+setp ctrl.c3-z-offset-counts 100
+setp ctrl.c3-z-offset-enable 1
+setp ctrl.c5-z-offset-counts 200
+setp ctrl.c5-z-offset-enable 1
+setp ctrl.c6-z-offset-counts 300
+setp ctrl.c6-z-offset-enable 1
+addf streamer.0 servo
+addf ctrl servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 7

@@ -62,6 +62,7 @@ pin out bool    arc_established             "arc ok was established";
 pin out bool    pulse_done                  "torch pulse completed";
 pin out bool    ohmic_done                  "ohmic test completed";
 pin out bool    ohmic_enable                "ohmic sense enable during the test";
+pin out sint    phase                       "mapped original plasmac state code";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -258,6 +259,15 @@ FUNCTION(_) {
                 state = IDLE;
             }
             break;
+    }
+
+    switch(state){
+        case TORCH_ON:     phase_set(6); break;
+        case ARC_OK:       phase_set(7); break;
+        case ESTABLISHED:  phase_set(8); break;
+        case PULSE:        phase_set(18); break;
+        case OHMIC:        phase_set(20); break;
+        default:           phase_set(0); break;
     }
 
     if(torch_on){

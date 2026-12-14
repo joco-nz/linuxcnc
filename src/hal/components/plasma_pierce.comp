@@ -83,6 +83,7 @@ pin out bool    done                        "cut height reached";
 pin out bool    failed                      "invalid configuration";
 pin out bool    at_pierce_height            "pierce height reached, waiting for arc";
 pin out bool    cut_height_reached          "cut height reached";
+pin out sint    phase                       "mapped original plasmac state code";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -351,5 +352,14 @@ FUNCTION(_) {
                                                 cut_target));
             }
             break;
+    }
+
+    switch(state){
+        case PIERCE_HEIGHT: phase_set(5); break;
+        case WAIT_ARC:      phase_set(6); break;
+        case PIERCE_DELAY:  phase_set(8); break;
+        case PUDDLE_JUMP:   phase_set(9); break;
+        case CUT_HEIGHT:    phase_set(10); break;
+        default:            phase_set(0); break;
     }
 }

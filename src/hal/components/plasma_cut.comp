@@ -72,6 +72,7 @@ pin in  real    x_offset_current            "current X offset";
 pin in  real    y_offset_current            "current Y offset";
 pin in  bool    cornerlock_is_locked        "cornerlock active";
 pin in  bool    thc_active                  "THC active";
+pin in  bool    limit_paused                "THC soft limit reached";
 pin in  bool    move_up                     "external THC up [mode 2]";
 pin in  bool    move_down                   "external THC down [mode 2]";
 
@@ -96,6 +97,7 @@ pin out sint    cut_height_last             "last Z offset at cut height";
 pin out bool    busy                        "cut sequence is active";
 pin out bool    done                        "cut sequence completed";
 pin out bool    failed                      "cut sequence failed";
+pin out sint    phase                       "mapped original plasmac state code";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -241,6 +243,12 @@ FUNCTION(_) {
             }
 
             cut_height_last_set(z_offset_counts_in);
+            if(limit_paused){
+                torch_off_request_set(TRUE);
+                pause_request_set(TRUE);
+                state = MAX_HEIGHT;
+                break;
+            }
             if(cut_end){
                 if(pause_at_end){
                     pause_at_end_timer = pause_at_end;
@@ -256,6 +264,12 @@ FUNCTION(_) {
             z_offset_enable_set(TRUE);
             cutting_set(TRUE);
             cut_height_last_set(z_offset_counts_in);
+            if(limit_paused){
+                torch_off_request_set(TRUE);
+                pause_request_set(TRUE);
+                state = MAX_HEIGHT;
+                break;
+            }
 
             if(torch_on && !mesh_enable && !ignore_arc_ok_0 &&
                !ignore_arc_ok_1 && thc_enable){
@@ -372,4 +386,15 @@ FUNCTION(_) {
     }
     safe_target_set(safe_target_var);
     safe_available_set(safe_available_var);
+
+    switch(state){
+        case CUT_MODE_01: phase_set(11); break;
+        case CUT_MODE_2:  phase_set(12); break;
+        case PAUSE_AT_END: phase_set(13); break;
+        case SAFE_HEIGHT: phase_set(14); break;
+        case MAX_HEIGHT:  phase_set(15); break;
+        case END_CUT:     phase_set(16); break;
+        case END_JOB:     phase_set(17); break;
+        default:          phase_set(0); break;
+    }
 }
