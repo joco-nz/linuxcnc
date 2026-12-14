@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+import sys
+rows=[l.split() for l in open(sys.argv[1], encoding='utf-8', errors='replace')]
+rows=[f for f in rows if len(f)>=6 and f[0].isdigit()]
+if len(rows)!=7:
+    print(f"FAIL: expected 7 rows, got {len(rows)}"); sys.exit(2)
+if int(float(rows[1][4])) != 1:
+    print(f"FAIL: scribe did not turn on: {rows}"); sys.exit(1)
+if int(float(rows[4][1])) != 1:
+    print(f"FAIL: facade did not complete after tool change: {rows}"); sys.exit(1)
+print("PASS: scribe cycle through facade")

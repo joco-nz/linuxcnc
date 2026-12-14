@@ -1,0 +1,69 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbb depth=64
+loadrt sampler cfg=sssbbb depth=64
+loadrt plasma_cut names=cut
+loadrt plasma_recovery names=rec
+loadrt plasma_test_controller names=ctrl
+net cutstart streamer.0.pin.0 => cut.start
+net cutrec streamer.0.pin.1 => cut.cut-recovery rec.cut-recovery
+net cutabort streamer.0.pin.2 => cut.abort
+net c6req cut.recovery-request => ctrl.c6-recovery-request sampler.0.pin.2
+net c6max cut.max-height-reached => ctrl.c6-max-height-reached
+net c6rdone ctrl.c6-recovery-done => cut.recovery-done
+net c7start ctrl.c7-start => rec.start
+net c7abort ctrl.c7-abort => rec.abort
+net c7op ctrl.c7-operation => rec.operation
+net c7busy rec.busy => ctrl.c7-busy
+net c7done rec.done => ctrl.c7-done
+net c7fail rec.failed => ctrl.c7-failed
+net c7comp rec.cut-recovery-complete => ctrl.c7-recovery-complete sampler.0.pin.4
+net c7ph rec.phase => ctrl.c7-phase sampler.0.pin.1
+net c6ph cut.phase => ctrl.c6-phase sampler.0.pin.0
+net done ctrl.facade-done => sampler.0.pin.3
+net c6done cut.done => sampler.0.pin.5
+setp cut.mode 0
+setp cut.cut-volts 100
+setp cut.use-auto-volts 0
+setp cut.thc-auto 0
+setp cut.target-samples 1
+setp cut.current-velocity 10
+setp cut.requested-feed-rate 10
+setp cut.cut-feed-rate 10
+setp cut.gcode-scale 1
+setp cut.feed-upm 0
+setp cut.feed-override 1
+setp cut.adaptive-feed 1
+setp cut.offset-scale 1
+setp cut.offset-res 1
+setp cut.setup-velocity 5
+setp cut.cut-target 0
+setp cut.safe-target-in 0
+setp cut.offset-min -1000
+setp cut.offset-max 1000
+setp cut.safe-alarm 100
+setp cut.safe-available-in 0
+setp cut.program-is-idle 1
+setp cut.thc-delay 0
+setp rec.consumable-change 0
+setp rec.x-offset 0
+setp rec.y-offset 0
+setp rec.x-offset-counts-in 0
+setp rec.y-offset-counts-in 0
+setp rec.z-offset-counts-in 0
+setp rec.x-offset-current 0
+setp rec.y-offset-current 0
+setp rec.z-offset-current 0
+setp rec.offset-scale 1
+setp rec.offset-res 1
+setp rec.recovery-velocity 1
+setp rec.velocity-scale 1
+setp ctrl.consumable-change 0
+setp ctrl.mode 0
+addf streamer.0 servo
+addf rec servo
+addf ctrl servo
+addf cut servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 14

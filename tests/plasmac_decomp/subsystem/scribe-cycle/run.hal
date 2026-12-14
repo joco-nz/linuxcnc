@@ -1,0 +1,28 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bsbb depth=64
+loadrt sampler cfg=bsbbb depth=64
+loadrt plasma_scribe names=scribe
+loadrt plasma_test_controller names=ctrl
+net sstart streamer.0.pin.0 => ctrl.scribe-start
+net tool streamer.0.pin.1 => scribe.tool
+net arm-in streamer.0.pin.2 => scribe.scribe-arm-in
+net on-in streamer.0.pin.3 => scribe.scribe-on-in
+net c8start ctrl.c8-start => scribe.start
+net c8abort ctrl.c8-abort => scribe.abort
+net c8busy scribe.busy => ctrl.c8-busy
+net c8done scribe.done => ctrl.c8-done
+net c8fail scribe.failed => ctrl.c8-failed
+net c8ph scribe.phase => ctrl.c8-phase sampler.0.pin.1
+net done ctrl.facade-done => sampler.0.pin.0
+net arm scribe.scribe-arm => sampler.0.pin.2
+net on scribe.scribe-on => sampler.0.pin.3
+net hold scribe.feed-hold => sampler.0.pin.4
+setp scribe.scribe-arm-delay 0
+setp scribe.scribe-on-delay 0
+addf streamer.0 servo
+addf scribe servo
+addf ctrl servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 7

@@ -366,7 +366,7 @@ FUNCTION(_) {
                     cut_recovering_set(FALSE);
                     feed_hold_set(FALSE);
                     thc_delay_reload_set(TRUE);
-                    cut_recovery_complete_set(cut_recovery);
+                    cut_recovery_complete_set(TRUE);
                 }
                 busy_set(FALSE);
                 done_set(TRUE);
