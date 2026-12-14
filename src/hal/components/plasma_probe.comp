@@ -1,0 +1,494 @@
+component plasma_probe "Probe sequence and height-target calculation";
+
+description
+"""
+This is the C3 slice of the PlasmaC decomposition.
+
+C3 owns the probe sequence that was embedded in the `PROBE_HEIGHT`,
+`PROBE_DOWN`, `PROBE_UP`, and `ZERO_HEIGHT` cases of `plasmac.comp`, plus the
+height-target calculations that were performed when the probe released.
+
+It is a command/status component. C10 asserts `start`; C3 moves to the probe
+height, performs the float/ohmic probe and retract, computes the height
+targets, and asserts `done`. It outputs requested offset counts and targets;
+C10 arbitrates the offset writes and feeds the current counts back through the
+`*-in` pins.
+
+Probe-test and breakaway error handling are reduced to `probe-test-error` and
+`pause-request` status outputs; C10 owns the resulting state transition.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* INPUT PINS */
+pin in  bool    start                       "rising edge starts the probe sequence";
+pin in  bool    abort                       "abort the probe sequence";
+pin in  bool    probe_testing               "probe test is active";
+pin in  bool    probe_test                  "probe test input";
+pin in  bool    breakaway                   "breakaway switch";
+pin in  bool    float_switch                "float switch input";
+pin in  bool    ohmic_detected              "ohmic probe detected";
+pin in  bool    ohmic_probe_enable          "ohmic probing enabled";
+pin in  sint    ohmic_max_attempts          "maximum ohmic probe attempts";
+pin in  bool    offset_probing              "offset probing active";
+pin in  bool    tube_cut                    "tube cutting mode";
+pin in  real    ohmic_probe_offset          "ohmic probe offset (machine units)";
+pin in  real    float_switch_travel         "float switch travel (machine units)";
+pin in  real    pierce_height               "pierce height (machine units)";
+pin in  real    cut_height                  "cut height (machine units)";
+pin in  real    pierce_end_height           "pierce end height (machine units)";
+pin in  real    puddle_jump_height          "puddle jump percentage";
+pin in  real    safe_height                 "requested safe traverse height";
+pin in  sint    max_offset                  "maximum height offset (mm)";
+pin in  real    material_thickness          "material thickness";
+pin in  real    slat_height                 "slat height";
+pin in  real    probe_start_height          "probe starting height";
+pin in  real    probe_velocity              "probe down velocity (counts per period)";
+pin in  sint    probe_final_speed           "final probe speed (counts per period)";
+pin in  real    setup_velocity              "setup move velocity (counts per period)";
+pin in  real    offset_probe_x              "offset probe X distance";
+pin in  real    offset_probe_y              "offset probe Y distance";
+pin in  real    offset_probe_delay          "offset probe deployment delay";
+pin in  sint    offset_velocity             "offset probe velocity (counts per period)";
+pin in  real    axis_z_position             "current Z axis position";
+pin in  real    axis_z_min_limit            "Z axis minimum limit";
+pin in  real    axis_z_max_limit            "Z axis maximum limit";
+pin in  real    axis_x_position             "current X axis position";
+pin in  real    axis_y_position             "current Y axis position";
+pin in  real    axis_x_min_limit            "X axis minimum limit";
+pin in  real    axis_x_max_limit            "X axis maximum limit";
+pin in  real    axis_y_min_limit            "Y axis minimum limit";
+pin in  real    axis_y_max_limit            "Y axis maximum limit";
+pin in  sint    z_offset_counts_in          "current Z offset counts";
+pin in  sint    x_offset_counts_in          "current X offset counts";
+pin in  sint    y_offset_counts_in          "current Y offset counts";
+pin in  real    z_offset_current            "current Z offset";
+pin in  real    x_offset_current            "current X offset";
+pin in  real    y_offset_current            "current Y offset";
+pin in  sint    resolution                  "resolution multiplier";
+pin in  real    units_per_mm                "units per mm";
+pin in  real    offset_scale                "offset scale";
+pin in  sint    offset_res                  "offset comparison resolution";
+
+/* OUTPUT PINS */
+pin out sint    z_offset_counts             "requested Z offset counts";
+pin out sint    x_offset_counts             "requested X offset counts";
+pin out sint    y_offset_counts             "requested Y offset counts";
+pin out bool    z_offset_enable             "enable Z offsets";
+pin out bool    xy_offset_enable            "enable X/Y offsets";
+pin out bool    feed_hold                   "feed hold";
+pin out bool    ohmic_enable                "ohmic enable request";
+pin out bool    probe_out                   "tube cutting probe output";
+pin out bool    probe_test_error            "probe test error";
+pin out bool    pause_request               "request a program pause";
+pin out sint    zero_target                 "zero height target";
+pin out sint    cut_target                  "cut height target";
+pin out sint    pierce_target               "pierce height target";
+pin out sint    pierce_end_target           "pierce end height target";
+pin out sint    puddle_jump_target          "puddle jump target";
+pin out sint    safe_target                 "safe height target";
+pin out sint    safe_min                    "minimum safe height";
+pin out sint    safe_preferred              "preferred safe height";
+pin out sint    offset_min                  "minimum offset";
+pin out sint    offset_max                  "maximum offset";
+pin out sint    safe_available              "available safe height";
+pin out sint    safe_alarm                  "safe alarm threshold";
+pin out sint    cut_height_first            "first cut height target";
+pin out real    z_height                    "current Z height relative to probed zero";
+pin out real    probe_time                  "probe time accumulator";
+pin out bool    busy                        "probe sequence is active";
+pin out bool    done                        "probe sequence completed";
+pin out bool    failed                      "probe sequence failed";
+pin out bool    at_probe_bottom             "probe bottom limit reached";
+
+/* INTERNAL STATE */
+variable bool start_old;
+variable bool probe_retry;
+variable bool float_detected;
+variable bool probe_type_ohmic;
+variable rtapi_sint ohmic_attempts;
+variable rtapi_sint probe_offset;
+variable rtapi_sint probe_start_target;
+variable rtapi_sint op_x_target;
+variable rtapi_sint op_y_target;
+variable rtapi_sint op_x_start;
+variable rtapi_sint op_y_start;
+variable rtapi_sint op_x_velocity;
+variable rtapi_sint op_y_velocity;
+variable double probe_at_bottom;
+variable double offset_probe_timer;
+variable double op_xy_angle;
+
+;;
+
+#include <rtapi_math.h>
+
+typedef enum{
+    IDLE,
+    PROBE_HEIGHT,
+    PROBE_DOWN,
+    PROBE_UP,
+    ZERO_HEIGHT,
+    DONE,
+} probe_state_t;
+
+probe_state_t state = IDLE;
+
+static rtapi_sint offset_move(rtapi_sint offset, rtapi_sint vel, rtapi_sint target){
+    if(offset - vel > target){
+        offset -= vel;
+    }else if(offset + vel < target){
+        offset += vel;
+    }else{
+        offset = target;
+    }
+    return offset;
+}
+
+FUNCTION(_) {
+    bool start_edge = start && !start_old;
+    rtapi_sint res;
+    rtapi_sint puddle_percent;
+
+    start_old = start;
+    done_set(FALSE);
+
+    if(resolution > 1000){
+        res = 1000;
+    }else if(resolution < 1){
+        res = 1;
+    }else{
+        res = resolution;
+    }
+
+    if(!state){
+        /* idle */
+    }
+
+    if(zero_target){
+        z_height_set(z_offset_current - zero_target * offset_scale);
+    }else{
+        z_height_set(axis_z_position - axis_z_min_limit);
+    }
+    probe_out_set(float_switch && tube_cut && state == IDLE);
+
+    if(abort){
+        feed_hold_set(FALSE);
+        z_offset_enable_set(TRUE);
+        xy_offset_enable_set(FALSE);
+        ohmic_enable_set(FALSE);
+        busy_set(FALSE);
+        pause_request_set(FALSE);
+        state = IDLE;
+    }
+
+    if(start_edge){
+        done_set(FALSE);
+        failed_set(FALSE);
+        pause_request_set(FALSE);
+        probe_test_error_set(FALSE);
+        busy_set(TRUE);
+        feed_hold_set(FALSE);
+        z_offset_enable_set(TRUE);
+        xy_offset_enable_set(FALSE);
+        ohmic_enable_set(FALSE);
+        probe_retry = FALSE;
+        float_detected = FALSE;
+        probe_type_ohmic = FALSE;
+        ohmic_attempts = 0;
+        probe_offset = 0;
+        probe_at_bottom = 0;
+        offset_probe_timer = 0;
+        at_probe_bottom_set(FALSE);
+        probe_time_set(0);
+
+        if(material_thickness && slat_height){
+            probe_start_target = z_offset_counts_in -
+                ((axis_z_position - axis_z_min_limit -
+                  material_thickness - slat_height) / offset_scale);
+        }else if(probe_start_height){
+            probe_start_target = z_offset_counts_in -
+                ((axis_z_position - axis_z_min_limit -
+                  probe_start_height) / offset_scale);
+        }else{
+            probe_start_target = z_offset_counts_in;
+        }
+
+        if(offset_probing){
+            op_xy_angle = atan2(-offset_probe_y, -offset_probe_x);
+            op_x_velocity = fabs(offset_velocity * cos(op_xy_angle));
+            op_y_velocity = fabs(offset_velocity * sin(op_xy_angle));
+            op_x_target = x_offset_counts_in + (offset_probe_x / offset_scale);
+            op_y_target = y_offset_counts_in + (offset_probe_y / offset_scale);
+            op_x_start = x_offset_counts_in;
+            op_y_start = y_offset_counts_in;
+            if(axis_x_position + (op_x_target * offset_scale) < axis_x_min_limit ||
+               axis_y_position + (op_y_target * offset_scale) < axis_y_min_limit){
+                pause_request_set(TRUE);
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+            }else{
+                state = PROBE_HEIGHT;
+            }
+        }else{
+            state = PROBE_HEIGHT;
+        }
+    }
+
+    switch(state){
+        case IDLE:
+        case DONE:
+            break;
+
+        case PROBE_HEIGHT:
+            z_offset_enable_set(TRUE);
+            if(ohmic_probe_enable){
+                ohmic_enable_set(TRUE);
+            }
+            if(probe_testing && !probe_test){
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+            }
+            if(probe_testing && breakaway){
+                probe_test_error_set(TRUE);
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+            }
+            if(offset_probing){
+                xy_offset_enable_set(TRUE);
+                if(x_offset_counts_in != op_x_target){
+                    x_offset_counts_set(offset_move(x_offset_counts_in,
+                                                    op_x_velocity,
+                                                    op_x_target));
+                }
+                if(y_offset_counts_in != op_y_target){
+                    y_offset_counts_set(offset_move(y_offset_counts_in,
+                                                    op_y_velocity,
+                                                    op_y_target));
+                }
+            }
+            if((float_switch && !float_detected) || ohmic_detected){
+                rtapi_sint z_pierce = z_offset_counts_in + probe_offset +
+                    ((pierce_height + units_per_mm) / offset_scale);
+                rtapi_sint z_max = z_offset_counts_in +
+                    (axis_z_max_limit - axis_z_position -
+                     (max_offset * units_per_mm)) / offset_scale;
+                if(z_pierce > z_max){
+                    if(probe_testing){
+                        probe_test_error_set(TRUE);
+                        failed_set(TRUE);
+                    }else{
+                        pause_request_set(TRUE);
+                    }
+                    busy_set(FALSE);
+                    state = IDLE;
+                    break;
+                }else if(ohmic_probe_enable &&
+                         (x_offset_counts_in != op_x_target ||
+                          y_offset_counts_in != op_y_target)){
+                    pause_request_set(TRUE);
+                    busy_set(FALSE);
+                    state = IDLE;
+                    break;
+                }
+                probe_retry = TRUE;
+                state = PROBE_UP;
+            }else if(z_offset_counts_in != probe_start_target){
+                z_offset_counts_set(offset_move(z_offset_counts_in,
+                                                (rtapi_sint)setup_velocity,
+                                                probe_start_target));
+            }else if(float_detected){
+                if(!float_switch){
+                    float_detected = FALSE;
+                }
+            }else{
+                if(offset_probing){
+                    if(x_offset_counts_in == op_x_target &&
+                       y_offset_counts_in == op_y_target &&
+                       z_offset_current - probe_start_target * offset_scale < 0.001){
+                        state = PROBE_DOWN;
+                    }
+                }else{
+                    state = PROBE_DOWN;
+                }
+            }
+            probe_time_set(probe_time + fperiod);
+            break;
+
+        case PROBE_DOWN:
+            z_offset_enable_set(TRUE);
+            feed_hold_set(TRUE);
+            if(ohmic_probe_enable){
+                ohmic_enable_set(TRUE);
+            }
+            if(probe_testing && !probe_test){
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+            }
+            if(probe_testing && breakaway){
+                probe_test_error_set(TRUE);
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+            }
+            if(ohmic_probe_enable && offset_probe_timer < offset_probe_delay){
+                offset_probe_timer += fperiod;
+                break;
+            }
+            if(float_switch && !float_detected){
+                if(ohmic_attempts >= ohmic_max_attempts || !ohmic_probe_enable){
+                    rtapi_sint z_pierce = z_offset_counts_in + probe_offset +
+                        ((pierce_height + units_per_mm) / offset_scale);
+                    rtapi_sint z_max = z_offset_counts_in +
+                        (axis_z_max_limit - axis_z_position -
+                         (max_offset * units_per_mm)) / offset_scale;
+                    if(z_pierce > z_max && !probe_testing){
+                        pause_request_set(TRUE);
+                        busy_set(FALSE);
+                        state = IDLE;
+                        break;
+                    }
+                    probe_type_ohmic = FALSE;
+                    ohmic_attempts = 0;
+                    float_detected = FALSE;
+                    state = PROBE_UP;
+                }else{
+                    ohmic_attempts += 1;
+                    float_detected = TRUE;
+                    state = PROBE_HEIGHT;
+                }
+            }else if(ohmic_detected){
+                rtapi_sint z_pierce = z_offset_counts_in + probe_offset +
+                    ((pierce_height + units_per_mm) / offset_scale);
+                rtapi_sint z_max = z_offset_counts_in +
+                    (axis_z_max_limit - axis_z_position -
+                     (max_offset * units_per_mm)) / offset_scale;
+                if(z_pierce > z_max && !probe_testing){
+                    pause_request_set(TRUE);
+                    busy_set(FALSE);
+                    state = IDLE;
+                    break;
+                }
+                probe_type_ohmic = TRUE;
+                ohmic_attempts = 0;
+                state = PROBE_UP;
+            }else if(!float_switch && !ohmic_detected){
+                if(axis_z_position - (probe_velocity * offset_scale) <=
+                   axis_z_min_limit + (0.25 * units_per_mm)){
+                    if(probe_at_bottom - z_offset_current < 0.0001){
+                        probe_at_bottom = 0;
+                        at_probe_bottom_set(TRUE);
+                        if(!probe_test){
+                            pause_request_set(TRUE);
+                        }else{
+                            probe_test_error_set(TRUE);
+                        }
+                        busy_set(FALSE);
+                        state = IDLE;
+                    }else{
+                        probe_at_bottom = z_offset_current;
+                    }
+                }else{
+                    z_offset_counts_set(z_offset_counts_in -
+                                        (rtapi_sint)probe_velocity);
+                }
+            }
+            probe_time_set(probe_time + fperiod);
+            break;
+
+        case PROBE_UP:
+            z_offset_enable_set(TRUE);
+            offset_probe_timer = 0;
+            if(probe_testing && !probe_test){
+                failed_set(TRUE);
+                busy_set(FALSE);
+                state = IDLE;
+                break;
+            }
+            if(float_switch || ohmic_detected){
+                if(probe_retry){
+                    z_offset_counts_set(z_offset_counts_in + 10 * res);
+                }else if(probe_final_speed > 10){
+                    z_offset_counts_set(z_offset_counts_in + 10 * res);
+                }else if(probe_final_speed < 1){
+                    z_offset_counts_set(z_offset_counts_in + 1 * res);
+                }else{
+                    z_offset_counts_set(z_offset_counts_in +
+                                        probe_final_speed * res);
+                }
+            }else{
+                if(probe_retry){
+                    probe_retry = FALSE;
+                    state = PROBE_DOWN;
+                    break;
+                }
+                ohmic_enable_set(FALSE);
+                if(probe_type_ohmic){
+                    probe_offset = ohmic_probe_offset / offset_scale;
+                }else{
+                    probe_offset = float_switch_travel / offset_scale;
+                }
+                zero_target_set(z_offset_counts_in + probe_offset);
+                cut_target_set(zero_target + (cut_height / offset_scale));
+                pierce_target_set(zero_target + (pierce_height / offset_scale));
+                pierce_end_target_set(zero_target +
+                                      (pierce_end_height / offset_scale));
+                puddle_percent = puddle_jump_height == 0 ? 100 :
+                    (rtapi_sint)puddle_jump_height;
+                puddle_jump_target_set(zero_target +
+                    ((pierce_height * puddle_percent * 0.01) / offset_scale));
+                safe_min_set(pierce_target + (units_per_mm / offset_scale));
+                safe_preferred_set(zero_target + (safe_height / offset_scale));
+                offset_min_set(z_offset_counts_in -
+                    ((axis_z_position - axis_z_min_limit) / offset_scale));
+                offset_max_set(z_offset_counts_in +
+                    (axis_z_max_limit - axis_z_position -
+                     (max_offset * units_per_mm)) / offset_scale);
+                if(!safe_available){
+                    safe_available_set(safe_preferred - zero_target);
+                }
+                if(units_per_mm == 1){
+                    safe_alarm_set(offset_max - (13 / offset_scale));
+                }else{
+                    safe_alarm_set(offset_max - (0.5 / offset_scale));
+                }
+                if(!cut_height_first){
+                    cut_height_first_set(cut_target);
+                }
+                if(safe_height == 0){
+                    safe_target_set(offset_max);
+                }else if(safe_min > offset_max && !probe_testing){
+                    safe_target_set(offset_max);
+                    pause_request_set(TRUE);
+                }else if(safe_preferred >= offset_max && !probe_testing){
+                    safe_target_set(offset_max);
+                    if(offset_max - zero_target < safe_available){
+                        safe_available_set(offset_max - zero_target);
+                    }
+                }else{
+                    safe_target_set(safe_preferred);
+                }
+                state = ZERO_HEIGHT;
+            }
+            probe_time_set(probe_time + fperiod);
+            break;
+
+        case ZERO_HEIGHT:
+            done_set(TRUE);
+            busy_set(FALSE);
+            feed_hold_set(FALSE);
+            state = DONE;
+            break;
+    }
+}

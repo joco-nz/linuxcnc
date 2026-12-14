@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""C3 basic float probe: height move, probe down, retract, targets."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 7:
+            continue
+        rows.append((
+            int(fields[0]), int(float(fields[1])), int(float(fields[2])),
+            int(float(fields[3])), int(float(fields[4])),
+            int(float(fields[5])), int(float(fields[6])),
+        ))
+
+    if len(rows) != 30:
+        print(f"FAIL: expected 30 samples, got {len(rows)}")
+        return 2
+
+    # sample: z, busy, done, zero, cut, pierce
+    if rows[0][1:] != (-5, 1, 0, 0, 0, 0):
+        print(f"FAIL: sample 0: {rows[0][1:]}")
+        return 1
+    if rows[13][1:] != (85, 1, 0, 0, 0, 0):
+        print(f"FAIL: sample 13: expected retract to 85, got {rows[13][1:]}")
+        return 1
+    if rows[14][1:] != (85, 1, 0, 85, 87, 88):
+        print(f"FAIL: sample 14: expected targets 85/87/88, got {rows[14][1:]}")
+        return 1
+    if rows[15][3] != 1 or rows[15][2] != 0:
+        print(f"FAIL: sample 15: expected done, not busy, got {rows[15][1:]}")
+        return 1
+
+    print("PASS: C3 basic probe sequence and targets")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

@@ -11,7 +11,7 @@ the behavior, update the test in the same change and record why.
 | --- | --- | --- |
 | **LA-01** `z-relative` never written | implemented | `z-relative/test.hal` |
 | **LA-02** `pid-i-gain` has no accumulator | deferred | Needs a cut/THC state-machine scenario; add under `differential/thc/` in Phase 3 |
-| **LA-03** `target-total` leaks across cuts | deferred | Needs a two-cut full-system scenario; add under `system/cut/` in Phase 3 |
+| **LA-03** `target-total` leaks across cuts | deferred | Preserve the original `target_total`/`count` leakage in the first C6 implementation, add an explicit comment in C6 and a two-cut regression under `system/cut/`; fix separately later |
 | **LA-04** `target-samples` not validated | implemented | `target-samples/test.hal` |
 | **LA-05** `low-cut-volts` is `sint` | implemented | `low-cut-volts/test.sh` |
 

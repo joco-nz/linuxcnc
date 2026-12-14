@@ -51,6 +51,7 @@ pin in  bool    ohmic_probe_enable          "ohmic probing is enabled";
 /* OUTPUT PINS */
 pin out bool    torch_on                    "torch on command";
 pin out sint    pierce_count                "number of pierce attempts";
+pin out bool    pierce_event                "one-cycle pulse on each pierce attempt";
 pin out real    torch_time                  "torch on time accumulator";
 pin out bool    cutting_stop                "stop a manual cut after failed starts";
 pin out bool    feed_hold                   "feed hold while the torch sequence is active";
@@ -93,6 +94,7 @@ FUNCTION(_) {
     done_set(FALSE);
     pulse_done_set(FALSE);
     ohmic_done_set(FALSE);
+    pierce_event_set(FALSE);
 
     if(torch_off){
         torch_on_set(FALSE);
@@ -172,6 +174,7 @@ FUNCTION(_) {
                     if(torch_enable){
                         torch_on_set(TRUE);
                         pierce_count_set(pierce_count + 1);
+                        pierce_event_set(TRUE);
                     }
                     spotting = FALSE;
                     state = ARC_OK;

@@ -1,0 +1,20 @@
+# C9 job statistics accumulation and reset.
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbbf depth=64
+loadrt sampler cfg=fsff depth=64
+loadrt plasma_program names=prog
+net torch streamer.0.pin.0 => prog.torch-on
+net pierce streamer.0.pin.1 => prog.pierce-event
+net cutting streamer.0.pin.2 => prog.cutting
+net velocity streamer.0.pin.3 => prog.current-velocity
+net torch-time prog.torch-time => sampler.0.pin.0
+net pierce-count prog.pierce-count => sampler.0.pin.1
+net cut-time prog.cut-time => sampler.0.pin.2
+net cut-length prog.cut-length => sampler.0.pin.3
+setp prog.program-is-running 1
+addf streamer.0 servo
+addf prog servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 4

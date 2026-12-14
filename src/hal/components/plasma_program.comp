@@ -50,6 +50,8 @@ pin in  real    feed_override               "feed override value";
 pin in  real    feed_reduction              "adaptive feed reduction percentage";
 pin in  real    gcode_scale = 1             "current G-code scale";
 pin in  bool    cutting                     "true while in CUT_MODE_01 or CUT_MODE_2";
+pin in  bool    torch_on                    "torch is on";
+pin in  bool    pierce_event                "one-cycle pulse from plasma_torch for each pierce";
 pin in  bool    paused_motion               "true while paused motion is active";
 pin in  sint    resolution = 100            "multiplier for resolution of offset counts";
 pin in  real    units_per_mm                "machine units per mm";
@@ -62,6 +64,10 @@ pin out bool    program_stop                "stop the current program";
 pin out real    run_time                    "run time of current job";
 pin out real    paused_time                 "paused time during current job";
 pin out real    rapid_time                  "rapid motion time of current job";
+pin out real    torch_time                  "torch on time of current job";
+pin out sint    pierce_count                "pierce attempt count for current job";
+pin out real    cut_time                    "cut time of current job";
+pin out real    cut_length                  "cut length of current job";
 pin out real    current_feed_rate           "current feed rate per minute";
 pin out real    requested_feed_rate         "requested feed rate";
 pin out real    adaptive_feed               "adaptive feed factor";
@@ -113,8 +119,23 @@ FUNCTION(_) {
             run_time_set(0);
             paused_time_set(0);
             rapid_time_set(0);
+            torch_time_set(0);
+            pierce_count_set(0);
+            cut_time_set(0);
+            cut_length_set(0);
             statistics_reset = TRUE;
         }
+    }
+
+    if(torch_on){
+        torch_time_set(torch_time + fperiod);
+    }
+    if(pierce_event){
+        pierce_count_set(pierce_count + 1);
+    }
+    if(cutting){
+        cut_time_set(cut_time + fperiod);
+        cut_length_set(cut_length + current_velocity * fperiod);
     }
 
     /* resolution and scaling */

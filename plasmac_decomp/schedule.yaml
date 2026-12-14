@@ -17,7 +17,7 @@ components:
     status: partial
   plasma_probe:
     order: 30
-    status: planned
+    status: implemented
   plasma_torch:
     order: 40
     status: implemented
