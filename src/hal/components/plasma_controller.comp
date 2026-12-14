@@ -417,7 +417,42 @@ pin in  real    c9_cut_length;
 pin in  bool    c9_cut_done;
 
 
+/* INTERNAL COMPONENT CONTROL OUTPUTS */
+pin out bool    c3_start;
+pin out bool    c3_abort;
+pin out bool    c4_start;
+pin out bool    c4_abort;
+pin out sint    c4_operation;
+pin out bool    c4_torch_off;
+pin out bool    c5_start;
+pin out bool    c5_abort;
+pin out bool    c5_arc_established;
+pin out bool    c6_start;
+pin out bool    c6_abort;
+pin out bool    c6_cut_end;
+pin out bool    c6_limit_paused;
+pin out bool    c6_recovery_done;
+pin out bool    c7_start;
+pin out bool    c7_abort;
+pin out sint    c7_operation;
+pin out bool    c8_start;
+pin out bool    c8_abort;
+pin out bool    c2_active;
+pin out bool    c2_enable;
+
+/* ADDITIONAL STATUS INPUTS */
+pin in  bool    c3_done;
+pin in  bool    c5_done;
+pin in  bool    c5_at_pierce_height;
+pin in  bool    c7_done;
+pin in  bool    c7_recovery_complete;
+pin in  bool    c2_limit_paused_in;
+
 ;;
+
+typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_TORCH,C10_ARC,C10_CUT,C10_DONE} c10_state_t;
+c10_state_t c10_state = C10_IDLE;
+bool c10_start_old = FALSE;
 
 FUNCTION(_) {
     arc_fail_delay_mirror_set(arc_fail_delay);
@@ -565,6 +600,66 @@ FUNCTION(_) {
     z_offset_current_mirror_set(z_offset_current);
     zero_window_mirror_set(zero_window);
 
+    bool c10_start_edge = cutting_start && !c10_start_old;
+    c10_start_old = cutting_start;
+
+    c3_start_set(FALSE); c3_abort_set(FALSE);
+    c4_start_set(FALSE); c4_abort_set(FALSE);
+    c5_start_set(FALSE); c5_abort_set(FALSE);
+    c6_start_set(FALSE); c6_abort_set(FALSE);
+    c6_cut_end_set(FALSE); c6_recovery_done_set(FALSE);
+    c7_start_set(FALSE); c7_abort_set(FALSE);
+    c8_start_set(FALSE); c8_abort_set(FALSE);
+    c6_limit_paused_set(c2_limit_paused_in);
+    c4_operation_set(0);
+    c7_operation_set(0);
+
+    if(c10_start_edge && c10_state == C10_IDLE){
+        c3_start_set(TRUE);
+        c10_state = C10_PROBE;
+    }
+    if(external_estop){
+        c3_abort_set(TRUE); c4_abort_set(TRUE);
+        c5_abort_set(TRUE); c6_abort_set(TRUE);
+        c7_abort_set(TRUE); c8_abort_set(TRUE);
+        c2_active_set(FALSE); c2_enable_set(FALSE);
+        c10_state = C10_IDLE;
+    }
+    switch(c10_state){
+        case C10_PROBE:
+            if(c3_done){ c5_start_set(TRUE); c10_state = C10_PIERCE; }
+            break;
+        case C10_PIERCE:
+            if(c5_at_pierce_height){ c4_start_set(TRUE); c10_state = C10_TORCH; }
+            break;
+        case C10_TORCH:
+            if(c4_arc_established){ c10_state = C10_ARC; }
+            break;
+        case C10_ARC:
+            c5_arc_established_set(c4_arc_established);
+            if(c5_done){
+                c2_active_set(TRUE); c2_enable_set(TRUE);
+                c6_start_set(TRUE);
+                c10_state = C10_CUT;
+            }
+            break;
+        case C10_CUT:
+            if(program_is_idle){ c6_cut_end_set(TRUE); }
+            if(c6_torch_off_request){
+                c4_torch_off_set(TRUE);
+                program_pause_set(TRUE);
+            }
+            if(c6_done){
+                c2_active_set(FALSE); c2_enable_set(FALSE);
+                c10_state = C10_DONE;
+            }
+            break;
+        case C10_DONE:
+            c2_active_set(FALSE); c2_enable_set(FALSE);
+            if(c10_start_edge){ c3_start_set(TRUE); c10_state = C10_PROBE; }
+            break;
+        default: break;
+    }
     rtapi_sint state_code = 0;
     if(c6_phase) state_code = c6_phase;
     else if(c7_phase) state_code = c7_phase;
