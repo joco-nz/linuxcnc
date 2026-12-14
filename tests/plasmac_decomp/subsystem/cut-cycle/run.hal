@@ -1,0 +1,191 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbb depth=256
+loadrt sampler cfg=sbsbbbbs depth=256
+loadrt plasma_arc names=arc
+loadrt plasma_torch names=torch
+loadrt plasma_pierce names=pierce
+loadrt plasma_probe names=probe
+loadrt plasma_thc names=thc
+loadrt plasma_cut names=cut
+loadrt plasma_program names=prog
+loadrt plasma_test_controller names=ctrl
+loadrt conv_sint_real names=zconv
+
+net cutstart streamer.0.pin.0 => ctrl.cut-start
+net float streamer.0.pin.1 => probe.float-switch
+net cutend streamer.0.pin.2 => ctrl.cut-end
+
+net c3busy probe.busy => ctrl.c3-busy
+net c3done probe.done => ctrl.c3-done sampler.0.pin.4
+net c3fail probe.failed => ctrl.c3-failed
+net c3ph probe.phase => ctrl.c3-phase
+net c4busy torch.busy => ctrl.c4-busy
+net c4fail torch.failed => ctrl.c4-failed
+net c4arc torch.arc-established => ctrl.c4-arc-established
+net c4ph torch.phase => ctrl.c4-phase
+net c5busy pierce.busy => ctrl.c5-busy
+net c5done pierce.done => ctrl.c5-done sampler.0.pin.5
+net c5fail pierce.failed => ctrl.c5-failed
+net c5ath pierce.at-pierce-height => ctrl.c5-at-pierce-height
+net c5ph pierce.phase => ctrl.c5-phase
+net c6busy cut.busy => ctrl.c6-busy
+net c6done cut.done => ctrl.c6-done sampler.0.pin.3
+net c6fail cut.failed => ctrl.c6-failed
+net c6cut cut.cutting => ctrl.c6-cutting prog.cutting
+net c6toff cut.torch-off-request => ctrl.c6-torch-off-request
+net c6ph cut.phase => ctrl.c6-phase sampler.0.pin.2
+net c2lim thc.limit-paused => ctrl.c2-limit-paused
+
+net p3start ctrl.c3-start => probe.start
+net p3abort ctrl.c3-abort => probe.abort
+net p4start ctrl.c4-start => torch.start
+net p4abort ctrl.c4-abort => torch.abort
+net p4op ctrl.c4-operation => torch.operation
+net p4toff ctrl.c4-torch-off => torch.torch-off
+net p5start ctrl.c5-start => pierce.start
+net p5abort ctrl.c5-abort => pierce.abort
+net p5arc ctrl.c5-arc-established => pierce.arc-established
+net p6start ctrl.c6-start => cut.start
+net p6abort ctrl.c6-abort => cut.abort
+net p6end ctrl.c6-cut-end => cut.cut-end
+net p6lim ctrl.c6-limit-paused => cut.limit-paused
+net p2act ctrl.c2-active => thc.active
+net p2en ctrl.c2-enable => thc.enable
+net ctrlst ctrl.state-out => sampler.0.pin.0
+net fdone ctrl.facade-done => sampler.0.pin.1
+
+net arcv arc.arc-voltage-out => torch.arc-voltage-in thc.arc-voltage cut.arc-voltage
+net arcok arc.arc-ok-out => torch.arc-ok-in
+net arcon torch.torch-on => arc.torch-on cut.torch-on prog.torch-on sampler.0.pin.6
+net arcavg arc.arc-voltage-average => cut.arc-voltage-average
+net arcavgv arc.arc-voltage-average-valid => cut.arc-voltage-average-valid
+setp arc.arc-voltage-in 80
+setp arc.arc-voltage-scale 1
+setp arc.mode 0
+setp arc.arc-ok-low 50
+setp arc.arc-ok-high 100
+setp arc.ok-sample-counts 1
+setp arc.ok-sample-threshold 10
+setp arc.target-volts 80
+setp arc.lowpass-frequency 0
+setp arc.arc-lost-delay 0.01
+
+net zsel ctrl.z-offset-counts => probe.z-offset-counts-in pierce.z-offset-counts-in thc.z-offset-counts-in cut.z-offset-counts-in zconv.in sampler.0.pin.7
+net zcur zconv.out => probe.z-offset-current pierce.z-offset-current cut.z-offset-current
+net c3z probe.z-offset-counts => ctrl.c3-z-offset-counts
+net c3zen probe.z-offset-enable => ctrl.c3-z-offset-enable
+net c5z pierce.z-offset-counts => ctrl.c5-z-offset-counts
+net c5zen pierce.z-offset-enable => ctrl.c5-z-offset-enable
+net c6z cut.z-offset-counts => ctrl.c6-z-offset-counts
+net c6zen cut.z-offset-enable => ctrl.c6-z-offset-enable
+net c2z thc.z-offset-counts => ctrl.c2-z-offset-counts
+net c2zen thc.z-offset-enable => ctrl.c2-z-offset-enable
+
+net t_pierce probe.pierce-target => pierce.pierce-target
+net t_pierce_end probe.pierce-end-target => pierce.pierce-end-target
+net t_puddle probe.puddle-jump-target => pierce.puddle-jump-target
+net t_cut probe.cut-target => pierce.cut-target cut.cut-target
+net t_safe probe.safe-target => cut.safe-target-in
+net t_omin probe.offset-min => cut.offset-min thc.offset-min
+net t_omax probe.offset-max => cut.offset-max thc.offset-max
+net t_savail probe.safe-available => cut.safe-available-in
+net t_salarm probe.safe-alarm => cut.safe-alarm
+
+setp probe.offset-scale 1
+setp probe.offset-res 1
+setp probe.resolution 100
+setp probe.units-per-mm 1
+setp probe.axis-z-position 10
+setp probe.axis-z-min-limit 0
+setp probe.axis-z-max-limit 100
+setp probe.probe-start-height 5
+setp probe.setup-velocity 5
+setp probe.probe-velocity 1
+setp probe.probe-final-speed 1
+setp probe.probe-testing 0
+setp probe.ohmic-probe-enable 0
+setp probe.ohmic-max-attempts 1
+setp probe.cut-height 2
+setp probe.pierce-height 3
+setp probe.pierce-end-height 2
+setp probe.puddle-jump-height 0
+setp probe.safe-height 5
+setp probe.max-offset 5
+
+setp pierce.offset-scale 1
+setp pierce.offset-res 1
+setp pierce.setup-velocity 5
+setp pierce.pierce-height 3
+setp pierce.cut-height 2
+setp pierce.use-auto-volts 0
+setp pierce.cut-volts 100
+setp pierce.pierce-delay 0.001
+setp pierce.cut-height-delay 0
+setp pierce.pierce-type 0
+setp pierce.puddle-jump-delay 0
+setp pierce.puddle-jump-percent 100
+setp pierce.cut-feed-rate 10
+setp pierce.velocity-scale 1
+setp pierce.gcode-scale 1
+setp pierce.ohmic-probe-enable 0
+setp pierce.offset-probe-delay 0
+
+setp torch.torch-enable 1
+setp torch.arc-fail-delay 0.01
+setp torch.arc-max-starts 3
+setp torch.restart-delay 0
+setp torch.program-is-idle 0
+setp torch.tool 1
+
+setp thc.current-velocity 10
+setp thc.requested-feed-rate 10
+setp thc.pid-p-gain 0
+setp thc.pid-i-gain 0
+setp thc.pid-d-gain 0
+setp thc.thc-velocity 1
+setp thc.res 100
+setp thc.offset-scale 1
+setp thc.setup-velocity 5
+setp thc.height-override 0
+setp thc.height-per-volt 1
+setp thc.cornerlock-enable 0
+setp thc.voidlock-enable 0
+
+setp cut.mode 0
+setp cut.cut-volts 100
+setp cut.use-auto-volts 0
+setp cut.thc-auto 0
+setp cut.target-samples 1
+setp cut.current-velocity 10
+setp cut.requested-feed-rate 10
+setp cut.cut-feed-rate 10
+setp cut.gcode-scale 1
+setp cut.feed-upm 0
+setp cut.feed-override 1
+setp cut.adaptive-feed 1
+setp cut.offset-scale 1
+setp cut.offset-res 1
+setp cut.setup-velocity 5
+setp cut.thc-velocity 1
+setp cut.program-is-idle 1
+setp cut.thc-delay 0
+
+net targetv cut.target-volts => thc.target-volts
+net pierceev torch.pierce-event => prog.pierce-event
+setp prog.program-is-running 1
+setp prog.current-velocity 10
+
+addf streamer.0 servo
+addf arc servo
+addf probe servo
+addf torch servo
+addf pierce servo
+addf thc servo
+addf cut servo
+addf prog servo
+addf ctrl servo
+addf zconv servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 60

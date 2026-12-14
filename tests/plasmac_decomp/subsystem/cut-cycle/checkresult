@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Full C1/C2/C3/C4/C5/C6/C9 cut cycle through the test-only facade."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 9:
+            continue
+        rows.append((int(fields[0]), [int(float(v)) for v in fields[1:9]]))
+
+    if len(rows) != 60:
+        print(f"FAIL: expected 60 samples, got {len(rows)}")
+        return 2
+
+    # columns: state, facade_done, cut_phase, cut_done, probe_done,
+    #          pierce_done, torch_on, z
+    states = {row[1][0] for row in rows}
+    required_states = {1, 2, 3, 4, 5, 7, 8, 11, 16, 17}
+    missing = required_states - states
+    if missing:
+        print(f"FAIL: missing state phases {sorted(missing)}; seen {sorted(states)}")
+        return 1
+
+    if not any(row[1][1] for row in rows):
+        print("FAIL: facade never reported done")
+        return 1
+    if not any(row[1][2] == 11 for row in rows):
+        print("FAIL: cut mode never became active")
+        return 1
+    if not any(row[1][3] for row in rows):
+        print("FAIL: C6 never reported done")
+        return 1
+    if max(row[1][7] for row in rows) < 77:
+        print("FAIL: cut height was never reached")
+        return 1
+    if not any(row[1][6] for row in rows):
+        print("FAIL: torch never turned on")
+        return 1
+
+    print("PASS: full cut cycle through C10-lite facade")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

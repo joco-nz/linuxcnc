@@ -62,7 +62,8 @@ tests/plasmac_decomp/
 │   └── audit/            # baseline captures for LA-01..LA-05
 ├── subsystem/
 │   ├── arc-torch/        # C1 arc-ok -> C4 ignition
-│   └── arc-thc/          # C1 arc voltage -> C2 P term
+│   ├── arc-thc/          # C1 arc voltage -> C2 P term
+│   └── cut-cycle/        # full component cycle through test-only C10-lite
 └── system/               # added with full QtPlasmaC scenarios
 ```
 
