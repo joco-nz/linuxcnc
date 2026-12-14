@@ -1,0 +1,788 @@
+# Production C10 external-pin mapping. Generated from baseline pin manifest.
+# Core routing is explicit; remaining pins are fallback pass-through/default and require full link review.
+version: 1
+pins:
+  - external: adaptive-feed
+    type: real
+    direction: out
+    source: default:0
+  - external: arc-fail-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: arc-lost-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: arc-max-starts
+    type: sint
+    direction: in
+    source: mirror
+  - external: arc-ok-high
+    type: real
+    direction: in
+    source: mirror
+  - external: arc-ok-in
+    type: bool
+    direction: in
+    source: mirror
+  - external: arc-ok-low
+    type: real
+    direction: in
+    source: mirror
+  - external: arc-ok-out
+    type: bool
+    direction: out
+    source: default:0
+  - external: arc-voltage-in
+    type: real
+    direction: in
+    source: mirror
+  - external: arc-voltage-offset
+    type: real
+    direction: in
+    source: mirror
+  - external: arc-voltage-out
+    type: real
+    direction: out
+    source: default:0
+  - external: arc-voltage-scale
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-x-max-limit
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-x-min-limit
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-x-position
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-y-max-limit
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-y-min-limit
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-y-position
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-z-max-limit
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-z-min-limit
+    type: real
+    direction: in
+    source: mirror
+  - external: axis-z-position
+    type: real
+    direction: in
+    source: mirror
+  - external: breakaway
+    type: bool
+    direction: in
+    source: mirror
+  - external: consumable-change
+    type: bool
+    direction: in
+    source: mirror
+  - external: consumable-changing
+    type: bool
+    direction: out
+    source: default:0
+  - external: cornerlock-enable
+    type: bool
+    direction: in
+    source: mirror
+  - external: cornerlock-is-locked
+    type: bool
+    direction: out
+    source: default:0
+  - external: cornerlock-threshold
+    type: real
+    direction: in
+    source: mirror
+  - external: creep-speed
+    type: real
+    direction: in
+    source: mirror
+  - external: creep-speed-distance
+    type: real
+    direction: in
+    source: mirror
+  - external: current-feed-rate
+    type: real
+    direction: out
+    source: default:0
+  - external: current-velocity
+    type: real
+    direction: in
+    source: mirror
+  - external: cut-feed-rate
+    type: real
+    direction: in
+    source: mirror
+  - external: cut-height
+    type: real
+    direction: in
+    source: mirror
+  - external: cut-height-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: cut-length
+    type: real
+    direction: out
+    source: default:0
+  - external: cut-recovering
+    type: bool
+    direction: out
+    source: default:0
+  - external: cut-recovery
+    type: bool
+    direction: in
+    source: mirror
+  - external: cut-time
+    type: real
+    direction: out
+    source: default:0
+  - external: cut-volts
+    type: real
+    direction: in
+    source: mirror
+  - external: cutting-start
+    type: bool
+    direction: in
+    source: mirror
+  - external: cutting-stop
+    type: bool
+    direction: out
+    source: default:0
+  - external: debug-print
+    type: bool
+    direction: in
+    source: mirror
+  - external: dry-run
+    type: bool
+    direction: in
+    source: mirror
+  - external: external-estop
+    type: bool
+    direction: in
+    source: mirror
+  - external: feed-hold
+    type: bool
+    direction: out
+    source: default:0
+  - external: feed-override
+    type: real
+    direction: in
+    source: mirror
+  - external: feed-reduction
+    type: real
+    direction: in
+    source: mirror
+  - external: feed-upm
+    type: real
+    direction: in
+    source: mirror
+  - external: float-switch
+    type: bool
+    direction: in
+    source: mirror
+  - external: float-switch-travel
+    type: real
+    direction: in
+    source: mirror
+  - external: gcode-scale
+    type: real
+    direction: in
+    source: mirror
+  - external: gouge-speed
+    type: real
+    direction: in
+    source: mirror
+  - external: gouge-speed-distance
+    type: real
+    direction: in
+    source: mirror
+  - external: height-override
+    type: real
+    direction: in
+    source: mirror
+  - external: height-per-volt
+    type: real
+    direction: in
+    source: mirror
+  - external: homed
+    type: bool
+    direction: in
+    source: mirror
+  - external: ignore-arc-ok-0
+    type: bool
+    direction: in
+    source: mirror
+  - external: ignore-arc-ok-1
+    type: bool
+    direction: in
+    source: mirror
+  - external: jog-inhibit
+    type: bool
+    direction: out
+    source: default:0
+  - external: kerf-width
+    type: real
+    direction: in
+    source: mirror
+  - external: laser-mode
+    type: bool
+    direction: in
+    source: mirror
+  - external: laser-recovery-start
+    type: sint
+    direction: in
+    source: mirror
+  - external: laser-recovery-state
+    type: sint
+    direction: out
+    source: default:0
+  - external: laser-x-offset
+    type: sint
+    direction: in
+    source: mirror
+  - external: laser-y-offset
+    type: sint
+    direction: in
+    source: mirror
+  - external: led-down
+    type: bool
+    direction: out
+    source: default:0
+  - external: led-up
+    type: bool
+    direction: out
+    source: default:0
+  - external: low-cut-volts
+    type: sint
+    direction: in
+    source: mirror
+  - external: lowpass-frequency
+    type: real
+    direction: in
+    source: mirror
+  - external: machine-is-on
+    type: bool
+    direction: in
+    source: mirror
+  - external: material-thickness
+    type: real
+    direction: in
+    source: mirror
+  - external: max-offset
+    type: sint
+    direction: in
+    source: mirror
+  - external: mesh-arc-ok
+    type: bool
+    direction: in
+    source: mirror
+  - external: mesh-enable
+    type: bool
+    direction: in
+    source: mirror
+  - external: mode
+    type: sint
+    direction: in
+    source: mirror
+  - external: motion-type
+    type: sint
+    direction: in
+    source: mirror
+  - external: move-down
+    type: bool
+    direction: in
+    source: mirror
+  - external: move-up
+    type: bool
+    direction: in
+    source: mirror
+  - external: multi-tool
+    type: bool
+    direction: in
+    source: mirror
+  - external: offset-feed-rate
+    type: real
+    direction: in
+    source: mirror
+  - external: offset-probe-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: offset-probe-x
+    type: real
+    direction: in
+    source: mirror
+  - external: offset-probe-y
+    type: real
+    direction: in
+    source: mirror
+  - external: offset-scale
+    type: real
+    direction: out
+    source: default:0
+  - external: offset-set-probe
+    type: bool
+    direction: in
+    source: mirror
+  - external: offset-set-scribe
+    type: bool
+    direction: in
+    source: mirror
+  - external: offsets-active
+    type: bool
+    direction: in
+    source: mirror
+  - external: offsets-limited
+    type: bool
+    direction: in
+    source: mirror
+  - external: ohmic-enable
+    type: bool
+    direction: out
+    source: default:0
+  - external: ohmic-max-attempts
+    type: sint
+    direction: in
+    source: mirror
+  - external: ohmic-probe
+    type: bool
+    direction: in
+    source: mirror
+  - external: ohmic-probe-enable
+    type: bool
+    direction: in
+    source: mirror
+  - external: ohmic-probe-offset
+    type: real
+    direction: in
+    source: mirror
+  - external: ohmic-sense-in
+    type: bool
+    direction: in
+    source: mirror
+  - external: ohmic-sense-off-delay
+    type: sint
+    direction: in
+    source: mirror
+  - external: ohmic-sense-on-delay
+    type: sint
+    direction: in
+    source: mirror
+  - external: ohmic-sense-out
+    type: bool
+    direction: out
+    source: default:0
+  - external: ohmic-test
+    type: bool
+    direction: in
+    source: mirror
+  - external: ok-sample-counts
+    type: sint
+    direction: in
+    source: mirror
+  - external: ok-sample-threshold
+    type: real
+    direction: in
+    source: mirror
+  - external: override-jog
+    type: bool
+    direction: in
+    source: mirror
+  - external: pause-at-end
+    type: real
+    direction: in
+    source: mirror
+  - external: paused-motion
+    type: bool
+    direction: out
+    source: default:0
+  - external: paused-motion-speed
+    type: real
+    direction: in
+    source: mirror
+  - external: paused-time
+    type: real
+    direction: out
+    source: default:0
+  - external: pid-d-gain
+    type: real
+    direction: in
+    source: mirror
+  - external: pid-i-gain
+    type: real
+    direction: in
+    source: mirror
+  - external: pid-p-gain
+    type: real
+    direction: in
+    source: mirror
+  - external: pierce-count
+    type: sint
+    direction: out
+    source: default:0
+  - external: pierce-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: pierce-end-height
+    type: real
+    direction: in
+    source: mirror
+  - external: pierce-height
+    type: real
+    direction: in
+    source: mirror
+  - external: pierce-motion-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: pierce-type
+    type: sint
+    direction: in
+    source: mirror
+  - external: probe-feed-rate
+    type: real
+    direction: in
+    source: mirror
+  - external: probe-final-speed
+    type: sint
+    direction: in
+    source: mirror
+  - external: probe-out
+    type: bool
+    direction: out
+    source: default:0
+  - external: probe-start-height
+    type: real
+    direction: in
+    source: mirror
+  - external: probe-test
+    type: bool
+    direction: in
+    source: mirror
+  - external: probe-test-error
+    type: bool
+    direction: out
+    source: default:0
+  - external: probe-time
+    type: real
+    direction: out
+    source: default:0
+  - external: program-is-idle
+    type: bool
+    direction: in
+    source: mirror
+  - external: program-is-paused
+    type: bool
+    direction: in
+    source: mirror
+  - external: program-is-running
+    type: bool
+    direction: in
+    source: mirror
+  - external: program-pause
+    type: bool
+    direction: out
+    source: default:0
+  - external: program-resume
+    type: bool
+    direction: out
+    source: default:0
+  - external: program-run
+    type: bool
+    direction: out
+    source: default:0
+  - external: program-stop
+    type: bool
+    direction: out
+    source: default:0
+  - external: puddle-jump-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: puddle-jump-height
+    type: real
+    direction: in
+    source: mirror
+  - external: rapid-time
+    type: real
+    direction: out
+    source: default:0
+  - external: requested-feed-rate
+    type: real
+    direction: out
+    source: default:0
+  - external: requested-velocity
+    type: real
+    direction: in
+    source: mirror
+  - external: resolution
+    type: sint
+    direction: in
+    source: mirror
+  - external: restart-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: run-time
+    type: real
+    direction: out
+    source: default:0
+  - external: safe-height
+    type: real
+    direction: in
+    source: mirror
+  - external: safe-height-is-limited
+    type: bool
+    direction: out
+    source: default:0
+  - external: scribe-arm
+    type: bool
+    direction: out
+    source: default:0
+  - external: scribe-arm-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: scribe-on
+    type: bool
+    direction: out
+    source: default:0
+  - external: scribe-on-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: scribe-start
+    type: bool
+    direction: in
+    source: mirror
+  - external: sensor-active
+    type: bool
+    direction: out
+    source: default:0
+  - external: setup-feed-rate
+    type: real
+    direction: in
+    source: mirror
+  - external: skip-ihs-distance
+    type: real
+    direction: in
+    source: mirror
+  - external: slat-height
+    type: real
+    direction: in
+    source: mirror
+  - external: spotting-start
+    type: bool
+    direction: in
+    source: mirror
+  - external: spotting-threshold
+    type: real
+    direction: in
+    source: mirror
+  - external: spotting-time
+    type: real
+    direction: in
+    source: mirror
+  - external: state-out
+    type: sint
+    direction: out
+    source: default:0
+  - external: stop-type-out
+    type: sint
+    direction: out
+    source: default:0
+  - external: target-samples
+    type: sint
+    direction: in
+    source: mirror
+  - external: target-volts
+    type: real
+    direction: out
+    source: default:0
+  - external: thc-active
+    type: bool
+    direction: out
+    source: default:0
+  - external: thc-auto
+    type: bool
+    direction: in
+    source: mirror
+  - external: thc-delay
+    type: real
+    direction: in
+    source: mirror
+  - external: thc-disable
+    type: bool
+    direction: in
+    source: mirror
+  - external: thc-enable
+    type: bool
+    direction: in
+    source: mirror
+  - external: thc-enabled
+    type: bool
+    direction: out
+    source: default:0
+  - external: thc-feed-rate
+    type: real
+    direction: in
+    source: mirror
+  - external: thc-sample-counts
+    type: sint
+    direction: in
+    source: mirror
+  - external: thc-sample-threshold
+    type: real
+    direction: in
+    source: mirror
+  - external: thc-threshold
+    type: real
+    direction: in
+    source: mirror
+  - external: time
+    type: real
+    direction: out
+    source: default:0
+  - external: tmax-increased
+    type: bool
+    direction: out
+    source: default:0
+  - external: torch-enable
+    type: bool
+    direction: in
+    source: mirror
+  - external: torch-off
+    type: bool
+    direction: in
+    source: mirror
+  - external: torch-on
+    type: bool
+    direction: out
+    source: default:0
+  - external: torch-pulse-abort
+    type: bool
+    direction: in
+    source: mirror
+  - external: torch-pulse-hold
+    type: bool
+    direction: in
+    source: mirror
+  - external: torch-pulse-start
+    type: bool
+    direction: in
+    source: mirror
+  - external: torch-pulse-time
+    type: real
+    direction: in
+    source: mirror
+  - external: torch-time
+    type: real
+    direction: out
+    source: default:0
+  - external: tube-cut
+    type: bool
+    direction: in
+    source: mirror
+  - external: units-per-mm
+    type: real
+    direction: in
+    source: mirror
+  - external: use-auto-volts
+    type: bool
+    direction: in
+    source: mirror
+  - external: voidlock-enable
+    type: bool
+    direction: in
+    source: mirror
+  - external: voidlock-is-locked
+    type: bool
+    direction: out
+    source: default:0
+  - external: voidlock-off-cycles
+    type: sint
+    direction: in
+    source: mirror
+  - external: voidlock-on-cycles
+    type: sint
+    direction: in
+    source: mirror
+  - external: voidlock-slope
+    type: sint
+    direction: in
+    source: mirror
+  - external: x-offset
+    type: sint
+    direction: in
+    source: mirror
+  - external: x-offset-counts
+    type: real
+    direction: out
+    source: default:0
+  - external: x-offset-current
+    type: real
+    direction: in
+    source: mirror
+  - external: xy-feed-rate
+    type: real
+    direction: in
+    source: mirror
+  - external: xy-offset-enable
+    type: bool
+    direction: out
+    source: default:0
+  - external: y-offset
+    type: sint
+    direction: in
+    source: mirror
+  - external: y-offset-counts
+    type: real
+    direction: out
+    source: default:0
+  - external: y-offset-current
+    type: real
+    direction: in
+    source: mirror
+  - external: z-height
+    type: real
+    direction: out
+    source: default:0
+  - external: z-offset-counts
+    type: real
+    direction: out
+    source: default:0
+  - external: z-offset-current
+    type: real
+    direction: in
+    source: mirror
+  - external: z-offset-enable
+    type: bool
+    direction: out
+    source: default:0
+  - external: z-relative
+    type: real
+    direction: out
+    source: default:0
+  - external: zero-window
+    type: real
+    direction: in
+    source: mirror
