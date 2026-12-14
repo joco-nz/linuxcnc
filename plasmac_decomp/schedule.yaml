@@ -38,7 +38,7 @@ components:
     status: implemented
   plasma_controller:
     order: 90
-    status: planned
+    status: implemented
 
 edges:
   # Arc signal chain

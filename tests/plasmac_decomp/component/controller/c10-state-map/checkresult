@@ -1,0 +1,2 @@
+#!/bin/sh
+awk '$NF == "plasmac.state-out" && $4+0 == 2 { ok=1 } END { if(ok) { print "PASS: C10 state mapping"; exit 0 } exit 1 }' "$1"

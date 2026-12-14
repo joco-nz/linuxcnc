@@ -84,6 +84,7 @@ Implemented components:
 - `src/hal/components/plasma_recovery.comp` (C7 consumable change, cut recovery, paused motion, probe test)
 - `src/hal/components/plasma_scribe.comp` (C8 scribe arm/on sequence)
 - `tests/plasmac_decomp/common/plasma_test_controller.comp` (test-only C10-lite facade/arbiter)
+- `src/hal/components/plasma_controller.comp` (production C10; full original pin surface)
 
 The execution order and producer/consumer edges are recorded in
 `plasmac_decomp/schedule.yaml`.

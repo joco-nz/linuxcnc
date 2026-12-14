@@ -1,0 +1,2 @@
+loadrt plasma_controller names=plasmac
+show pin
