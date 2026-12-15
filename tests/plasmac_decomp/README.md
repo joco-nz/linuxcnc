@@ -73,7 +73,9 @@ tests/plasmac_decomp/
 │   │   ├── common/       # test-ui.py, sensor_sim.py, shared HAL/INI
 │   │   ├── baseline/     # headless baseline LinuxCNC config
 │   │   └── candidate/    # headless decomposed-stack LinuxCNC config
+│   ├── dropin/           # real QtPlasmaC metric HAL drop-in differential
 │   └── matrix/           # T01-T16 closed-loop differential matrix
+├── coverage/             # pin/state coverage audit + observed state artifact
 └── system/qtplasmac/README.md
 ```
 
@@ -157,14 +159,14 @@ exactly, filters sampler overruns, and applies scenario assertions:
 | `t04-mode2-thc` | Mode-2 external up/down THC, LEDs, THC-active |
 | `t05-thc` | THC PID step, height override, top soft-limit pause |
 | `t06-locks` | Cornerlock and voidlock thresholds/hysteresis |
-| `t07-probing` | Float/ohmic probe, offset probe, probe test, breakaway error, ohmic test, tube probe-out |
+| `t07-probing` | Float/ohmic probe, offset probe, probe test, breakaway error, ohmic test, tube probe-out, offset-set probe/scribe, ohmic sense, jog override |
 | `t08-pierce` | Ramp and wiggle pierce, pierce-end height, puddle jump, skip-IHS distance |
-| `t09-cut-feed` | Complete cut, pierce count, cut length/time, safe-height cleanup |
+| `t09-cut-feed` | Complete cut, pause-at-end, feed-rate outputs, pierce count, cut length/time, safe-height cleanup |
 | `t10-torch` | Torch pulse timing/hold/abort, start retries, max starts |
 | `t11-program-stats` | Two cuts, statistics reset and accumulation |
 | `t12-recovery` | Cut recovery, laser recovery alignment, consumable change, paused motion |
-| `t13-scribe-laser` | Scribe arm/on, laser-mode cut, spotting, tube cut |
-| `t14-faults` | Breakaway trip, offset-limit violation, invalid pierce height, external torch-off |
+| `t13-scribe-laser` | Scribe arm/on checkpoints, laser-mode cut, spotting, tube cut |
+| `t14-faults` | Dry run, breakaway trip, offset-limit violation, invalid pierce height, external torch-off |
 | `t15-soak` | Repeated variable-cut soak with per-cut invariant checks |
 | `t16-performance` | Component `.tmax` budget, sampler integrity, thread order |
 
@@ -179,6 +181,32 @@ is unavailable.  To remove scheduler-preemption spikes, it resets `.tmax` in
 short windows during a cut and takes the minimum window maximum per component;
 this still executes every component function on every servo cycle and checks
 the schedule order and the configured period budget.
+
+## Real QtPlasmaC drop-in test
+
+`system/dropin/` runs the real `configs/sim/qtplasmac/qtplasmac_metric.hal`
+netlist baseline-vs-candidate.  The baseline HAL is copied verbatim (only the
+Tk `hal_manualtoolchange` GUI helper is omitted for the headless run); the
+candidate replaces only the controller `loadrt`/`addf` lines with C1-C9, C10
+and the generated component links.  A headless I/O HAL supplies `sim-torch`,
+`sensor_sim.py`, process parameters, and the sampler.  The scenario homes and
+executes a complete cut, comparing the sampler transition sequences and
+asserting the cut checkpoint.
+
+## Coverage audit
+
+`coverage/audit.py` checks that every baseline `plasmac.*` pin is referenced
+by an automated test (except the two halcompile timing pins) and that every
+baseline state is mapped to a matrix test that dynamically observes it in
+`coverage/observed_states.jsonl` (except the unreachable `DEBUG` state).
+Regenerate the observed-state artifact after matrix changes with:
+
+```sh
+rm -f tests/plasmac_decomp/coverage/observed_states.jsonl
+PLASMAC_COVERAGE_FILE=tests/plasmac_decomp/coverage/observed_states.jsonl \
+    scripts/rip-environment runtests -p \
+    tests/plasmac_decomp/system/matrix tests/plasmac_decomp/system/dropin
+```
 
 ## Current limitations
 

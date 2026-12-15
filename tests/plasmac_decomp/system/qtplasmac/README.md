@@ -27,6 +27,10 @@ Both configurations share:
 - `common/run_matrix.py` - runs baseline and candidate for one T-scenario and
   combines the differential comparator with the scenario checks.
 
+`../dropin/` uses the real `configs/sim/qtplasmac/qtplasmac_metric.hal` netlist
+with the same baseline/candidate split (only controller loadrt/addf lines and
+the Tk manual-toolchange GUI helper differ), proving drop-in compatibility.
+
 The candidate link file is generated, not hand maintained:
 
 ```sh

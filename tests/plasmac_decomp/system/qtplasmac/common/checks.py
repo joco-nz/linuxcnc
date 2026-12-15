@@ -71,6 +71,12 @@ def check_t09(base_events, base_cp, cand_events, cand_cp):
         names = event_names(events)
         for required in ('cut_begin', 'cut_done', 'final_stats'):
             expect(required in names, f'T09 {label} missing {required}', errors)
+        if 'cut_active' in cps:
+            cp = cps['cut_active']
+            expect((cp.get('plasmac.current-feed-rate') or 0) > 0,
+                   f'T09 {label} current-feed-rate={cp.get("plasmac.current-feed-rate")}', errors)
+            expect((cp.get('plasmac.requested-feed-rate') or 0) > 0,
+                   f'T09 {label} requested-feed-rate={cp.get("plasmac.requested-feed-rate")}', errors)
         if 'cut_done' in cps:
             cp = cps['cut_done']
             expect(cp.get('plasmac.pierce-count') == 1,
@@ -356,7 +362,9 @@ def check_t07(base_events, base_cp, cand_events, cand_cp):
                      'probe_test_hold', 'probe_test_done',
                      'probe_test_breakaway', 'probe_test_error_done',
                      'ohmic_test_hold', 'ohmic_test_done',
-                     'tube_probe_out', 'tube_probe_in'):
+                     'tube_probe_out', 'tube_probe_in',
+                     'offset_set_probe', 'ohmic_sense_on', 'ohmic_sense_off',
+                     'offset_set_scribe', 'jog_inhibit', 'jog_override'):
         expect(required in names, f'T07 missing event {required}', errors)
     if 'ohmic_probe_done' in cand_cp:
         cp = cand_cp['ohmic_probe_done']
@@ -400,6 +408,30 @@ def check_t07(base_events, base_cp, cand_events, cand_cp):
         cp = cand_cp['tube_probe_in']
         expect(cp.get('plasmac.probe-out') is False,
                'T07 tube mode did not release probe-out', errors)
+    if 'offset_set_probe' in cand_cp:
+        cp = cand_cp['offset_set_probe']
+        expect(cp.get('plasmac.ohmic-enable') is True,
+               'T07 offset probe did not enable ohmic', errors)
+    if 'ohmic_sense_on' in cand_cp:
+        cp = cand_cp['ohmic_sense_on']
+        expect(cp.get('plasmac.ohmic-sense-out') is True,
+               'T07 ohmic sense did not assert', errors)
+    if 'ohmic_sense_off' in cand_cp:
+        cp = cand_cp['ohmic_sense_off']
+        expect(cp.get('plasmac.ohmic-sense-out') is False,
+               'T07 ohmic sense did not release', errors)
+    if 'offset_set_scribe' in cand_cp:
+        cp = cand_cp['offset_set_scribe']
+        expect(cp.get('plasmac.scribe-arm') is True,
+               'T07 offset scribe did not arm', errors)
+    if 'jog_inhibit' in cand_cp:
+        cp = cand_cp['jog_inhibit']
+        expect(cp.get('plasmac.jog-inhibit') is True,
+               'T07 sensor did not inhibit jog', errors)
+    if 'jog_override' in cand_cp:
+        cp = cand_cp['jog_override']
+        expect(cp.get('plasmac.jog-inhibit') is False,
+               'T07 override-jog did not release jog inhibit', errors)
     return errors
 
 
@@ -409,6 +441,14 @@ def check_t13(base_events, base_cp, cand_events, cand_cp):
     for required in ('scribe_begin', 'scribe_done', 'laser_begin', 'laser_done',
                      'spot_begin', 'spot_done', 'tube_begin', 'tube_done'):
         expect(required in names, f'T13 missing event {required}', errors)
+    if 'scribe_arm_on' in cand_cp:
+        cp = cand_cp['scribe_arm_on']
+        expect(cp.get('plasmac.scribe-arm') is True,
+               'T13 scribe arm did not assert', errors)
+    if 'scribe_on' in cand_cp:
+        cp = cand_cp['scribe_on']
+        expect(cp.get('plasmac.scribe-on') is True,
+               'T13 scribe on did not assert', errors)
     if 'scribe_done' in cand_cp:
         cp = cand_cp['scribe_done']
         expect(cp.get('plasmac.state-out') == 0,
@@ -445,10 +485,18 @@ def check_t13(base_events, base_cp, cand_events, cand_cp):
 def check_t14(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
-    for required in ('breakaway_trip', 'offset_limit_trip',
+    for required in ('dry_run_done', 'breakaway_trip', 'offset_limit_trip',
                      'invalid_pierce_height', 'external_torch_off',
                      't14_done'):
         expect(required in names, f'T14 missing event {required}', errors)
+    if 'dry_run_done' in cand_cp:
+        cp = cand_cp['dry_run_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T14 dry run state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.torch-on') is False,
+               'T14 dry run fired the torch', errors)
+        expect(cp.get('plasmac.pierce-count') == 0,
+               f'T14 dry run pierce-count={cp.get("plasmac.pierce-count")}', errors)
     for cp_name in ('breakaway_trip', 'offset_limit_trip'):
         if cp_name in cand_cp:
             cp = cand_cp[cp_name]
@@ -546,6 +594,31 @@ def check_t16(base_events, base_cp, cand_events, cand_cp):
     return errors
 
 
+def check_dropin(base_events, base_cp, cand_events, cand_cp):
+    errors = []
+    names = event_names(cand_events)
+    for required in ('power_on_done', 'program_idle', 'cut_begin',
+                     'cut_active', 'cut_done'):
+        expect(required in names, f'dropin missing event {required}', errors)
+    if 'cut_active' in cand_cp:
+        cp = cand_cp['cut_active']
+        expect(cp.get('plasmac.state-out') == 11,
+               f'dropin cut-active state={cp.get("plasmac.state-out")}', errors)
+        expect((cp.get('plasmac.current-feed-rate') or 0) > 0,
+               f'dropin current-feed-rate={cp.get("plasmac.current-feed-rate")}', errors)
+    if 'cut_done' in cand_cp:
+        cp = cand_cp['cut_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'dropin cut-done state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.pierce-count') == 1,
+               f'dropin pierce-count={cp.get("plasmac.pierce-count")}', errors)
+        expect(approx(cp.get('plasmac.cut-length'), 10.0, 0.2),
+               f'dropin cut-length={cp.get("plasmac.cut-length")}', errors)
+        expect(cp.get('plasmac.torch-on') is False,
+               'dropin torch remained on', errors)
+    return errors
+
+
 CHECKS = {
     'T01': check_t01,
     'T02': check_t02,
@@ -563,4 +636,5 @@ CHECKS = {
     'T14': check_t14,
     'T15': check_t15,
     'T16': check_t16,
+    'DROPIN': check_dropin,
 }

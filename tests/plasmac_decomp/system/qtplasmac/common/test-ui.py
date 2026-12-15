@@ -51,7 +51,11 @@ CHECKPOINT_PINS = [
     'plasmac.program-resume', 'plasmac.program-run', 'plasmac.program-stop',
     'plasmac.scribe-arm', 'plasmac.scribe-on', 'plasmac.consumable-changing',
     'plasmac.cut-recovering', 'plasmac.paused-motion', 'plasmac.adaptive-feed',
-    'plasmac.laser-recovery-state',
+    'plasmac.laser-recovery-state', 'plasmac.ohmic-sense-out',
+    'plasmac.c3-ohmic-enable', 'plasmac.c4-ohmic-enable',
+    'plasmac.c7-ohmic-enable',
+    'plasmac.jog-inhibit', 'plasmac.current-feed-rate',
+    'plasmac.requested-feed-rate',
     'plasmac.axis-z-position', 'plasmac.z-offset-current',
     'plasmac.x-offset-counts', 'plasmac.y-offset-counts', 'halui.machine.is-on',
 ]
@@ -148,8 +152,7 @@ class Driver:
                 s.interp_state != linuxcnc.INTERP_IDLE or not s.inpos or
                 s.max_acceleration == 0.0 or s.max_velocity == 0.0 or
                 s.program_units == 0.0 or s.rapidrate == 0.0 or
-                s.state != linuxcnc.RCS_DONE or
-                s.task_state != linuxcnc.STATE_ESTOP
+                s.state != linuxcnc.RCS_DONE
             )
         self.wait(ready, 10, 'linuxcnc startup')
         self.trace.checkpoint('startup')
@@ -331,10 +334,15 @@ def scenario_t01(d):
 
 def scenario_t09(d):
     """Basic full cut with feed control and end-of-cut transitions."""
+    d.set_pin('plasmac.pause-at-end', 0.05)
     d.power_on()
     d.home()
     d.trace.event('cut_begin')
-    d.run_program('line.ngc')
+    d.start_program('line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'cut active')
+    time.sleep(0.05)
+    d.trace.checkpoint('cut_active')
+    d.wait_program_done()
     d.trace.event('cut_done')
     d.trace.checkpoint('cut_done')
     d.poll()
@@ -664,6 +672,7 @@ def scenario_t10(d):
     d.wait_pin('plasmac.state-out', 0, 5, 'torch pulse idle')
     d.trace.event('torch_pulse_expired')
     d.trace.checkpoint('torch_pulse_expired')
+    time.sleep(0.05)
 
     # Hold past the programmed time.
     d.set_pin('plasmac.torch-pulse-hold', 1)
@@ -677,6 +686,7 @@ def scenario_t10(d):
     d.wait_pin('plasmac.torch-on', False, 5, 'torch hold release')
     d.wait_pin('plasmac.state-out', 0, 5, 'torch hold idle')
     d.trace.event('torch_pulse_hold_done')
+    time.sleep(0.05)
 
     # Abort an active pulse.
     d.set_pin('plasmac.torch-pulse-hold', 1)
@@ -691,6 +701,7 @@ def scenario_t10(d):
     d.set_pin('plasmac.torch-pulse-hold', 0)
     d.trace.event('torch_pulse_abort_done')
     d.trace.checkpoint('torch_pulse_abort_done')
+    time.sleep(0.05)
 
     # Arc start exhaustion: two failed starts, then program pause.
     d.set_pins({
@@ -876,6 +887,46 @@ def scenario_t07(d):
     d.trace.event('tube_probe_in')
     d.trace.checkpoint('tube_probe_in')
 
+    # Offset setting deploys the probe/scribe while idle.
+    d.set_pin('plasmac.offset-set-probe', 1)
+    d.wait_pin('plasmac.ohmic-enable', True, 5, 'offset probe deploy')
+    d.trace.event('offset_set_probe')
+    d.trace.checkpoint('offset_set_probe')
+
+    # Ohmic sense relay debounce on/off.
+    d.set_pins({
+        'plasmac.ohmic-sense-on-delay': 1,
+        'plasmac.ohmic-sense-off-delay': 1,
+    })
+    d.set_pin('plasmac.ohmic-sense-in', 1)
+    d.wait_pin('plasmac.ohmic-sense-out', True, 5, 'ohmic sense on')
+    d.trace.event('ohmic_sense_on')
+    d.trace.checkpoint('ohmic_sense_on')
+    d.set_pin('plasmac.ohmic-sense-in', 0)
+    d.wait_pin('plasmac.ohmic-sense-out', False, 5, 'ohmic sense off')
+    d.trace.event('ohmic_sense_off')
+    d.trace.checkpoint('ohmic_sense_off')
+    d.set_pin('plasmac.offset-set-probe', 0)
+    d.wait_pin('plasmac.ohmic-enable', False, 5, 'offset probe release')
+
+    d.set_pin('plasmac.offset-set-scribe', 1)
+    d.wait_pin('plasmac.scribe-arm', True, 5, 'offset scribe arm')
+    d.trace.event('offset_set_scribe')
+    d.trace.checkpoint('offset_set_scribe')
+    d.set_pin('plasmac.offset-set-scribe', 0)
+    d.wait_pin('plasmac.scribe-arm', False, 5, 'offset scribe release')
+
+    # Override jog inhibit while a sensor is active at idle.
+    d.set_pin('sensor-sim.force-float', 1)
+    d.wait_pin('plasmac.jog-inhibit', True, 5, 'jog inhibit')
+    d.trace.event('jog_inhibit')
+    d.trace.checkpoint('jog_inhibit')
+    d.set_pin('plasmac.override-jog', 1)
+    d.wait_pin('plasmac.jog-inhibit', False, 5, 'jog override')
+    d.trace.event('jog_override')
+    d.trace.checkpoint('jog_override')
+    d.set_pins({'plasmac.override-jog': 0, 'sensor-sim.force-float': 0})
+
 
 def scenario_t13(d):
     """Scribe, spotting, laser, and tube-specific paths."""
@@ -893,7 +944,13 @@ def scenario_t13(d):
     d.power_on()
     d.home()
     d.trace.event('scribe_begin')
-    d.run_program('scribe.ngc')
+    d.start_program('scribe.ngc')
+    d.wait_pin('plasmac.state-out', 22, 5, 'scribe state')
+    d.wait_pin('plasmac.scribe-arm', True, 5, 'scribe arm on')
+    d.trace.checkpoint('scribe_arm_on')
+    d.wait_pin('plasmac.scribe-on', True, 5, 'scribe on')
+    d.trace.checkpoint('scribe_on')
+    d.wait_program_done()
     d.trace.event('scribe_done')
     d.trace.checkpoint('scribe_done')
 
@@ -947,6 +1004,13 @@ def scenario_t14(d):
     })
     d.power_on()
     d.home()
+
+    # Dry run must not probe, pierce, or fire the torch.
+    d.set_pin('plasmac.dry-run', 1)
+    d.run_program('line.ngc')
+    d.trace.event('dry_run_done')
+    d.trace.checkpoint('dry_run_done')
+    d.set_pin('plasmac.dry-run', 0)
 
     # Breakaway during cut.
     d.start_program('line.ngc')
@@ -1088,6 +1152,26 @@ def scenario_t16(d):
     d.trace.checkpoint('performance_done')
 
 
+def scenario_dropin(d):
+    """Load the real QtPlasmaC HAL netlist and run one complete cut."""
+    d.set_pins({'plasmac.mode': 0, 'plasmac.thc-enable': 0})
+    d.trace.event('power_on_begin')
+    d.power_on()
+    d.trace.event('power_on_done')
+    d.home()
+    d.trace.event('program_idle')
+    d.trace.checkpoint('program_idle')
+    d.trace.event('cut_begin')
+    d.start_program('line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'dropin cut active')
+    time.sleep(0.05)
+    d.trace.event('cut_active')
+    d.trace.checkpoint('cut_active')
+    d.wait_program_done()
+    d.trace.event('cut_done')
+    d.trace.checkpoint('cut_done')
+
+
 SCENARIOS = {
     't01': scenario_t01,
     't15': scenario_t15,
@@ -1105,6 +1189,7 @@ SCENARIOS = {
     't03': scenario_t03,
     't09': scenario_t09,
     't11': scenario_t11,
+    'dropin': scenario_dropin,
 }
 
 

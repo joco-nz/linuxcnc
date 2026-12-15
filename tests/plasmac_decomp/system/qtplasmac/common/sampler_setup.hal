@@ -1,0 +1,23 @@
+# Deterministic per-servo-cycle trace of the external controller contract.
+net trace-state plasmac.state-out => sampler.0.pin.0
+net trace-stop plasmac.stop-type-out => sampler.0.pin.1
+net plasmac:torch-on => sampler.0.pin.2
+net trace-arc-ok plasmac.arc-ok-out => sampler.0.pin.3
+net plasmac:feed-hold => sampler.0.pin.4
+net plasmac:program-pause => sampler.0.pin.5
+net plasmac:program-resume => sampler.0.pin.6
+net plasmac:program-run => sampler.0.pin.7
+net plasmac:program-stop => sampler.0.pin.8
+net trace-thc-active plasmac.thc-active => sampler.0.pin.9
+net trace-thc-enabled plasmac.thc-enabled => sampler.0.pin.10
+net trace-cornerlock plasmac.cornerlock-is-locked => sampler.0.pin.11
+net trace-voidlock plasmac.voidlock-is-locked => sampler.0.pin.12
+net trace-led-up plasmac.led-up => sampler.0.pin.13
+net trace-led-down plasmac.led-down => sampler.0.pin.14
+net trace-sensor-active plasmac.sensor-active => sampler.0.pin.15
+net trace-probe-test-error plasmac.probe-test-error => sampler.0.pin.16
+net plasmac:z-offset-enable => sampler.0.pin.17
+net plasmac:xy-offset-enable => sampler.0.pin.18
+net trace-consumable plasmac.consumable-changing => sampler.0.pin.19
+net trace-cut-recovering plasmac.cut-recovering => sampler.0.pin.20
+addf sampler.0 servo-thread

@@ -534,6 +534,9 @@ rtapi_sint c10_spot_stop = 0;
 rtapi_real c10_spot_timer = 0;
 rtapi_real c10_start_x = 0;
 rtapi_real c10_start_y = 0;
+bool c10_offset_set = FALSE;
+bool c10_ohmic_sense_out = FALSE;
+rtapi_sint c10_ohmic_sense_counts = 0;
 
 FUNCTION(_) {
     arc_fail_delay_mirror_set(arc_fail_delay);
@@ -694,6 +697,12 @@ FUNCTION(_) {
         c10_tube_phase = 0;
         c10_probe_required = TRUE;
         c10_spot_stop = 0;
+        c10_offset_set = FALSE;
+        c10_ohmic_sense_out = FALSE;
+        c10_ohmic_sense_counts = 0;
+        ohmic_sense_out_set(FALSE);
+        scribe_arm_set(FALSE);
+        scribe_on_set(FALSE);
         state_out_set(0);
         stop_type_out_set(0);
         torch_on_set(FALSE);
@@ -774,7 +783,7 @@ FUNCTION(_) {
             c10_state = C10_RECOVERY;
         }
     }
-    if(c10_scribe_edge && (c10_state == C10_IDLE || c10_state == C10_DONE)){
+    if(c10_scribe_edge && !dry_run && (c10_state == C10_IDLE || c10_state == C10_DONE)){
         c8_start_set(TRUE);
         c10_state = C10_SCRIBE;
     }
@@ -782,7 +791,7 @@ FUNCTION(_) {
         c10_spot_stop = 0;
         c10_spotting = FALSE;
     }
-    if(c10_start_edge &&
+    if(c10_start_edge && !dry_run &&
        (c10_state == C10_IDLE || c10_state == C10_DONE ||
         (c10_state == C10_CUT && c6_phase == 0))){
         if(tube_cut && homed){
@@ -805,7 +814,7 @@ FUNCTION(_) {
             c10_state = C10_PROBE;
         }
     }
-    if(c10_spotting_edge &&
+    if(c10_spotting_edge && !dry_run &&
        (c10_state == C10_IDLE || c10_state == C10_DONE)){
         c10_spot_stop = 0;
         c10_spotting = TRUE;
@@ -839,6 +848,21 @@ FUNCTION(_) {
     }
     c4_tool_set(tool_sel);
     c8_tool_set(tool_sel);
+
+    /* Offset-setting probe/scribe deployment, matching the original. */
+    bool c10_idle_state = (c10_state == C10_IDLE || c10_state == C10_DONE);
+    if(offset_set_probe && !c10_offset_set && homed &&
+       program_is_idle && c10_idle_state){
+        c10_offset_set = TRUE;
+    }else if(offset_set_scribe && !c10_offset_set && homed &&
+             program_is_idle && c10_idle_state){
+        c10_offset_set = TRUE;
+    }else if(c10_offset_set && !offset_set_probe && !offset_set_scribe){
+        c10_offset_set = FALSE;
+    }
+    bool offset_probe_deploy = c10_offset_set && offset_set_probe;
+    bool offset_scribe_deploy = c10_offset_set && offset_set_scribe &&
+                                !offset_set_probe;
 
     switch(c10_state){
         case C10_PROBE:
@@ -1169,7 +1193,35 @@ FUNCTION(_) {
     probe_time_set(c3_probe_time);
     z_height_set(c3_z_height);
     laser_recovery_state_set(c7_laser_recovery_state);
-    ohmic_enable_set(c4_ohmic_enable || c3_ohmic_enable || c7_ohmic_enable);
+    bool ohmic_enable_now = c4_ohmic_enable || c7_ohmic_enable ||
+                            offset_probe_deploy ||
+                            (c3_ohmic_enable && c3_phase != 0);
+    ohmic_enable_set(ohmic_enable_now);
+    if(ohmic_enable_now){
+        if(ohmic_sense_in){
+            if(c10_ohmic_sense_counts < ohmic_sense_on_delay){
+                c10_ohmic_sense_counts += 1;
+            }else{
+                c10_ohmic_sense_out = TRUE;
+                c10_ohmic_sense_counts = 0;
+            }
+        }else if(c10_ohmic_sense_out){
+            if(c10_ohmic_sense_counts < ohmic_sense_off_delay){
+                c10_ohmic_sense_counts += 1;
+            }else{
+                c10_ohmic_sense_out = FALSE;
+                c10_ohmic_sense_counts = 0;
+            }
+        }else{
+            c10_ohmic_sense_counts = 0;
+        }
+    }else{
+        c10_ohmic_sense_out = FALSE;
+        c10_ohmic_sense_counts = 0;
+    }
+    ohmic_sense_out_set(c10_ohmic_sense_out);
+    scribe_arm_set(c8_scribe_arm || offset_scribe_deploy);
+    scribe_on_set(c8_scribe_on);
 
     /* Adaptive feed and requested feed rate: cut mode from C9, ramp pierce
        from C5, and paused motion from C7. */

@@ -84,6 +84,19 @@ def main(argv):
             base = results['baseline']
             cand = results['candidate']
             errors.extend(compare_system.compare_sampler(base[2], cand[2]))
+            coverage_file = os.environ.get('PLASMAC_COVERAGE_FILE')
+            if coverage_file:
+                import json
+                for side, result in (('baseline', base), ('candidate', cand)):
+                    try:
+                        cols, _ = compare_system.read_sampler(result[2])
+                        with open(coverage_file, 'a', encoding='utf-8') as stream:
+                            stream.write(json.dumps({
+                                'test': tag, 'side': side,
+                                'states': cols['state'],
+                            }) + '\n')
+                    except Exception:
+                        pass
             try:
                 b_events, b_cp = checks.load_trace(base[1])
                 c_events, c_cp = checks.load_trace(cand[1])
