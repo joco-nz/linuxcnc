@@ -1,0 +1,16 @@
+# Common headless QtPlasmaC test config: component loads.
+loadrt trivkins coordinates=xyyz
+loadrt motmod servo_period_nsec=1000000 num_joints=4 num_spindles=3
+loadrt pid names=sim-joint.0.pid,sim-joint.1.pid,sim-joint.2.pid,sim-joint.3.pid
+loadrt mux2 names=sim-joint.0.mux,sim-joint.1.mux,sim-joint.2.mux,sim-joint.3.mux,arc-voltage-mux
+loadrt ddt names=sim-joint.0.vel,sim-joint.1.vel,sim-joint.2.vel,sim-joint.3.vel
+loadrt sim_home_switch names=sim-joint.0.home-switch,sim-joint.1.home-switch,sim-joint.2.home-switch,sim-joint.3.home-switch
+loadrt dbounce names=db_breakaway,db_float,db_ohmic,db_arc-ok
+loadrt or2 names=estop_or
+loadrt not names=estop_not,estop_not_1
+loadrt sampler depth=65536 cfg=ssbbbbbbbbbbbbbbbbbbb
+
+# Deterministic userspace torch/sensor simulator.  The script path is relative
+# to the baseline/candidate config directory from which HAL sources this file.
+loadusr -Wn sim-torch sim-torch
+loadusr -Wn sensor-sim python3 ../common/sensor_sim.py

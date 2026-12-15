@@ -99,6 +99,12 @@ FUNCTION(_) {
 
     if(torch_off){
         torch_on_set(FALSE);
+        arc_established_set(FALSE);
+        if(state == TORCH_ON || state == ARC_OK || state == ESTABLISHED){
+            busy_set(FALSE);
+            done_set(FALSE);
+            state = IDLE;
+        }
     }
 
     if(abort){

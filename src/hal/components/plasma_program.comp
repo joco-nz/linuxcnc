@@ -73,6 +73,7 @@ pin out real    requested_feed_rate         "requested feed rate";
 pin out real    adaptive_feed               "adaptive feed factor";
 pin out real    offset_scale                "offset scale";
 pin out real    velocity_scale              "feed-rate to velocity scale";
+pin out real    recovery_velocity            "cut recovery velocity";
 pin out real    setup_velocity              "setup move velocity";
 pin out real    offset_velocity             "offset move velocity";
 pin out real    probe_velocity              "probe move velocity";
@@ -152,7 +153,9 @@ FUNCTION(_) {
         offset_res_set(res * 10);
     }
     offset_scale_set(units_per_mm * fperiod / res);
-    velocity_scale_set(res / units_per_mm / 60);
+    rtapi_real vscale = res / units_per_mm / 60;
+    velocity_scale_set(vscale);
+    recovery_velocity_set(cut_feed_rate * vscale * 0.5);
 
     /* feed rates to velocities */
     setup_velocity_set(setup_feed_rate * velocity_scale);
@@ -174,22 +177,24 @@ FUNCTION(_) {
     current_feed_rate_set(current_velocity * 60);
 
     /* adaptive feed reduction, held while paused motion is active */
+    rtapi_real adaptive_now = adaptive_feed;
     if(!paused_motion){
         if(cutting){
-            adaptive_feed_set((feed_reduction <= 0 || feed_reduction >= 100)
-                              ? 1 : feed_reduction * 0.01);
+            adaptive_now = (feed_reduction <= 0 || feed_reduction >= 100)
+                              ? 1 : feed_reduction * 0.01;
         }else{
-            adaptive_feed_set(1);
+            adaptive_now = 1;
         }
+        adaptive_feed_set(adaptive_now);
     }
 
     /* requested feed rate is updated while cutting, as in the original */
     if(cutting){
         if(feed_upm){
             if(gcode_scale == 1){
-                requested_feed_rate_set(feed_upm / adaptive_feed);
+                requested_feed_rate_set(feed_upm / adaptive_now);
             }else{
-                requested_feed_rate_set(feed_upm / adaptive_feed / gcode_scale);
+                requested_feed_rate_set(feed_upm / adaptive_now / gcode_scale);
             }
         }else{
             if(gcode_scale == 1){

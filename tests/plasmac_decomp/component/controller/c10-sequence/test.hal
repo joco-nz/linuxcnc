@@ -14,6 +14,8 @@ net c4s plasmac.c4-start => sampler.0.pin.2
 net c6s plasmac.c6-start => sampler.0.pin.3
 net c2a plasmac.c2-active => sampler.0.pin.4
 setp plasmac.program-is-idle 0
+setp plasmac.machine-is-on 1
+setp plasmac.c6-cutting 1
 addf streamer.0 servo
 addf plasmac servo
 addf sampler.0 servo

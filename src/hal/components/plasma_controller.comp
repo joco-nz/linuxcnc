@@ -63,7 +63,7 @@ pin in  real   feed_reduction                   "original plasmac.feed-reduction
 pin in  real   feed_upm                         "original plasmac.feed-upm";
 pin in  bool   float_switch                     "original plasmac.float-switch";
 pin in  real   float_switch_travel              "original plasmac.float-switch-travel";
-pin in  real   gcode_scale                      "original plasmac.gcode-scale";
+pin in  real   gcode_scale = 1                  "original plasmac.gcode-scale";
 pin in  real   gouge_speed                      "original plasmac.gouge-speed";
 pin in  real   gouge_speed_distance             "original plasmac.gouge-speed-distance";
 pin in  real   height_override                  "original plasmac.height-override";
@@ -84,14 +84,14 @@ pin in  sint   low_cut_volts                    "original plasmac.low-cut-volts"
 pin in  real   lowpass_frequency                "original plasmac.lowpass-frequency";
 pin in  bool   machine_is_on                    "original plasmac.machine-is-on";
 pin in  real   material_thickness               "original plasmac.material-thickness";
-pin in  sint   max_offset                       "original plasmac.max-offset";
-pin in  bool   mesh_arc_ok                      "original plasmac.mesh-arc-ok";
+pin in  sint   max_offset = 5                   "original plasmac.max-offset";
+pin in  bool   mesh_arc_ok = FALSE              "original plasmac.mesh-arc-ok";
 pin in  bool   mesh_enable                      "original plasmac.mesh-enable";
 pin in  sint   mode                             "original plasmac.mode";
 pin in  sint   motion_type                      "original plasmac.motion-type";
 pin in  bool   move_down                        "original plasmac.move-down";
 pin in  bool   move_up                          "original plasmac.move-up";
-pin in  bool   multi_tool                       "original plasmac.multi-tool";
+pin in  bool   multi_tool = 1                   "original plasmac.multi-tool";
 pin in  real   offset_feed_rate                 "original plasmac.offset-feed-rate";
 pin in  real   offset_probe_delay               "original plasmac.offset-probe-delay";
 pin in  real   offset_probe_x                   "original plasmac.offset-probe-x";
@@ -107,12 +107,12 @@ pin in  bool   ohmic_probe                      "original plasmac.ohmic-probe";
 pin in  bool   ohmic_probe_enable               "original plasmac.ohmic-probe-enable";
 pin in  real   ohmic_probe_offset               "original plasmac.ohmic-probe-offset";
 pin in  bool   ohmic_sense_in                   "original plasmac.ohmic-sense-in";
-pin in  sint   ohmic_sense_off_delay            "original plasmac.ohmic-sense-off-delay";
-pin in  sint   ohmic_sense_on_delay             "original plasmac.ohmic-sense-on-delay";
+pin in  sint   ohmic_sense_off_delay = 3        "original plasmac.ohmic-sense-off-delay";
+pin in  sint   ohmic_sense_on_delay = 3         "original plasmac.ohmic-sense-on-delay";
 pin out bool   ohmic_sense_out                  "original plasmac.ohmic-sense-out";
 pin in  bool   ohmic_test                       "original plasmac.ohmic-test";
-pin in  sint   ok_sample_counts                 "original plasmac.ok-sample-counts";
-pin in  real   ok_sample_threshold              "original plasmac.ok-sample-threshold";
+pin in  sint   ok_sample_counts = 10            "original plasmac.ok-sample-counts";
+pin in  real   ok_sample_threshold = 10         "original plasmac.ok-sample-threshold";
 pin in  bool   override_jog                     "original plasmac.override-jog";
 pin in  real   pause_at_end                     "original plasmac.pause-at-end";
 pin out bool   paused_motion                    "original plasmac.paused-motion";
@@ -128,7 +128,7 @@ pin in  real   pierce_height                    "original plasmac.pierce-height"
 pin in  real   pierce_motion_delay              "original plasmac.pierce-motion-delay";
 pin in  sint   pierce_type                      "original plasmac.pierce-type";
 pin in  real   probe_feed_rate                  "original plasmac.probe-feed-rate";
-pin in  sint   probe_final_speed                "original plasmac.probe-final-speed";
+pin in  sint   probe_final_speed = 1            "original plasmac.probe-final-speed";
 pin out bool   probe_out                        "original plasmac.probe-out";
 pin in  real   probe_start_height               "original plasmac.probe-start-height";
 pin in  bool   probe_test                       "original plasmac.probe-test";
@@ -146,7 +146,7 @@ pin in  real   puddle_jump_height               "original plasmac.puddle-jump-he
 pin out real   rapid_time                       "original plasmac.rapid-time";
 pin out real   requested_feed_rate              "original plasmac.requested-feed-rate";
 pin in  real   requested_velocity               "original plasmac.requested-velocity";
-pin in  sint   resolution                       "original plasmac.resolution";
+pin in  sint   resolution = 100                 "original plasmac.resolution";
 pin in  real   restart_delay                    "original plasmac.restart-delay";
 pin out real   run_time                         "original plasmac.run-time";
 pin in  real   safe_height                      "original plasmac.safe-height";
@@ -165,7 +165,7 @@ pin in  real   spotting_threshold               "original plasmac.spotting-thres
 pin in  real   spotting_time                    "original plasmac.spotting-time";
 pin out sint   state_out                        "original plasmac.state-out";
 pin out sint   stop_type_out                    "original plasmac.stop-type-out";
-pin in  sint   target_samples                   "original plasmac.target-samples";
+pin in  sint   target_samples = 6               "original plasmac.target-samples";
 pin out real   target_volts                     "original plasmac.target-volts";
 pin out bool   thc_active                       "original plasmac.thc-active";
 pin in  bool   thc_auto                         "original plasmac.thc-auto";
@@ -174,8 +174,8 @@ pin in  bool   thc_disable                      "original plasmac.thc-disable";
 pin in  bool   thc_enable                       "original plasmac.thc-enable";
 pin out bool   thc_enabled                      "original plasmac.thc-enabled";
 pin in  real   thc_feed_rate                    "original plasmac.thc-feed-rate";
-pin in  sint   thc_sample_counts                "original plasmac.thc-sample-counts";
-pin in  real   thc_sample_threshold             "original plasmac.thc-sample-threshold";
+pin in  sint   thc_sample_counts = 50           "original plasmac.thc-sample-counts";
+pin in  real   thc_sample_threshold = 1         "original plasmac.thc-sample-threshold";
 pin in  real   thc_threshold                    "original plasmac.thc-threshold";
 pin in  bool   torch_enable                     "original plasmac.torch-enable";
 pin in  bool   torch_off                        "original plasmac.torch-off";
@@ -190,9 +190,9 @@ pin in  real   units_per_mm                     "original plasmac.units-per-mm";
 pin in  bool   use_auto_volts                   "original plasmac.use-auto-volts";
 pin in  bool   voidlock_enable                  "original plasmac.voidlock-enable";
 pin out bool   voidlock_is_locked               "original plasmac.voidlock-is-locked";
-pin in  sint   voidlock_off_cycles              "original plasmac.voidlock-off-cycles";
-pin in  sint   voidlock_on_cycles               "original plasmac.voidlock-on-cycles";
-pin in  sint   voidlock_slope                   "original plasmac.voidlock-slope";
+pin in  sint   voidlock_off_cycles = 10         "original plasmac.voidlock-off-cycles";
+pin in  sint   voidlock_on_cycles = 2           "original plasmac.voidlock-on-cycles";
+pin in  sint   voidlock_slope = 500             "original plasmac.voidlock-slope";
 pin in  sint   x_offset                         "original plasmac.x-offset";
 pin out real   x_offset_counts                  "original plasmac.x-offset-counts";
 pin in  real   x_offset_current                 "original plasmac.x-offset-current";
@@ -206,7 +206,7 @@ pin out real   z_offset_counts                  "original plasmac.z-offset-count
 pin in  real   z_offset_current                 "original plasmac.z-offset-current";
 pin out bool   z_offset_enable                  "original plasmac.z-offset-enable";
 pin out real   z_relative                       "original plasmac.z-relative";
-pin in  real   zero_window                      "original plasmac.zero-window";
+pin in  real   zero_window = 0.1                "original plasmac.zero-window";
 
 /* MIRROR OUTPUTS FOR INTERNAL COMPONENT WIRING */
 pin out real   arc_fail_delay_mirror "mirror of arc-fail-delay for subcomponents";
@@ -365,6 +365,7 @@ pin in  real    c1_arc_voltage_out;
 pin in  bool    c1_arc_ok_out;
 pin in  real    c1_arc_voltage_average;
 pin in  bool    c1_arc_voltage_average_valid;
+pin in  real    c1_arc_lost_timer;
 pin in  bool    c4_torch_on;
 pin in  bool    c4_arc_established;
 pin in  bool    c4_ohmic_enable;
@@ -379,6 +380,9 @@ pin in  real    c6_target_volts;
 pin in  bool    c6_safe_height_is_limited;
 pin in  sint    c6_recovery_request;
 pin in  bool    c6_max_height_reached;
+pin in  sint    c6_stop_type;
+pin in  bool    c6_led_up;
+pin in  bool    c6_led_down;
 pin in  bool    c2_thc_active;
 pin in  bool    c2_cornerlock_is_locked;
 pin in  bool    c2_voidlock_is_locked;
@@ -419,6 +423,7 @@ pin in  bool    c9_cut_done;
 
 /* INTERNAL COMPONENT CONTROL OUTPUTS */
 pin out bool    c3_start;
+pin out bool    c3_probe_testing;
 pin out bool    c3_abort;
 pin out bool    c4_start;
 pin out bool    c4_abort;
@@ -432,6 +437,8 @@ pin out bool    c6_abort;
 pin out bool    c6_cut_end;
 pin out bool    c6_limit_paused;
 pin out bool    c6_recovery_done;
+pin out bool    c6_force_max_height;
+pin out bool    c6_hold_idle;
 pin out bool    c7_start;
 pin out bool    c7_abort;
 pin out sint    c7_operation;
@@ -440,8 +447,62 @@ pin out bool    c8_abort;
 pin out bool    c2_active;
 pin out bool    c2_enable;
 
+pin out sint    c4_tool;
+pin out sint    c8_tool;
+pin out bool    c9_pause_request;
+pin out bool    c9_resume_request;
+pin out bool    c9_run_request;
+pin out bool    c9_stop_request;
+
+/* EXTENDED COMPONENT STATUS INPUTS */
+pin in  real    c9_adaptive_feed;
+pin in  real    c9_current_feed_rate;
+pin in  real    c9_requested_feed_rate;
+pin in  real    c9_offset_scale;
+pin in  real    c9_run_time;
+pin in  real    c9_paused_time;
+pin in  real    c9_rapid_time;
+pin in  bool    c3_feed_hold;
+pin in  bool    c3_ohmic_enable;
+pin in  bool    c3_probe_out;
+pin in  bool    c3_probe_test_error;
+pin in  real    c3_probe_time;
+pin in  real    c3_z_height;
+pin in  bool    c3_xy_offset_enable;
+pin in  sint    c3_x_offset_counts;
+pin in  sint    c3_y_offset_counts;
+pin in  bool    c4_feed_hold;
+pin in  bool    c4_done;
+pin in  bool    c4_failed;
+pin in  bool    c4_pulse_done;
+pin in  bool    c4_ohmic_done;
+pin in  bool    c5_feed_hold;
+pin in  real    c5_requested_feed_rate;
+pin in  real    c5_adaptive_feed;
+pin in  bool    c5_xy_offset_enable;
+pin in  sint    c5_x_offset_counts;
+pin in  sint    c5_y_offset_counts;
+pin in  bool    c5_failed;
+pin in  bool    c6_xy_offset_enable;
+pin in  sint    c6_x_offset_counts;
+pin in  sint    c6_y_offset_counts;
+pin in  bool    c6_pause_request;
+pin in  bool    c6_stop_request;
+pin in  bool    c6_run_request;
+pin in  bool    c6_resume_request;
+pin in  real    c7_adaptive_feed;
+pin in  bool    c7_feed_hold;
+pin in  sint    c7_x_offset_counts;
+pin in  sint    c7_y_offset_counts;
+pin in  bool    c7_xy_offset_enable;
+pin in  sint    c7_laser_recovery_state;
+pin in  bool    c7_ohmic_enable;
+pin in  bool    c7_program_pause;
+pin in  bool    c7_program_resume;
+
 /* ADDITIONAL STATUS INPUTS */
 pin in  bool    c3_done;
+pin in  bool    c3_failed;
 pin in  bool    c5_done;
 pin in  bool    c5_at_pierce_height;
 pin in  bool    c7_done;
@@ -450,12 +511,16 @@ pin in  bool    c2_limit_paused_in;
 
 ;;
 
-typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_TORCH,C10_ARC,C10_CUT,C10_RECOVERY,C10_SCRIBE,C10_DONE} c10_state_t;
+typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_PIERCE_TEST,C10_PROBE_TEST,C10_PROBE_TEST_END,C10_PROBE_TEST_DONE,C10_TORCH,C10_ARC,C10_CUT,C10_RECOVERY,C10_RECOVERY_PREP,C10_SCRIBE,C10_TORCHPULSE,C10_OHMIC,C10_FAULT,C10_FAULT_CUT,C10_FAULT_JOB,C10_DONE} c10_state_t;
 c10_state_t c10_state = C10_IDLE;
 bool c10_start_old = FALSE;
 bool c10_cut_recovery_old = FALSE;
 bool c10_consumable_old = FALSE;
+bool c10_consumable_off_edge = FALSE;
 bool c10_scribe_old = FALSE;
+bool c10_probe_testing = FALSE;
+bool c10_cut_entered = FALSE;
+rtapi_sint z_selected_last = 0;
 
 FUNCTION(_) {
     arc_fail_delay_mirror_set(arc_fail_delay);
@@ -603,31 +668,87 @@ FUNCTION(_) {
     z_offset_current_mirror_set(z_offset_current);
     zero_window_mirror_set(zero_window);
 
+    if(!machine_is_on){
+        c2_active_set(FALSE); c2_enable_set(FALSE);
+        c10_state = C10_IDLE;
+        c10_start_old = cutting_start;
+        c10_cut_recovery_old = cut_recovery;
+        c10_consumable_old = consumable_change;
+        c10_scribe_old = scribe_start;
+        state_out_set(0);
+        stop_type_out_set(0);
+        torch_on_set(FALSE);
+        feed_hold_set(FALSE);
+        z_offset_counts_set(0);
+        x_offset_counts_set(0);
+        y_offset_counts_set(0);
+        z_offset_enable_set(FALSE);
+        xy_offset_enable_set(FALSE);
+        return;
+    }
+
     bool c10_start_edge = cutting_start && !c10_start_old;
     bool c10_cut_recovery_edge = cut_recovery && !c10_cut_recovery_old;
     bool c10_consumable_edge = consumable_change && !c10_consumable_old;
+    c10_consumable_off_edge = !consumable_change && c10_consumable_old;
     bool c10_scribe_edge = scribe_start && !c10_scribe_old;
     c10_start_old = cutting_start;
     c10_cut_recovery_old = cut_recovery;
     c10_consumable_old = consumable_change;
     c10_scribe_old = scribe_start;
 
-    c3_start_set(FALSE); c3_abort_set(FALSE);
-    c4_start_set(FALSE); c4_abort_set(FALSE);
-    c5_start_set(FALSE); c5_abort_set(FALSE);
+    c3_start_set(FALSE); c3_abort_set(FALSE); c3_probe_testing_set(c10_probe_testing);
+    c4_start_set(FALSE); c4_abort_set(FALSE); c4_torch_off_set(FALSE);
+    c5_start_set(FALSE); c5_abort_set(FALSE); c5_arc_established_set(FALSE);
     c6_start_set(FALSE); c6_abort_set(FALSE);
     c6_cut_end_set(FALSE); c6_recovery_done_set(FALSE);
+    c6_force_max_height_set(FALSE);
     c7_start_set(FALSE); c7_abort_set(FALSE);
     c8_start_set(FALSE); c8_abort_set(FALSE);
-    c6_limit_paused_set(c2_limit_paused_in);
+    c6_limit_paused_set(c2_limit_paused || c2_limit_paused_in);
     c4_operation_set(0);
     c7_operation_set(0);
 
-    if((c10_cut_recovery_edge || c10_consumable_edge) &&
-       (c10_state == C10_IDLE || c10_state == C10_DONE)){
-        c7_operation_set(c10_cut_recovery_edge ? 2 : 0);
-        c7_start_set(TRUE);
-        c10_state = C10_RECOVERY;
+    if((c10_state == C10_IDLE || c10_state == C10_DONE) &&
+       probe_test && homed && !c10_probe_testing){
+        c10_probe_testing = TRUE;
+        c3_probe_testing_set(TRUE);
+        c3_start_set(TRUE);
+        c10_state = C10_PROBE;
+    }
+    if((c10_state == C10_IDLE || c10_state == C10_DONE) &&
+       ohmic_test && ohmic_probe_enable){
+        c4_operation_set(2);
+        c4_start_set(TRUE);
+        c10_state = C10_OHMIC;
+    }
+
+    bool c10_prep_just_set = FALSE;
+    if(c10_state != C10_RECOVERY && c10_state != C10_RECOVERY_PREP && c6_phase == 0 &&
+       (c10_state == C10_IDLE || c10_state == C10_DONE ||
+        c10_state == C10_CUT)){
+        /* Paused-state operations, matching the original IDLE conditions. */
+        if(paused_motion_speed && (c6_stop_type == 3 || c6_stop_type == 2) &&
+           c7_paused_motion == FALSE){
+            c7_operation_set(4);
+            c7_start_set(TRUE);
+            c10_state = C10_RECOVERY;
+        }else if(consumable_change && (c6_stop_type == 3 || c6_stop_type == 2) &&
+                 !c7_consumable_changing){
+            c7_operation_set(0);
+            c10_state = C10_RECOVERY_PREP;
+            c10_prep_just_set = TRUE;
+        }else if(!consumable_change && (c6_stop_type == 3 || c6_stop_type == 2) &&
+                 c7_consumable_changing){
+            c7_operation_set(1);
+            c7_start_set(TRUE);
+            c10_state = C10_RECOVERY;
+        }else if(cut_recovery && c6_stop_type == 3 &&
+                 (!c7_cut_recovering || laser_recovery_start)){
+            c7_operation_set(2);
+            c7_start_set(TRUE);
+            c10_state = C10_RECOVERY;
+        }
     }
     if(c10_scribe_edge && (c10_state == C10_IDLE || c10_state == C10_DONE)){
         c8_start_set(TRUE);
@@ -636,6 +757,15 @@ FUNCTION(_) {
     if(c10_start_edge && c10_state == C10_IDLE){
         c3_start_set(TRUE);
         c10_state = C10_PROBE;
+    }
+    if((c10_state == C10_IDLE || c10_state == C10_DONE) && torch_pulse_start && torch_enable &&
+       !breakaway && !float_switch && !ohmic_probe){
+        c4_operation_set(1);
+        c4_start_set(TRUE);
+        c10_state = C10_TORCHPULSE;
+    }
+    if(torch_off){
+        c4_torch_off_set(TRUE);
     }
     if(external_estop){
         c3_abort_set(TRUE); c4_abort_set(TRUE);
@@ -646,31 +776,98 @@ FUNCTION(_) {
     }
     switch(c10_state){
         case C10_PROBE:
-            if(c3_done){ c5_start_set(TRUE); c10_state = C10_PIERCE; }
+            if(c10_probe_testing && (c3_done || c3_failed)){
+                if(c3_done){
+                    c5_start_set(TRUE);
+                    c10_state = C10_PIERCE_TEST;
+                }else{
+                    c7_operation_set(5);
+                    c7_start_set(TRUE);
+                    c10_state = C10_PROBE_TEST;
+                }
+            }else if(c3_done){
+                c5_start_set(TRUE);
+                c10_state = C10_PIERCE;
+            }
             break;
         case C10_PIERCE:
-            if(c5_at_pierce_height){ c4_start_set(TRUE); c10_state = C10_TORCH; }
+            if(c5_at_pierce_height){
+                c4_start_set(TRUE);
+                c10_state = C10_TORCH;
+            }else if(c5_failed){
+                c6_force_max_height_set(TRUE);
+                c10_state = C10_FAULT;
+            }
+            break;
+        case C10_PIERCE_TEST:
+            if(c5_at_pierce_height){
+                c7_operation_set(5);
+                c7_start_set(TRUE);
+                c10_state = C10_PROBE_TEST;
+            }
+            break;
+        case C10_PROBE_TEST:
+            if(c7_done){
+                c10_probe_testing = FALSE;
+                c10_state = C10_PROBE_TEST_END;
+            }
+            break;
+        case C10_PROBE_TEST_END:
+            c10_state = C10_PROBE_TEST_DONE;
+            break;
+        case C10_PROBE_TEST_DONE:
+            c10_state = C10_DONE;
+            break;
+        case C10_OHMIC:
+            if(c4_ohmic_done){
+                c10_state = C10_DONE;
+            }
             break;
         case C10_TORCH:
-            if(c4_arc_established){ c10_state = C10_ARC; }
+            if(c4_arc_established){
+                c10_state = C10_ARC;
+            }else if(c4_failed && program_is_paused){
+                c6_force_max_height_set(TRUE);
+                c10_state = C10_FAULT;
+            }
+            break;
+        case C10_FAULT:
+            if(c6_phase == 0 && !program_is_paused && program_is_idle){
+                c10_state = C10_FAULT_CUT;
+            }
+            break;
+        case C10_FAULT_CUT:
+            c10_state = C10_FAULT_JOB;
+            break;
+        case C10_FAULT_JOB:
+            c10_state = C10_DONE;
             break;
         case C10_ARC:
             c5_arc_established_set(c4_arc_established);
             if(c5_done){
-                c2_active_set(TRUE); c2_enable_set(TRUE);
                 c6_start_set(TRUE);
+                c10_cut_entered = TRUE;
                 c10_state = C10_CUT;
             }
             break;
         case C10_CUT:
             if(program_is_idle){ c6_cut_end_set(TRUE); }
-            if(c6_torch_off_request){
+            if(c6_torch_off_request || torch_off){
                 c4_torch_off_set(TRUE);
-                program_pause_set(TRUE);
             }
             if(c6_done){
                 c2_active_set(FALSE); c2_enable_set(FALSE);
                 c10_state = C10_DONE;
+            }
+            break;
+        case C10_RECOVERY_PREP:
+            if(!c10_prep_just_set){
+                if(c7_phase){
+                    c10_state = C10_RECOVERY;
+                }else{
+                    c7_start_set(TRUE);
+                    c7_operation_set(0);
+                }
             }
             break;
         case C10_RECOVERY:
@@ -684,35 +881,126 @@ FUNCTION(_) {
                 c10_state = C10_DONE;
             }
             break;
+        case C10_TORCHPULSE:
+            if(c4_pulse_done){
+                c10_state = C10_DONE;
+            }
+            break;
         case C10_DONE:
             c2_active_set(FALSE); c2_enable_set(FALSE);
             if(c10_start_edge){ c3_start_set(TRUE); c10_state = C10_PROBE; }
             break;
         default: break;
     }
+    c6_hold_idle_set(c10_state == C10_RECOVERY ||
+                     c10_state == C10_RECOVERY_PREP);
+
+    /* THC is active only while the cut mode is actually cutting. */
+    c2_active_set(c10_state == C10_CUT && c6_cutting);
+    c2_enable_set(thc_enable && !thc_disable && !mesh_enable &&
+                  !ignore_arc_ok_0 && !ignore_arc_ok_1);
+
+    /* Route program-control requests from C6/C7 through C9. */
+    c9_pause_request_set(c6_pause_request || c7_program_pause ||
+                         (c10_state == C10_TORCH && c4_failed && !program_is_paused) ||
+                         (c10_state == C10_FAULT && c5_failed && !program_is_paused));
+    c9_resume_request_set(c6_resume_request || c7_program_resume);
+    c9_run_request_set(c6_run_request);
+    c9_stop_request_set(c6_stop_request);
+
+    /* Tool selection (matches original plasmac top-of-function logic). */
+    rtapi_sint tool_sel = 0;
+    if(cutting_start && !dry_run){
+        tool_sel = 1;
+    }else if(multi_tool && scribe_start && !cutting_start && !spotting_start && !dry_run){
+        tool_sel = 2;
+    }else if(multi_tool && spotting_start && !cutting_start && !scribe_start && !dry_run){
+        tool_sel = 3;
+    }
+    c4_tool_set(tool_sel);
+    c8_tool_set(tool_sel);
+
     rtapi_sint state_code = 0;
-    if(c6_phase) state_code = c6_phase;
-    else if(c7_phase) state_code = c7_phase;
-    else if(c8_phase) state_code = c8_phase;
-    else if(c5_phase) state_code = c5_phase;
-    else if(c4_phase) state_code = c4_phase;
-    else if(c3_phase) state_code = c3_phase;
+    switch(c10_state){
+        case C10_PROBE:
+            if(c10_probe_testing && (c3_done || c3_failed)){
+                state_code = c3_failed ? 21 : 5;
+            }else{
+                state_code = c3_done ? 5 : c3_phase;
+            }
+            break;
+        case C10_PIERCE:
+            state_code = c5_phase ? c5_phase : (c5_start ? 5 : 0);
+            break;
+        case C10_PIERCE_TEST:
+            state_code = c5_phase ? c5_phase : (c5_start ? 5 : 0);
+            break;
+        case C10_PROBE_TEST:
+            state_code = c7_phase ? c7_phase : (c7_start ? 21 : 0);
+            break;
+        case C10_PROBE_TEST_END: state_code = 16; break;
+        case C10_PROBE_TEST_DONE: state_code = 17; break;
+        case C10_OHMIC:
+            state_code = c4_start ? 20 : c4_phase;
+            break;
+        case C10_TORCH:
+        case C10_ARC:
+            if(c4_arc_established && (c5_phase == 6 || c5_phase == 0)){
+                state_code = 8;
+            }else if(c4_phase == 7){
+                state_code = 7;
+            }else if(c5_phase){
+                state_code = c5_phase;
+            }else{
+                state_code = c4_phase;
+            }
+            break;
+        case C10_CUT:
+            if(c6_phase){
+                state_code = c6_phase;
+                c10_cut_entered = FALSE;
+            }else if(c10_cut_entered){
+                state_code = (mode == 2) ? 12 : 11;
+            }else{
+                state_code = 0;
+            }
+            break;
+        case C10_RECOVERY_PREP: state_code = 15; break;
+        case C10_RECOVERY: state_code = c7_phase; break;
+        case C10_SCRIBE:
+            state_code = c8_start ? 22 : c8_phase;
+            break;
+        case C10_TORCHPULSE:
+            state_code = c4_start ? 18 : c4_phase;
+            break;
+        case C10_FAULT:
+            state_code = c6_force_max_height ? 15 : c6_phase;
+            break;
+        case C10_FAULT_CUT: state_code = 16; break;
+        case C10_FAULT_JOB: state_code = 17; break;
+        default: state_code = (c10_state == C10_IDLE) ? c3_phase : 0; break;
+    }
 
     state_out_set(state_code);
-    stop_type_out_set(0);
+    stop_type_out_set(c6_force_max_height ? 3 : c6_stop_type);
     arc_voltage_out_set(c1_arc_voltage_out);
     arc_ok_out_set(c1_arc_ok_out);
     torch_on_set(c4_torch_on);
     target_volts_set(c6_target_volts);
     thc_active_set(c2_thc_active);
-    thc_enabled_set(thc_enable && !thc_disable);
+    thc_enabled_set(thc_enable && !thc_disable && !mesh_enable &&
+                    !ignore_arc_ok_0 && !ignore_arc_ok_1 &&
+                    (c1_arc_lost_timer > arc_lost_delay - 0.000001));
     cornerlock_is_locked_set(c2_cornerlock_is_locked);
     voidlock_is_locked_set(c2_voidlock_is_locked);
-    led_up_set(c2_led_up);
-    led_down_set(c2_led_down);
-    feed_hold_set(c6_feed_hold);
+    if(mode == 2){
+        led_up_set(c6_led_up);
+        led_down_set(c6_led_down);
+    }else{
+        led_up_set(c2_led_up);
+        led_down_set(c2_led_down);
+    }
     cutting_stop_set(c4_cutting_stop);
-    ohmic_enable_set(c4_ohmic_enable);
     safe_height_is_limited_set(c6_safe_height_is_limited);
     consumable_changing_set(c7_consumable_changing);
     cut_recovering_set(c7_cut_recovering);
@@ -725,20 +1013,167 @@ FUNCTION(_) {
     pierce_count_set(c9_pierce_count);
     cut_time_set(c9_cut_time);
     cut_length_set(c9_cut_length);
+    run_time_set(c9_run_time);
+    paused_time_set(c9_paused_time);
+    rapid_time_set(c9_rapid_time);
+    current_feed_rate_set(c9_current_feed_rate);
+    offset_scale_set(c9_offset_scale);
+    probe_out_set(c3_probe_out);
+    bool probe_test_error_now = c3_probe_test_error &&
+        (c10_state == C10_PROBE || c10_state == C10_PIERCE_TEST ||
+         c10_state == C10_PROBE_TEST);
+    probe_test_error_set(probe_test_error_now);
+    probe_time_set(c3_probe_time);
+    z_height_set(c3_z_height);
+    laser_recovery_state_set(c7_laser_recovery_state);
+    ohmic_enable_set(c4_ohmic_enable || c3_ohmic_enable || c7_ohmic_enable);
 
-    if(c6_z_offset_enable){
-        z_offset_counts_set(c6_z_offset_counts);
-    }else if(c2_z_offset_enable){
-        z_offset_counts_set(c2_z_offset_counts);
-    }else if(c5_z_offset_enable){
-        z_offset_counts_set(c5_z_offset_counts);
-    }else if(c7_z_offset_enable){
-        z_offset_counts_set(c7_z_offset_counts);
-    }else if(c3_z_offset_enable){
-        z_offset_counts_set(c3_z_offset_counts);
-    }else{
-        z_offset_counts_set(0);
+    /* Adaptive feed and requested feed rate: cut mode from C9, ramp pierce
+       from C5, and paused motion from C7. */
+    rtapi_real adaptive = c9_adaptive_feed;
+    if(c7_paused_motion){
+        adaptive = c7_adaptive_feed;
+    }else if(c5_phase == 8 && c5_adaptive_feed > 0){
+        adaptive = c5_adaptive_feed;
     }
+    adaptive_feed_set(adaptive);
+
+    rtapi_real requested = c9_requested_feed_rate;
+    if(c5_phase == 8 && c5_requested_feed_rate > 0){
+        requested = c5_requested_feed_rate;
+    }
+    requested_feed_rate_set(requested);
+
+    /* Feed hold is owned by the active component for the active phase. */
+    bool feed_hold_now = FALSE;
+    switch(c10_state){
+        case C10_PROBE: feed_hold_now = TRUE; break;
+        case C10_PIERCE: feed_hold_now = TRUE; break;
+        case C10_PIERCE_TEST: feed_hold_now = TRUE; break;
+        case C10_PROBE_TEST: feed_hold_now = TRUE; break;
+        case C10_PROBE_TEST_END: feed_hold_now = c7_feed_hold; break;
+        case C10_OHMIC: feed_hold_now = TRUE; break;
+        case C10_PROBE_TEST_DONE: feed_hold_now = FALSE; break;
+        case C10_TORCH:
+        case C10_ARC: feed_hold_now = c4_feed_hold || c5_feed_hold; break;
+        case C10_CUT: feed_hold_now = c6_feed_hold; break;
+        case C10_RECOVERY_PREP: feed_hold_now = TRUE; break;
+        case C10_RECOVERY: feed_hold_now = c7_feed_hold; break;
+        case C10_DONE: feed_hold_now = c7_feed_hold; break;
+        case C10_SCRIBE: feed_hold_now = c8_feed_hold; break;
+        case C10_TORCHPULSE: feed_hold_now = TRUE; break;
+        case C10_FAULT: feed_hold_now = program_is_paused ? TRUE : (c6_feed_hold || c6_force_max_height); break;
+        default: feed_hold_now = FALSE; break;
+    }
+    feed_hold_set(feed_hold_now);
+
+    bool sensor_active_now = breakaway || float_switch ||
+                             (ohmic_probe && ohmic_probe_enable);
+    sensor_active_set(sensor_active_now);
+    bool probe_motion = (c3_phase == 2 || c3_phase == 3);
+    jog_inhibit_set(sensor_active_now && program_is_idle &&
+                    !(override_jog || probe_motion));
+
+    bool xy_enable = c6_xy_offset_enable || c7_xy_offset_enable ||
+                     c3_xy_offset_enable || c5_xy_offset_enable;
+    xy_offset_enable_set(xy_enable);
+    rtapi_sint x_sel = 0, y_sel = 0;
+    bool xy_valid = FALSE;
+    if(c10_state == C10_PROBE){
+        if(c3_xy_offset_enable){
+            x_sel = c3_x_offset_counts; y_sel = c3_y_offset_counts;
+            xy_valid = TRUE;
+        }
+    }else if(c10_state == C10_PIERCE || c10_state == C10_PIERCE_TEST ||
+             c10_state == C10_TORCH || c10_state == C10_ARC){
+        if(c5_xy_offset_enable){
+            x_sel = c5_x_offset_counts; y_sel = c5_y_offset_counts;
+            xy_valid = TRUE;
+        }
+    }else if(c10_state == C10_CUT){
+        if(c6_xy_offset_enable){
+            x_sel = c6_x_offset_counts; y_sel = c6_y_offset_counts;
+            xy_valid = TRUE;
+        }
+    }else if(c10_state == C10_RECOVERY || c10_state == C10_PROBE_TEST){
+        if(c7_xy_offset_enable){
+            x_sel = c7_x_offset_counts; y_sel = c7_y_offset_counts;
+            xy_valid = TRUE;
+        }
+    }
+    if(xy_valid){
+        x_offset_counts_set(x_sel);
+        y_offset_counts_set(y_sel);
+    }else{
+        x_offset_counts_set(0);
+        y_offset_counts_set(0);
+    }
+
+    rtapi_sint z_selected = 0;
+    bool z_selected_valid = FALSE;
+    if(c10_state == C10_PROBE){
+        if(c3_phase && c3_z_offset_enable){
+            z_selected = c3_z_offset_counts;
+            z_selected_valid = TRUE;
+        }
+    }else if(c10_state == C10_PIERCE || c10_state == C10_PIERCE_TEST ||
+             c10_state == C10_TORCH || c10_state == C10_ARC){
+        if(c5_z_offset_enable){
+            z_selected = c5_z_offset_counts;
+            z_selected_valid = TRUE;
+        }
+    }else if(c10_state == C10_CUT){
+        if(mode < 2 && c2_z_offset_enable && c2_thc_active){
+            z_selected = c2_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else if(c6_z_offset_enable){
+            z_selected = c6_z_offset_counts;
+            z_selected_valid = TRUE;
+        }
+    }else if(c10_state == C10_RECOVERY || c10_state == C10_PROBE_TEST){
+        if(c7_z_offset_enable){
+            z_selected = c7_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else if(c6_z_offset_enable){
+            z_selected = c6_z_offset_counts;
+            z_selected_valid = TRUE;
+        }
+    }else if(c10_state == C10_FAULT){
+        if(c6_z_offset_enable){
+            z_selected = c6_z_offset_counts;
+            z_selected_valid = TRUE;
+        }
+    }else if(c10_state == C10_IDLE || c10_state == C10_DONE){
+        /* Simple priority matches the component-level mux contract while
+           inactive component count outputs are held at zero. */
+        if(c6_z_offset_enable){
+            z_selected = c6_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else if(c2_z_offset_enable){
+            z_selected = c2_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else if(c7_z_offset_enable){
+            z_selected = c7_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else if(c5_z_offset_enable){
+            z_selected = c5_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else if(c3_z_offset_enable){
+            z_selected = c3_z_offset_counts;
+            z_selected_valid = TRUE;
+        }else{
+            z_selected = 0;
+            z_selected_valid = TRUE;
+        }
+    }
+    if(!z_selected_valid){
+        z_selected = z_selected_last;
+        z_selected_valid = TRUE;
+    }
+    if(z_selected_valid){
+        z_selected_last = z_selected;
+    }
+    z_offset_counts_set(z_selected);
     z_offset_enable_set(c6_z_offset_enable || c2_z_offset_enable ||
                         c5_z_offset_enable || c7_z_offset_enable ||
                         c3_z_offset_enable);

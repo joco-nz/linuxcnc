@@ -1,0 +1,15 @@
+source ../common/motion_load.hal
+loadrt plasma_arc names=arc
+loadrt plasma_program names=program
+loadrt plasma_probe names=probe
+loadrt plasma_torch names=torch
+loadrt plasma_pierce names=pierce
+loadrt plasma_thc names=thc
+loadrt plasma_cut names=cut
+loadrt plasma_recovery names=recovery
+loadrt plasma_scribe names=scribe
+loadrt plasma_controller names=plasmac
+source ../common/motion_add.hal
+source ./candidate_links.hal
+source ../common/motion_setup.hal
+source ../common/plasmac_config.hal

@@ -32,6 +32,7 @@ pin in  sint    mode                        "operating mode";
 pin in  bool    cutting_start               "spindle/cut start is active";
 pin in  bool    program_is_idle             "program is idle";
 pin in  bool    program_is_running          "program is running";
+pin in  bool    program_is_paused           "program is paused";
 pin in  bool    torch_on                    "torch on state";
 pin in  bool    thc_enable                  "THC enabled";
 pin in  bool    laser_mode                  "laser mode";
@@ -75,9 +76,21 @@ pin in  bool    thc_active                  "THC active";
 pin in  bool    limit_paused                "THC soft limit reached";
 pin in  bool    consumable_change           "consumable change requested";
 pin in  bool    cut_recovery                "cut recovery requested";
+pin in  bool    offsets_active              "motion offsets are active";
+pin in  bool    hold_idle                   "suppress IDLE stop-type cleanup during recovery";
 pin in  bool    recovery_done               "recovery component finished";
 pin in  bool    move_up                     "external THC up [mode 2]";
 pin in  bool    move_down                   "external THC down [mode 2]";
+pin in  bool    arc_ok_in                   "arc ok from plasma_arc";
+pin in  bool    torch_enable                "torch is enabled";
+pin in  bool    torch_off                   "external torch off";
+pin in  bool    tube_cut                    "tube cutting mode";
+pin in  bool    breakaway                   "breakaway switch";
+pin in  bool    float_switch                "float switch";
+pin in  bool    ohmic_probe                 "raw ohmic probe input";
+pin in  bool    ohmic_probe_enable          "ohmic probing enabled";
+pin in  bool    force_max_height            "controller fault cleanup to MAX_HEIGHT";
+pin in  bool    offsets_limited             "motion external offsets are limited";
 
 /* OUTPUT PINS */
 pin out sint    z_offset_counts             "requested Z offset counts";
@@ -103,6 +116,9 @@ pin out bool    failed                      "cut sequence failed";
 pin out sint    phase                       "mapped original plasmac state code";
 pin out sint    recovery_request            "0=none, 1=consumable change, 2=cut recovery";
 pin out bool    max_height_reached          "MAX_HEIGHT has reached Z=0";
+pin out sint    stop_type                  "mapped original plasmac stop type";
+pin out bool    led_up                      "THC moving up indicator";
+pin out bool    led_down                    "THC moving down indicator";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -154,6 +170,15 @@ FUNCTION(_) {
     start_old = start;
 
     done_set(FALSE);
+    pause_request_set(FALSE);
+
+    if(force_max_height){
+        busy_set(TRUE);
+        cutting_set(FALSE);
+        stop_type_set(3);
+        z_offset_enable_set(TRUE);
+        state = MAX_HEIGHT;
+    }
 
     if(abort){
         torch_off_request_set(TRUE);
@@ -189,6 +214,7 @@ FUNCTION(_) {
         cut_height_last_set(z_offset_counts_in);
         recovery_request_set(0);
         max_height_reached_set(FALSE);
+        stop_type_set(0);
         if(mode == 2){
             state = CUT_MODE_2;
         }else{
@@ -199,12 +225,26 @@ FUNCTION(_) {
     switch(state){
         case IDLE:
             cutting_set(FALSE);
+            feed_hold_set(FALSE);
             z_offset_enable_set(FALSE);
+            if(!hold_idle && !program_is_paused && !program_is_idle && stop_type == 3){
+                stop_type_set(0);
+            }
+            if(busy && program_is_idle && !cutting){
+                stop_type_set(1);
+                if(at_target(z_offset_counts_in, z_offset_current,
+                             0, offset_res, offset_scale)){
+                    state = END_CUT;
+                }else{
+                    state = MAX_HEIGHT;
+                }
+            }
             break;
 
         case CUT_MODE_01:
             z_offset_enable_set(TRUE);
             cutting_set(TRUE);
+            z_offset_counts_set(z_offset_counts_in);
 
             if(target_volts == 0){
                 if((current_velocity * 60 > requested_feed_rate * 0.999) ||
@@ -233,6 +273,34 @@ FUNCTION(_) {
                 }
             }
 
+            if(offsets_limited && offsets_active){
+                torch_off_request_set(TRUE);
+                pause_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
+                state = MAX_HEIGHT;
+                break;
+            }
+            if(program_is_paused){
+                torch_off_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
+                state = MAX_HEIGHT;
+                break;
+            }
+
+            if(breakaway || (float_switch && !tube_cut) ||
+               (ohmic_probe && ohmic_probe_enable) ||
+               (torch_on && !arc_ok_in && torch_enable && !torch_off &&
+                !(mesh_enable || ignore_arc_ok_0 || ignore_arc_ok_1))){
+                torch_off_request_set(TRUE);
+                pause_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
+                state = MAX_HEIGHT;
+                break;
+            }
+
             /* LA-03: target_total/count are intentionally not reset on
              * END_CUT; a partial auto-voltage average is preserved across
              * cuts. Fix separately if desired. */
@@ -253,16 +321,27 @@ FUNCTION(_) {
             if(limit_paused){
                 torch_off_request_set(TRUE);
                 pause_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
                 state = MAX_HEIGHT;
                 break;
             }
-            if(cut_end){
-                if(pause_at_end){
-                    pause_at_end_timer = pause_at_end;
+            if(cut_end || !cutting_start){
+                if(program_is_idle){
+                    stop_type_set(1);
+                }else{
+                    stop_type_set(2);
+                }
+                if(pause_at_end > fperiod){
+                    pause_at_end_timer = pause_at_end - fperiod;
                     state = PAUSE_AT_END;
                 }else{
                     torch_off_request_set(TRUE);
-                    state = SAFE_HEIGHT;
+                    if(program_is_idle){
+                        state = MAX_HEIGHT;
+                    }else{
+                        state = SAFE_HEIGHT;
+                    }
                 }
             }
             break;
@@ -270,10 +349,43 @@ FUNCTION(_) {
         case CUT_MODE_2:
             z_offset_enable_set(TRUE);
             cutting_set(TRUE);
+            z_offset_counts_set(z_offset_counts_in);
+            led_up_set(FALSE);
+            led_down_set(FALSE);
             cut_height_last_set(z_offset_counts_in);
             if(limit_paused){
                 torch_off_request_set(TRUE);
                 pause_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
+                state = MAX_HEIGHT;
+                break;
+            }
+
+            if(offsets_limited && offsets_active){
+                torch_off_request_set(TRUE);
+                pause_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
+                state = MAX_HEIGHT;
+                break;
+            }
+            if(program_is_paused){
+                torch_off_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
+                state = MAX_HEIGHT;
+                break;
+            }
+
+            if(breakaway || (float_switch && !tube_cut) ||
+               (ohmic_probe && ohmic_probe_enable) ||
+               (torch_on && !arc_ok_in && torch_enable && !torch_off &&
+                !(mesh_enable || ignore_arc_ok_0 || ignore_arc_ok_1))){
+                torch_off_request_set(TRUE);
+                pause_request_set(TRUE);
+                cutting_set(FALSE);
+                stop_type_set(3);
                 state = MAX_HEIGHT;
                 break;
             }
@@ -288,6 +400,7 @@ FUNCTION(_) {
                     }else{
                         z_offset_counts_set(z_offset_counts_in -
                                             (rtapi_sint)thc_velocity);
+                        led_down_set(TRUE);
                     }
                 }else if(move_up && !cornerlock_is_locked){
                     if(z_offset_counts_in + (rtapi_sint)thc_velocity >= offset_max){
@@ -297,6 +410,7 @@ FUNCTION(_) {
                     }else{
                         z_offset_counts_set(z_offset_counts_in +
                                             (rtapi_sint)thc_velocity);
+                        led_up_set(TRUE);
                     }
                 }
             }
@@ -314,24 +428,35 @@ FUNCTION(_) {
                 }
             }
 
-            if(cut_end){
-                if(pause_at_end){
-                    pause_at_end_timer = pause_at_end;
+            if(cut_end || !cutting_start){
+                if(program_is_idle){
+                    stop_type_set(1);
+                }else{
+                    stop_type_set(2);
+                }
+                if(pause_at_end > fperiod){
+                    pause_at_end_timer = pause_at_end - fperiod;
                     state = PAUSE_AT_END;
                 }else{
                     torch_off_request_set(TRUE);
-                    state = SAFE_HEIGHT;
+                    if(program_is_idle){
+                        state = MAX_HEIGHT;
+                    }else{
+                        state = SAFE_HEIGHT;
+                    }
                 }
             }
             break;
 
         case PAUSE_AT_END:
+            cutting_set(FALSE);
             feed_hold_set(TRUE);
             pause_at_end_timer -= fperiod;
             if(pause_at_end_timer <= 0){
                 pause_at_end_timer = 0;
                 torch_off_request_set(TRUE);
                 if(program_is_idle){
+                    stop_type_set(1);
                     state = MAX_HEIGHT;
                 }else{
                     state = SAFE_HEIGHT;
@@ -340,6 +465,7 @@ FUNCTION(_) {
             break;
 
         case SAFE_HEIGHT:
+            cutting_set(FALSE);
             z_offset_enable_set(TRUE);
             feed_hold_set(TRUE);
             torch_off_request_set(TRUE);
@@ -354,9 +480,13 @@ FUNCTION(_) {
             break;
 
         case MAX_HEIGHT:
+            cutting_set(FALSE);
             z_offset_enable_set(TRUE);
             feed_hold_set(TRUE);
             torch_off_request_set(TRUE);
+            if(program_is_idle && busy && stop_type != 0){
+                stop_type_set(1);
+            }
             if(recovery_request != 0){
                 if(recovery_done){
                     if(recovery_request == 2 && !consumable_change){
@@ -388,6 +518,7 @@ FUNCTION(_) {
             target_volts_set(0);
             cutting_set(FALSE);
             if(program_is_idle){
+                if(busy) stop_type_set(1);
                 state = END_JOB;
             }else{
                 state = IDLE;
@@ -395,12 +526,21 @@ FUNCTION(_) {
             break;
 
         case END_JOB:
-            feed_hold_set(FALSE);
             cutting_set(FALSE);
+            feed_hold_set(FALSE);
             if(program_is_idle){
-                done_set(TRUE);
-                busy_set(FALSE);
-                state = IDLE;
+                if(z_offset_counts_in == 0){
+                    if(!offsets_active){
+                        done_set(TRUE);
+                        busy_set(FALSE);
+                        stop_type_set(0);
+                        state = IDLE;
+                    }
+                }else{
+                    z_offset_counts_set(offset_move(z_offset_counts_in,
+                                                    (rtapi_sint)setup_velocity,
+                                                    0));
+                }
             }
             break;
     }

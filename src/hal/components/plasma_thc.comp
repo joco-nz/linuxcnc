@@ -28,6 +28,9 @@ pin in  bool    active                      "cut mode is active";
 pin in  bool    enable                      "THC is enabled";
 pin in  real    arc_voltage                 "filtered arc voltage from plasma_arc";
 pin in  real    target_volts                "target arc voltage from plasma_cut";
+pin in  sint    mode                        "operating mode";
+pin in  bool    arc_ok_in                   "arc ok from plasma_arc";
+pin in  bool    laser_mode                  "laser mode";
 pin in  real    pid_p_gain                  "proportional gain";
 pin in  real    pid_i_gain                  "integral gain (original non-accumulating law)";
 pin in  real    pid_d_gain                  "derivative gain";
@@ -72,6 +75,7 @@ variable double voidlock_change;
 variable rtapi_sint voidlock_on_count;
 variable rtapi_sint voidlock_off_count;
 variable bool limit_latched;
+variable bool active_old;
 
 ;;
 
@@ -80,6 +84,8 @@ variable bool limit_latched;
 FUNCTION(_) {
     double output = 0;
     bool limited = FALSE;
+    bool active_rising = active && !active_old;
+    active_old = active;
 
     if(!active){
         z_offset_counts_set(0);
@@ -101,8 +107,10 @@ FUNCTION(_) {
     z_offset_enable_set(TRUE);
     z_offset_counts_set(z_offset_counts_in);
 
-    /* cornerlock */
-    if(cornerlock_enable){
+    /* cornerlock; in modes 0/1 the original locks until target volts is set */
+    if(mode < 2 && (target_volts == 0 || (active_rising && laser_mode))){
+        cornerlock_is_locked_set(TRUE);
+    }else if(cornerlock_enable){
         if(current_velocity * 60 <
            requested_feed_rate * cornerlock_threshold * 0.01){
             cornerlock_is_locked_set(TRUE);
@@ -142,7 +150,7 @@ FUNCTION(_) {
         last_arc_voltage = arc_voltage;
     }
 
-    if(target_volts != 0){
+    if(mode < 2 && target_volts != 0){
         if(fabs(height_override - height_ovr_old) > 0.005){
             height_ovr_counts -=
                 (height_override - height_ovr_old) * height_per_volt / offset_scale;
@@ -188,8 +196,9 @@ FUNCTION(_) {
     if(limited){
         limit_latched = TRUE;
     }
+    bool active_condition = (mode == 2) ? arc_ok_in : (target_volts != 0);
     thc_active_set(enable && !cornerlock_is_locked && !voidlock_is_locked &&
-                   target_volts != 0 && !limit_latched);
+                   active_condition && !limit_latched);
     limit_paused_set(limit_latched);
 
     pid_output_set(output);

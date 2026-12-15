@@ -175,6 +175,7 @@ net pierceev torch.pierce-event => prog.pierce-event
 setp prog.program-is-running 1
 setp prog.current-velocity 10
 
+setp cut.cutting-start 1
 addf streamer.0 servo
 addf arc servo
 addf probe servo

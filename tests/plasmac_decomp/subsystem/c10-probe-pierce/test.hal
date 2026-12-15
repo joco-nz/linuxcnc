@@ -161,6 +161,7 @@ net pierceev torch.pierce-event => prog.pierce-event
 setp prog.program-is-running 1
 setp prog.current-velocity 10
 
+setp plasmac.machine-is-on 1
 addf streamer.0 servo
 addf plasmac servo
 addf arc servo

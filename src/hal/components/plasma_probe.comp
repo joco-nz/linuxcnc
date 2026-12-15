@@ -31,6 +31,7 @@ pin in  bool    probe_test                  "probe test input";
 pin in  bool    breakaway                   "breakaway switch";
 pin in  bool    float_switch                "float switch input";
 pin in  bool    ohmic_detected              "ohmic probe detected";
+pin in  bool    ohmic_probe                 "raw ohmic probe input";
 pin in  bool    ohmic_probe_enable          "ohmic probing enabled";
 pin in  sint    ohmic_max_attempts          "maximum ohmic probe attempts";
 pin in  bool    offset_probing              "offset probing active";
@@ -52,7 +53,7 @@ pin in  real    setup_velocity              "setup move velocity (counts per per
 pin in  real    offset_probe_x              "offset probe X distance";
 pin in  real    offset_probe_y              "offset probe Y distance";
 pin in  real    offset_probe_delay          "offset probe deployment delay";
-pin in  sint    offset_velocity             "offset probe velocity (counts per period)";
+pin in  real    offset_velocity             "offset probe velocity (counts per period)";
 pin in  real    axis_z_position             "current Z axis position";
 pin in  real    axis_z_min_limit            "Z axis minimum limit";
 pin in  real    axis_z_max_limit            "Z axis maximum limit";
@@ -104,6 +105,10 @@ pin out bool    done                        "probe sequence completed";
 pin out bool    failed                      "probe sequence failed";
 pin out bool    at_probe_bottom             "probe bottom limit reached";
 pin out sint    phase                       "mapped original plasmac state code";
+pin out sint    op_x_start_out              "offset probe X start";
+pin out sint    op_y_start_out              "offset probe Y start";
+pin out sint    op_x_velocity_out           "offset probe X velocity";
+pin out sint    op_y_velocity_out           "offset probe Y velocity";
 
 /* INTERNAL STATE */
 variable bool start_old;
@@ -164,6 +169,9 @@ FUNCTION(_) {
     }else{
         res = resolution;
     }
+    bool ohmic_detected_now = ohmic_detected || (ohmic_probe && ohmic_probe_enable);
+    bool offset_probing_now = offset_probing ||
+        (ohmic_probe_enable && (offset_probe_x || offset_probe_y));
 
     if(!state){
         /* idle */
@@ -192,7 +200,7 @@ FUNCTION(_) {
         pause_request_set(FALSE);
         probe_test_error_set(FALSE);
         busy_set(TRUE);
-        feed_hold_set(FALSE);
+        feed_hold_set(TRUE);
         z_offset_enable_set(TRUE);
         xy_offset_enable_set(FALSE);
         ohmic_enable_set(FALSE);
@@ -218,7 +226,7 @@ FUNCTION(_) {
             probe_start_target = z_offset_counts_in;
         }
 
-        if(offset_probing){
+        if(offset_probing_now){
             op_xy_angle = atan2(-offset_probe_y, -offset_probe_x);
             op_x_velocity = fabs(offset_velocity * cos(op_xy_angle));
             op_y_velocity = fabs(offset_velocity * sin(op_xy_angle));
@@ -242,7 +250,11 @@ FUNCTION(_) {
 
     switch(state){
         case IDLE:
+            break;
         case DONE:
+            z_offset_counts_set(0);
+            x_offset_counts_set(0);
+            y_offset_counts_set(0);
             break;
 
         case PROBE_HEIGHT:
@@ -263,7 +275,7 @@ FUNCTION(_) {
                 state = IDLE;
                 break;
             }
-            if(offset_probing){
+            if(offset_probing_now){
                 xy_offset_enable_set(TRUE);
                 if(x_offset_counts_in != op_x_target){
                     x_offset_counts_set(offset_move(x_offset_counts_in,
@@ -276,7 +288,7 @@ FUNCTION(_) {
                                                     op_y_target));
                 }
             }
-            if((float_switch && !float_detected) || ohmic_detected){
+            if((float_switch && !float_detected) || ohmic_detected_now){
                 rtapi_sint z_pierce = z_offset_counts_in + probe_offset +
                     ((pierce_height + units_per_mm) / offset_scale);
                 rtapi_sint z_max = z_offset_counts_in +
@@ -311,7 +323,7 @@ FUNCTION(_) {
                     float_detected = FALSE;
                 }
             }else{
-                if(offset_probing){
+                if(offset_probing_now){
                     if(x_offset_counts_in == op_x_target &&
                        y_offset_counts_in == op_y_target &&
                        z_offset_current - probe_start_target * offset_scale < 0.001){
@@ -369,7 +381,7 @@ FUNCTION(_) {
                     float_detected = TRUE;
                     state = PROBE_HEIGHT;
                 }
-            }else if(ohmic_detected){
+            }else if(ohmic_detected_now){
                 rtapi_sint z_pierce = z_offset_counts_in + probe_offset +
                     ((pierce_height + units_per_mm) / offset_scale);
                 rtapi_sint z_max = z_offset_counts_in +
@@ -384,7 +396,7 @@ FUNCTION(_) {
                 probe_type_ohmic = TRUE;
                 ohmic_attempts = 0;
                 state = PROBE_UP;
-            }else if(!float_switch && !ohmic_detected){
+            }else if(!float_switch && !ohmic_detected_now){
                 if(axis_z_position - (probe_velocity * offset_scale) <=
                    axis_z_min_limit + (0.25 * units_per_mm)){
                     if(probe_at_bottom - z_offset_current < 0.0001){
@@ -417,7 +429,7 @@ FUNCTION(_) {
                 state = IDLE;
                 break;
             }
-            if(float_switch || ohmic_detected){
+            if(float_switch || ohmic_detected_now){
                 if(probe_retry){
                     z_offset_counts_set(z_offset_counts_in + 10 * res);
                 }else if(probe_final_speed > 10){
@@ -488,10 +500,14 @@ FUNCTION(_) {
         case ZERO_HEIGHT:
             done_set(TRUE);
             busy_set(FALSE);
-            feed_hold_set(FALSE);
             state = DONE;
             break;
     }
+
+    op_x_start_out_set(op_x_start);
+    op_y_start_out_set(op_y_start);
+    op_x_velocity_out_set(op_x_velocity);
+    op_y_velocity_out_set(op_y_velocity);
 
     switch(state){
         case PROBE_HEIGHT: phase_set(1); break;

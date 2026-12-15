@@ -1,0 +1,3 @@
+# Common motion functions must run before the plasma controller.
+addf motion-command-handler servo-thread
+addf motion-controller servo-thread

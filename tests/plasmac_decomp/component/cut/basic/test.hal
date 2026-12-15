@@ -35,6 +35,7 @@ setp cut.safe-available-in 0
 setp cut.program-is-idle 1
 setp cut.program-is-running 0
 setp cut.thc-delay 0
+setp cut.cutting-start 1
 addf streamer.0 servo
 addf cut servo
 addf zconv servo

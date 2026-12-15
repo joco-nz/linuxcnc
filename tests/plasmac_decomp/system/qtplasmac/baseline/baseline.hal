@@ -1,0 +1,6 @@
+source ../common/motion_load.hal
+loadrt plasmac
+source ../common/motion_add.hal
+addf plasmac servo-thread
+source ../common/motion_setup.hal
+source ../common/plasmac_config.hal

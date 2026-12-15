@@ -68,7 +68,13 @@ tests/plasmac_decomp/
 │   ├── arc-torch/        # C1 arc-ok -> C4 ignition
 │   ├── arc-thc/          # C1 arc voltage -> C2 P term
 │   └── cut-cycle/        # full component cycle through test-only C10-lite
-└── system/               # added with full QtPlasmaC scenarios
+├── system/
+│   ├── qtplasmac/
+│   │   ├── common/       # test-ui.py, sensor_sim.py, shared HAL/INI
+│   │   ├── baseline/     # headless baseline LinuxCNC config
+│   │   └── candidate/    # headless decomposed-stack LinuxCNC config
+│   └── matrix/           # T01-T16 closed-loop differential matrix
+└── system/qtplasmac/README.md
 ```
 
 Implemented components:
@@ -118,11 +124,65 @@ external pin names identical.
 `plasmac_decomp/plasmac_decomposition.md` section 9 have a baseline test and
 which require a full state-machine or full-system scenario.
 
+## System harness
+
+`system/qtplasmac/` contains headless LinuxCNC configurations based on the
+metric QtPlasmaC sim layout.  The baseline config loads `plasmac`; the
+candidate config loads C1-C9 plus production C10 (`names=plasmac`) and its
+generated link file `candidate/candidate_links.hal`.  Both configs use the
+same common HAL, INI, generated link schedule, and `common/sensor_sim.py`
+userspace sensor simulator.  `common/test-ui.py` is the shared scenario
+driver; it records JSONL events/checkpoints and a per-servo-cycle
+`sampler`/`halsampler` trace of the external contract.
+
+The candidate link file is generated with:
+
+```sh
+python3 tests/plasmac_decomp/common/gen_c10_links.py \
+    --thread servo-thread \
+    tests/plasmac_decomp/system/qtplasmac/candidate/candidate_links.hal
+```
+
+### T01-T16 matrix
+
+Each directory under `system/matrix/` runs the same scenario against the
+baseline and candidate configs, compares the sampler transition sequences
+exactly, filters sampler overruns, and applies scenario assertions:
+
+| Test | Scenario coverage |
+| --- | --- |
+| `t01-power-guard` | Power-up, home, program idle/run/pause/resume, machine off/on guard |
+| `t02-arc-mode0` | Mode-0 arc-ok synthesis, start retry, arc-lost delay and pause |
+| `t03-arc-mode1` | Mode-1 external arc-ok control and arc-loss path |
+| `t04-mode2-thc` | Mode-2 external up/down THC, LEDs, THC-active |
+| `t05-thc` | THC PID step, height override, top soft-limit pause |
+| `t06-locks` | Cornerlock and voidlock thresholds/hysteresis |
+| `t07-probing` | Float/ohmic probe, offset probe, probe test, breakaway error, ohmic test |
+| `t08-pierce` | Ramp and wiggle pierce, pierce-end height, puddle jump |
+| `t09-cut-feed` | Complete cut, pierce count, cut length/time, safe-height cleanup |
+| `t10-torch` | Torch pulse timing/hold/abort, start retries, max starts |
+| `t11-program-stats` | Two cuts, statistics reset and accumulation |
+| `t12-recovery` | Cut recovery, consumable change, paused motion |
+| `t13-scribe-laser` | Scribe arm/on sequence and laser-mode cut |
+| `t14-faults` | Breakaway trip, offset-limit violation, invalid pierce height |
+| `t15-soak` | Repeated variable-cut soak with per-cut invariant checks |
+| `t16-performance` | Component `.tmax` budget, sampler integrity, thread order |
+
+Run just the system matrix with:
+
+```sh
+scripts/rip-environment runtests tests/plasmac_decomp/system/matrix
+```
+
+The `T16` timing check runs under POSIX non-realtime when realtime scheduling
+is unavailable.  To remove scheduler-preemption spikes, it resets `.tmax` in
+short windows during a cut and takes the minimum window maximum per component;
+this still executes every component function on every servo cycle and checks
+the schedule order and the configured period budget.
+
 ## Current limitations
 
-- `plasmac` is one component, so Phase 0 cannot exercise a split stack yet.
-- The audit tests cover only what can be driven through HAL pins without
-  entering the full cut state machine. LA-02 and LA-03 need the Phase 3
-  cut/THC scenarios.
 - Tests run under POSIX non-realtime when realtime scheduling is unavailable.
   The comparator is sample-based, not wall-clock-based.
+- Hardware-in-the-loop validation (real torch voltage/ohmic/breakaway timing,
+  real servo dynamics) remains outside the headless Phase 5 acceptance suite.

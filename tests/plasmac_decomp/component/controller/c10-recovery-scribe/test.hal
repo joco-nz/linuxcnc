@@ -14,6 +14,8 @@ net c8s plasmac.c8-start => sampler.0.pin.3
 net st plasmac.state-out => sampler.0.pin.4
 setp plasmac.c7-phase 25
 setp plasmac.c8-phase 22
+setp plasmac.machine-is-on 1
+setp plasmac.c6-stop-type 3
 addf streamer.0 servo
 addf plasmac servo
 addf sampler.0 servo

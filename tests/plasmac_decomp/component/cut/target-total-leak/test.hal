@@ -32,6 +32,7 @@ setp cut.safe-available-in 0
 setp cut.program-is-idle 1
 setp cut.z-offset-counts-in 0
 setp cut.z-offset-current 0
+setp cut.cutting-start 1
 addf streamer.0 servo
 addf cut servo
 addf sampler.0 servo
