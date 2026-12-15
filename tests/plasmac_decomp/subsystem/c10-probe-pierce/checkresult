@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+import sys
+rows=[]
+for l in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=l.split()
+    if len(f)>=8 and f[0].isdigit():
+        rows.append((int(f[0]), [int(float(x)) for x in f[1:8]]))
+if len(rows)!=60:
+    print(f"FAIL: expected 60 rows, got {len(rows)}"); sys.exit(2)
+# col0 state, col1 c3done, col2 c5done, col3 c4arc, col4 c6done, col5 c6phase, col6 torch, col7 unused
+states={r[1][0] for r in rows}
+if not {1,2,3,4,5}.issubset(states):
+    print(f"FAIL: C10 did not progress probe->pierce; states={sorted(states)}"); sys.exit(1)
+print("PASS: production C10 probe->pierce integration")
