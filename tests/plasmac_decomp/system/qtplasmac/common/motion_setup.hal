@@ -58,7 +58,7 @@ net plasmac:scribe-start spindle.1.on => plasmac.scribe-start
 net plasmac:spotting-start spindle.2.on => plasmac.spotting-start
 net plasmac:thc-disable motion.digital-out-02 => plasmac.thc-disable
 net plasmac:torch-off motion.digital-out-03 => plasmac.torch-off
-net plasmac:torch-on plasmac.torch-on
+net plasmac:torch-on plasmac.torch-on => motion.digital-in-00
 net plasmac:units-per-mm halui.machine.units-per-mm => plasmac.units-per-mm
 net plasmac:x-offset-counts plasmac.x-offset-counts => axis.x.eoffset-counts
 net plasmac:x-offset-current axis.x.eoffset => plasmac.x-offset-current

@@ -157,14 +157,14 @@ exactly, filters sampler overruns, and applies scenario assertions:
 | `t04-mode2-thc` | Mode-2 external up/down THC, LEDs, THC-active |
 | `t05-thc` | THC PID step, height override, top soft-limit pause |
 | `t06-locks` | Cornerlock and voidlock thresholds/hysteresis |
-| `t07-probing` | Float/ohmic probe, offset probe, probe test, breakaway error, ohmic test |
-| `t08-pierce` | Ramp and wiggle pierce, pierce-end height, puddle jump |
+| `t07-probing` | Float/ohmic probe, offset probe, probe test, breakaway error, ohmic test, tube probe-out |
+| `t08-pierce` | Ramp and wiggle pierce, pierce-end height, puddle jump, skip-IHS distance |
 | `t09-cut-feed` | Complete cut, pierce count, cut length/time, safe-height cleanup |
 | `t10-torch` | Torch pulse timing/hold/abort, start retries, max starts |
 | `t11-program-stats` | Two cuts, statistics reset and accumulation |
-| `t12-recovery` | Cut recovery, consumable change, paused motion |
-| `t13-scribe-laser` | Scribe arm/on sequence and laser-mode cut |
-| `t14-faults` | Breakaway trip, offset-limit violation, invalid pierce height |
+| `t12-recovery` | Cut recovery, laser recovery alignment, consumable change, paused motion |
+| `t13-scribe-laser` | Scribe arm/on, laser-mode cut, spotting, tube cut |
+| `t14-faults` | Breakaway trip, offset-limit violation, invalid pierce height, external torch-off |
 | `t15-soak` | Repeated variable-cut soak with per-cut invariant checks |
 | `t16-performance` | Component `.tmax` budget, sampler integrity, thread order |
 
@@ -186,3 +186,7 @@ the schedule order and the configured period budget.
   The comparator is sample-based, not wall-clock-based.
 - Hardware-in-the-loop validation (real torch voltage/ohmic/breakaway timing,
   real servo dynamics) remains outside the headless Phase 5 acceptance suite.
+- `plasmac.external-estop` intentionally aborts C10 immediately, while the
+  original `plasmac` component only exposes the pin.  This safety difference is
+  covered by the `component/controller/c10-machine-guard` test rather than the
+  baseline/candidate system differential.

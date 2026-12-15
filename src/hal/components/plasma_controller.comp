@@ -391,6 +391,7 @@ pin in  bool    c2_led_down;
 pin in  bool    c2_limit_paused;
 pin in  sint    c2_z_offset_counts;
 pin in  bool    c2_z_offset_enable;
+pin in  sint    c3_safe_target;
 pin in  sint    c3_z_offset_counts;
 pin in  bool    c3_z_offset_enable;
 pin in  sint    c5_z_offset_counts;
@@ -511,7 +512,9 @@ pin in  bool    c2_limit_paused_in;
 
 ;;
 
-typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_PIERCE_TEST,C10_PROBE_TEST,C10_PROBE_TEST_END,C10_PROBE_TEST_DONE,C10_TORCH,C10_ARC,C10_CUT,C10_RECOVERY,C10_RECOVERY_PREP,C10_SCRIBE,C10_TORCHPULSE,C10_OHMIC,C10_FAULT,C10_FAULT_CUT,C10_FAULT_JOB,C10_DONE} c10_state_t;
+#include <rtapi_math.h>
+
+typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_PIERCE_SKIP,C10_PIERCE_TEST,C10_PROBE_TEST,C10_PROBE_TEST_END,C10_PROBE_TEST_DONE,C10_TORCH,C10_ARC,C10_CUT,C10_RECOVERY,C10_RECOVERY_PREP,C10_SCRIBE,C10_TORCHPULSE,C10_OHMIC,C10_FAULT,C10_FAULT_CUT,C10_FAULT_JOB,C10_SPOT_SAFE,C10_SPOT_END,C10_SPOT_MAX,C10_SPOT_CUT,C10_SPOT_JOB,C10_DONE} c10_state_t;
 c10_state_t c10_state = C10_IDLE;
 bool c10_start_old = FALSE;
 bool c10_cut_recovery_old = FALSE;
@@ -521,6 +524,16 @@ bool c10_scribe_old = FALSE;
 bool c10_probe_testing = FALSE;
 bool c10_cut_entered = FALSE;
 rtapi_sint z_selected_last = 0;
+bool c10_first_cut_done = FALSE;
+bool c10_spotting = FALSE;
+bool c10_spot_job = FALSE;
+rtapi_sint c10_tube_phase = 0;
+bool c10_probe_required = TRUE;
+bool c10_spotting_old = FALSE;
+rtapi_sint c10_spot_stop = 0;
+rtapi_real c10_spot_timer = 0;
+rtapi_real c10_start_x = 0;
+rtapi_real c10_start_y = 0;
 
 FUNCTION(_) {
     arc_fail_delay_mirror_set(arc_fail_delay);
@@ -675,6 +688,12 @@ FUNCTION(_) {
         c10_cut_recovery_old = cut_recovery;
         c10_consumable_old = consumable_change;
         c10_scribe_old = scribe_start;
+        c10_spotting_old = spotting_start;
+        c10_spotting = FALSE;
+        c10_spot_job = FALSE;
+        c10_tube_phase = 0;
+        c10_probe_required = TRUE;
+        c10_spot_stop = 0;
         state_out_set(0);
         stop_type_out_set(0);
         torch_on_set(FALSE);
@@ -687,15 +706,20 @@ FUNCTION(_) {
         return;
     }
 
+    if(program_is_idle){
+        c10_probe_required = TRUE;
+    }
     bool c10_start_edge = cutting_start && !c10_start_old;
     bool c10_cut_recovery_edge = cut_recovery && !c10_cut_recovery_old;
     bool c10_consumable_edge = consumable_change && !c10_consumable_old;
     c10_consumable_off_edge = !consumable_change && c10_consumable_old;
     bool c10_scribe_edge = scribe_start && !c10_scribe_old;
+    bool c10_spotting_edge = spotting_start && !c10_spotting_old;
     c10_start_old = cutting_start;
     c10_cut_recovery_old = cut_recovery;
     c10_consumable_old = consumable_change;
     c10_scribe_old = scribe_start;
+    c10_spotting_old = spotting_start;
 
     c3_start_set(FALSE); c3_abort_set(FALSE); c3_probe_testing_set(c10_probe_testing);
     c4_start_set(FALSE); c4_abort_set(FALSE); c4_torch_off_set(FALSE);
@@ -754,7 +778,37 @@ FUNCTION(_) {
         c8_start_set(TRUE);
         c10_state = C10_SCRIBE;
     }
-    if(c10_start_edge && c10_state == C10_IDLE){
+    if(c10_start_edge){
+        c10_spot_stop = 0;
+        c10_spotting = FALSE;
+    }
+    if(c10_start_edge &&
+       (c10_state == C10_IDLE || c10_state == C10_DONE ||
+        (c10_state == C10_CUT && c6_phase == 0))){
+        if(tube_cut && homed){
+            /* Tube cutting bypasses IHS/probe and enters the torch sequence
+               directly, matching the original IDLE tube path. */
+            c4_operation_set(0);
+            c4_start_set(TRUE);
+            c5_start_set(TRUE);
+            c10_tube_phase = 1;
+            c10_state = C10_TORCH;
+        }else if(skip_ihs_distance > 0 && c10_first_cut_done &&
+                 !c10_probe_required &&
+                 sqrt(pow(c10_start_x - axis_x_position, 2) +
+                      pow(c10_start_y - axis_y_position, 2)) < skip_ihs_distance){
+            c10_probe_required = FALSE;
+            c5_start_set(TRUE);
+            c10_state = C10_PIERCE_SKIP;
+        }else{
+            c3_start_set(TRUE);
+            c10_state = C10_PROBE;
+        }
+    }
+    if(c10_spotting_edge &&
+       (c10_state == C10_IDLE || c10_state == C10_DONE)){
+        c10_spot_stop = 0;
+        c10_spotting = TRUE;
         c3_start_set(TRUE);
         c10_state = C10_PROBE;
     }
@@ -774,6 +828,18 @@ FUNCTION(_) {
         c2_active_set(FALSE); c2_enable_set(FALSE);
         c10_state = C10_IDLE;
     }
+    /* Tool selection (matches original plasmac top-of-function logic). */
+    rtapi_sint tool_sel = 0;
+    if(cutting_start && !dry_run){
+        tool_sel = 1;
+    }else if(multi_tool && scribe_start && !cutting_start && !spotting_start && !dry_run){
+        tool_sel = 2;
+    }else if(multi_tool && spotting_start && !cutting_start && !scribe_start && !dry_run){
+        tool_sel = 3;
+    }
+    c4_tool_set(tool_sel);
+    c8_tool_set(tool_sel);
+
     switch(c10_state){
         case C10_PROBE:
             if(c10_probe_testing && (c3_done || c3_failed)){
@@ -786,11 +852,23 @@ FUNCTION(_) {
                     c10_state = C10_PROBE_TEST;
                 }
             }else if(c3_done){
+                c10_start_x = axis_x_position;
+                c10_start_y = axis_y_position;
+                c10_probe_required = FALSE;
                 c5_start_set(TRUE);
                 c10_state = C10_PIERCE;
             }
             break;
         case C10_PIERCE:
+            if(c5_at_pierce_height){
+                c4_start_set(TRUE);
+                c10_state = C10_TORCH;
+            }else if(c5_failed){
+                c6_force_max_height_set(TRUE);
+                c10_state = C10_FAULT;
+            }
+            break;
+        case C10_PIERCE_SKIP:
             if(c5_at_pierce_height){
                 c4_start_set(TRUE);
                 c10_state = C10_TORCH;
@@ -824,7 +902,18 @@ FUNCTION(_) {
             }
             break;
         case C10_TORCH:
-            if(c4_arc_established){
+            if(c10_spotting && tool_sel == 0){
+                c4_abort_set(TRUE);
+                c5_abort_set(TRUE);
+                c10_spot_stop = 2;
+                c10_spot_timer = 0.15;
+                c10_state = C10_SPOT_SAFE;
+            }else if(c10_spotting && c4_done){
+                c5_abort_set(TRUE);
+                c10_spot_stop = 2;
+                c10_spot_timer = 0.15;
+                c10_state = C10_SPOT_SAFE;
+            }else if(c4_arc_established){
                 c10_state = C10_ARC;
             }else if(c4_failed && program_is_paused){
                 c6_force_max_height_set(TRUE);
@@ -842,7 +931,36 @@ FUNCTION(_) {
         case C10_FAULT_JOB:
             c10_state = C10_DONE;
             break;
+        case C10_SPOT_SAFE:
+            c10_spot_timer -= fperiod;
+            if(c10_spot_timer <= 0){
+                c10_spot_timer = 0;
+                c10_state = C10_SPOT_END;
+            }
+            break;
+        case C10_SPOT_END:
+            c10_spot_job = TRUE;
+            c10_state = C10_DONE;
+            break;
+        case C10_SPOT_MAX:
+            c10_state = C10_SPOT_CUT;
+            break;
+        case C10_SPOT_CUT:
+            c10_state = C10_SPOT_JOB;
+            break;
+        case C10_SPOT_JOB:
+            c10_spot_stop = 0;
+            c10_state = C10_DONE;
+            break;
         case C10_ARC:
+            if(c10_spotting && tool_sel == 0){
+                c4_abort_set(TRUE);
+                c5_abort_set(TRUE);
+                c10_spot_stop = 2;
+                c10_spot_timer = 0.15;
+                c10_state = C10_SPOT_SAFE;
+                break;
+            }
             c5_arc_established_set(c4_arc_established);
             if(c5_done){
                 c6_start_set(TRUE);
@@ -851,6 +969,9 @@ FUNCTION(_) {
             }
             break;
         case C10_CUT:
+            if(c6_phase == 14){
+                c10_first_cut_done = TRUE;
+            }
             if(program_is_idle){ c6_cut_end_set(TRUE); }
             if(c6_torch_off_request || torch_off){
                 c4_torch_off_set(TRUE);
@@ -888,7 +1009,11 @@ FUNCTION(_) {
             break;
         case C10_DONE:
             c2_active_set(FALSE); c2_enable_set(FALSE);
-            if(c10_start_edge){ c3_start_set(TRUE); c10_state = C10_PROBE; }
+            if(c10_spot_job){
+                c10_spot_job = FALSE;
+                c10_spot_stop = 1;
+                c10_state = C10_SPOT_MAX;
+            }
             break;
         default: break;
     }
@@ -908,18 +1033,6 @@ FUNCTION(_) {
     c9_run_request_set(c6_run_request);
     c9_stop_request_set(c6_stop_request);
 
-    /* Tool selection (matches original plasmac top-of-function logic). */
-    rtapi_sint tool_sel = 0;
-    if(cutting_start && !dry_run){
-        tool_sel = 1;
-    }else if(multi_tool && scribe_start && !cutting_start && !spotting_start && !dry_run){
-        tool_sel = 2;
-    }else if(multi_tool && spotting_start && !cutting_start && !scribe_start && !dry_run){
-        tool_sel = 3;
-    }
-    c4_tool_set(tool_sel);
-    c8_tool_set(tool_sel);
-
     rtapi_sint state_code = 0;
     switch(c10_state){
         case C10_PROBE:
@@ -930,6 +1043,9 @@ FUNCTION(_) {
             }
             break;
         case C10_PIERCE:
+            state_code = c5_phase ? c5_phase : (c5_start ? 5 : 0);
+            break;
+        case C10_PIERCE_SKIP:
             state_code = c5_phase ? c5_phase : (c5_start ? 5 : 0);
             break;
         case C10_PIERCE_TEST:
@@ -945,7 +1061,27 @@ FUNCTION(_) {
             break;
         case C10_TORCH:
         case C10_ARC:
-            if(c4_arc_established && (c5_phase == 6 || c5_phase == 0)){
+            if(c10_tube_phase){
+                /* Tube cutting starts torch and pierce together; keep the
+                   original TORCH_ON -> ARC_OK -> PIERCE_DELAY ordering. */
+                if(c10_tube_phase == 1 && c4_phase == 0 && c5_phase == 0){
+                    state_code = 6;
+                }else if(c10_tube_phase == 1 && c4_phase <= 7){
+                    state_code = 6;
+                    c10_tube_phase = 2;
+                }else if(c4_phase == 7){
+                    state_code = 7;
+                }else if(c5_phase == 6 || c5_phase == 8 ||
+                         c5_phase == 9 || c5_phase == 10){
+                    state_code = c5_phase;
+                }else if(c4_arc_established){
+                    state_code = 7;
+                }else if(c5_phase){
+                    state_code = c5_phase;
+                }else{
+                    state_code = c4_phase;
+                }
+            }else if(c4_arc_established && (c5_phase == 6 || c5_phase == 0)){
                 state_code = 8;
             }else if(c4_phase == 7){
                 state_code = 7;
@@ -978,11 +1114,18 @@ FUNCTION(_) {
             break;
         case C10_FAULT_CUT: state_code = 16; break;
         case C10_FAULT_JOB: state_code = 17; break;
+        case C10_SPOT_SAFE: state_code = 14; break;
+        case C10_SPOT_END: state_code = 16; break;
+        case C10_SPOT_MAX: state_code = 15; break;
+        case C10_SPOT_CUT: state_code = 16; break;
+        case C10_SPOT_JOB: state_code = 17; break;
         default: state_code = (c10_state == C10_IDLE) ? c3_phase : 0; break;
     }
 
     state_out_set(state_code);
-    stop_type_out_set(c6_force_max_height ? 3 : c6_stop_type);
+    rtapi_sint stop_selected = c6_force_max_height ? 3 : c6_stop_type;
+    if(c10_spot_stop){ stop_selected = c10_spot_stop; }
+    stop_type_out_set(stop_selected);
     arc_voltage_out_set(c1_arc_voltage_out);
     arc_ok_out_set(c1_arc_ok_out);
     torch_on_set(c4_torch_on);
@@ -1047,8 +1190,9 @@ FUNCTION(_) {
     /* Feed hold is owned by the active component for the active phase. */
     bool feed_hold_now = FALSE;
     switch(c10_state){
-        case C10_PROBE: feed_hold_now = TRUE; break;
+        case C10_PROBE: feed_hold_now = c3_feed_hold; break;
         case C10_PIERCE: feed_hold_now = TRUE; break;
+        case C10_PIERCE_SKIP: feed_hold_now = TRUE; break;
         case C10_PIERCE_TEST: feed_hold_now = TRUE; break;
         case C10_PROBE_TEST: feed_hold_now = TRUE; break;
         case C10_PROBE_TEST_END: feed_hold_now = c7_feed_hold; break;
@@ -1062,6 +1206,11 @@ FUNCTION(_) {
         case C10_DONE: feed_hold_now = c7_feed_hold; break;
         case C10_SCRIBE: feed_hold_now = c8_feed_hold; break;
         case C10_TORCHPULSE: feed_hold_now = TRUE; break;
+        case C10_SPOT_SAFE: feed_hold_now = TRUE; break;
+        case C10_SPOT_END: feed_hold_now = FALSE; break;
+        case C10_SPOT_MAX:
+        case C10_SPOT_CUT:
+        case C10_SPOT_JOB: feed_hold_now = TRUE; break;
         case C10_FAULT: feed_hold_now = program_is_paused ? TRUE : (c6_feed_hold || c6_force_max_height); break;
         default: feed_hold_now = FALSE; break;
     }
@@ -1084,8 +1233,9 @@ FUNCTION(_) {
             x_sel = c3_x_offset_counts; y_sel = c3_y_offset_counts;
             xy_valid = TRUE;
         }
-    }else if(c10_state == C10_PIERCE || c10_state == C10_PIERCE_TEST ||
-             c10_state == C10_TORCH || c10_state == C10_ARC){
+    }else if(c10_state == C10_PIERCE || c10_state == C10_PIERCE_SKIP ||
+             c10_state == C10_PIERCE_TEST || c10_state == C10_TORCH ||
+             c10_state == C10_ARC){
         if(c5_xy_offset_enable){
             x_sel = c5_x_offset_counts; y_sel = c5_y_offset_counts;
             xy_valid = TRUE;
@@ -1116,9 +1266,10 @@ FUNCTION(_) {
             z_selected = c3_z_offset_counts;
             z_selected_valid = TRUE;
         }
-    }else if(c10_state == C10_PIERCE || c10_state == C10_PIERCE_TEST ||
-             c10_state == C10_TORCH || c10_state == C10_ARC){
-        if(c5_z_offset_enable){
+    }else if(c10_state == C10_PIERCE || c10_state == C10_PIERCE_SKIP ||
+             c10_state == C10_PIERCE_TEST || c10_state == C10_TORCH ||
+             c10_state == C10_ARC){
+        if(c5_phase && c5_z_offset_enable){
             z_selected = c5_z_offset_counts;
             z_selected_valid = TRUE;
         }
@@ -1138,6 +1289,9 @@ FUNCTION(_) {
             z_selected = c6_z_offset_counts;
             z_selected_valid = TRUE;
         }
+    }else if(c10_state == C10_SPOT_SAFE){
+        z_selected = c3_safe_target;
+        z_selected_valid = TRUE;
     }else if(c10_state == C10_FAULT){
         if(c6_z_offset_enable){
             z_selected = c6_z_offset_counts;

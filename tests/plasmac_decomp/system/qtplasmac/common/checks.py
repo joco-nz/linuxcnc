@@ -242,7 +242,8 @@ def check_t08(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
     for required in ('ramp_puddle_begin', 'ramp_puddle_done',
-                     'wiggle_begin', 'wiggle_done'):
+                     'wiggle_begin', 'wiggle_done',
+                     'skip_ihs_begin', 'skip_ihs_done'):
         expect(required in names, f'T08 missing event {required}', errors)
     if 'ramp_puddle_done' in cand_cp:
         cp = cand_cp['ramp_puddle_done']
@@ -256,6 +257,14 @@ def check_t08(base_events, base_cp, cand_events, cand_cp):
                f'T08 wiggle final state={cp.get("plasmac.state-out")}', errors)
         expect(approx(cp.get('plasmac.cut-length'), 10.0, 0.1),
                f'T08 wiggle cut-length={cp.get("plasmac.cut-length")}', errors)
+    if 'skip_ihs_done' in cand_cp:
+        cp = cand_cp['skip_ihs_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T08 skip final state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.pierce-count') == 2,
+               f'T08 skip pierce-count={cp.get("plasmac.pierce-count")}', errors)
+        expect(approx(cp.get('plasmac.cut-length'), 20.0, 0.2),
+               f'T08 skip cut-length={cp.get("plasmac.cut-length")}', errors)
     return errors
 
 
@@ -299,8 +308,9 @@ def check_t12(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
     for required in ('paused_at_idle', 'cut_recovery_on',
-                     'cut_recovery_off', 'consumable_on',
-                     'consumable_off', 'paused_motion', 't12_done'):
+                     'laser_recovery_aligned', 'cut_recovery_off',
+                     'consumable_on', 'consumable_off',
+                     'paused_motion', 't12_done'):
         expect(required in names, f'T12 missing event {required}', errors)
     for cp_name, active_key, offset_key in (
             ('cut_recovery_on', 'plasmac.cut-recovering', 'plasmac.x-offset-counts'),
@@ -319,6 +329,16 @@ def check_t12(base_events, base_cp, cand_events, cand_cp):
                    f'T12 {cp_name} x offset not cleared', errors)
             expect(cp.get('plasmac.y-offset-counts') == 0.0,
                    f'T12 {cp_name} y offset not cleared', errors)
+    if 'laser_recovery_aligned' in cand_cp:
+        cp = cand_cp['laser_recovery_aligned']
+        expect(cp.get('plasmac.cut-recovering') is True,
+               'T12 laser recovery lost cut-recovering', errors)
+        expect(cp.get('plasmac.laser-recovery-state') == 3,
+               f'T12 laser recovery state={cp.get("plasmac.laser-recovery-state")}', errors)
+        expect(cp.get('plasmac.x-offset-counts') == 30000.0,
+               f'T12 laser recovery x offset={cp.get("plasmac.x-offset-counts")}', errors)
+        expect(cp.get('plasmac.y-offset-counts') == 15000.0,
+               f'T12 laser recovery y offset={cp.get("plasmac.y-offset-counts")}', errors)
     if 'paused_motion' in cand_cp:
         cp = cand_cp['paused_motion']
         expect(cp.get('plasmac.paused-motion') is True,
@@ -335,7 +355,8 @@ def check_t07(base_events, base_cp, cand_events, cand_cp):
                      'offset_probe_begin', 'offset_probe_done',
                      'probe_test_hold', 'probe_test_done',
                      'probe_test_breakaway', 'probe_test_error_done',
-                     'ohmic_test_hold', 'ohmic_test_done'):
+                     'ohmic_test_hold', 'ohmic_test_done',
+                     'tube_probe_out', 'tube_probe_in'):
         expect(required in names, f'T07 missing event {required}', errors)
     if 'ohmic_probe_done' in cand_cp:
         cp = cand_cp['ohmic_probe_done']
@@ -369,13 +390,24 @@ def check_t07(base_events, base_cp, cand_events, cand_cp):
         cp = cand_cp['ohmic_test_done']
         expect(cp.get('plasmac.state-out') == 0,
                f'T07 ohmic test final state={cp.get("plasmac.state-out")}', errors)
+    if 'tube_probe_out' in cand_cp:
+        cp = cand_cp['tube_probe_out']
+        expect(cp.get('plasmac.probe-out') is True,
+               'T07 tube mode did not assert probe-out', errors)
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T07 tube probe state={cp.get("plasmac.state-out")}', errors)
+    if 'tube_probe_in' in cand_cp:
+        cp = cand_cp['tube_probe_in']
+        expect(cp.get('plasmac.probe-out') is False,
+               'T07 tube mode did not release probe-out', errors)
     return errors
 
 
 def check_t13(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
-    for required in ('scribe_begin', 'scribe_done', 'laser_begin', 'laser_done'):
+    for required in ('scribe_begin', 'scribe_done', 'laser_begin', 'laser_done',
+                     'spot_begin', 'spot_done', 'tube_begin', 'tube_done'):
         expect(required in names, f'T13 missing event {required}', errors)
     if 'scribe_done' in cand_cp:
         cp = cand_cp['scribe_done']
@@ -391,6 +423,22 @@ def check_t13(base_events, base_cp, cand_events, cand_cp):
                f'T13 laser state={cp.get("plasmac.state-out")}', errors)
         expect(approx(cp.get('plasmac.cut-length'), 10.0, 0.1),
                f'T13 laser cut-length={cp.get("plasmac.cut-length")}', errors)
+    if 'spot_done' in cand_cp:
+        cp = cand_cp['spot_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T13 spot state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.torch-on') is False,
+               'T13 spot left torch on', errors)
+        expect(cp.get('plasmac.pierce-count') == 1,
+               f'T13 spot pierce-count={cp.get("plasmac.pierce-count")}', errors)
+    if 'tube_done' in cand_cp:
+        cp = cand_cp['tube_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T13 tube state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.pierce-count') == 1,
+               f'T13 tube pierce-count={cp.get("plasmac.pierce-count")}', errors)
+        expect(approx(cp.get('plasmac.cut-length'), 10.0, 0.1),
+               f'T13 tube cut-length={cp.get("plasmac.cut-length")}', errors)
     return errors
 
 
@@ -398,7 +446,8 @@ def check_t14(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
     for required in ('breakaway_trip', 'offset_limit_trip',
-                     'invalid_pierce_height', 't14_done'):
+                     'invalid_pierce_height', 'external_torch_off',
+                     't14_done'):
         expect(required in names, f'T14 missing event {required}', errors)
     for cp_name in ('breakaway_trip', 'offset_limit_trip'):
         if cp_name in cand_cp:
@@ -413,6 +462,12 @@ def check_t14(base_events, base_cp, cand_events, cand_cp):
                'T14 invalid height turned torch on', errors)
         expect(cp.get('plasmac.pierce-count') == 0,
                f'T14 invalid height pierce-count={cp.get("plasmac.pierce-count")}', errors)
+    if 'external_torch_off' in cand_cp:
+        cp = cand_cp['external_torch_off']
+        expect(cp.get('plasmac.torch-on') is False,
+               'T14 external torch-off left torch on', errors)
+        expect(cp.get('plasmac.state-out') == 11,
+               f'T14 external torch-off state={cp.get("plasmac.state-out")}', errors)
     return errors
 
 

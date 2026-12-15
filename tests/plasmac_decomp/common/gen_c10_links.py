@@ -99,6 +99,7 @@ c10_status = [
     ('arc.arc_voltage_average_valid', 'c1_arc_voltage_average_valid'),
     ('arc.arc_lost_timer_out', 'c1_arc_lost_timer'),
     ('probe.phase', 'c3_phase'), ('probe.done', 'c3_done'), ('probe.failed', 'c3_failed'),
+    ('probe.safe_target', 'c3_safe_target'),
     ('probe.feed_hold', 'c3_feed_hold'),
     ('probe.ohmic_enable', 'c3_ohmic_enable'),
     ('probe.probe_out', 'c3_probe_out'),

@@ -190,6 +190,7 @@ FUNCTION(_) {
             z_offset_counts_set(0);
             x_offset_counts_set(0);
             y_offset_counts_set(0);
+            at_pierce_height_set(FALSE);
             break;
 
         case PIERCE_HEIGHT:

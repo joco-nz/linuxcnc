@@ -1,0 +1,10 @@
+G21
+G64 P0.1
+M52 P1
+F#<_hal[plasmac.cut-feed-rate]>
+G0 X10 Y10
+M3 $0 S1
+G1 X20
+M5 $0
+G0 X0 Y0
+M2

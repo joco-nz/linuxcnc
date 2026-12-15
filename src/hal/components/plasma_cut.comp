@@ -291,7 +291,7 @@ FUNCTION(_) {
 
             if(breakaway || (float_switch && !tube_cut) ||
                (ohmic_probe && ohmic_probe_enable) ||
-               (torch_on && !arc_ok_in && torch_enable && !torch_off &&
+               (!arc_ok_in && torch_enable && !torch_off &&
                 !(mesh_enable || ignore_arc_ok_0 || ignore_arc_ok_1))){
                 torch_off_request_set(TRUE);
                 pause_request_set(TRUE);
@@ -380,7 +380,7 @@ FUNCTION(_) {
 
             if(breakaway || (float_switch && !tube_cut) ||
                (ohmic_probe && ohmic_probe_enable) ||
-               (torch_on && !arc_ok_in && torch_enable && !torch_off &&
+               (!arc_ok_in && torch_enable && !torch_off &&
                 !(mesh_enable || ignore_arc_ok_0 || ignore_arc_ok_1))){
                 torch_off_request_set(TRUE);
                 pause_request_set(TRUE);

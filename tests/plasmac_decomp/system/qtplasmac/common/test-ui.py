@@ -43,13 +43,15 @@ CHECKPOINT_PINS = [
     'plasmac.state-out', 'plasmac.stop-type-out', 'plasmac.torch-on',
     'plasmac.arc-ok-out', 'plasmac.arc-voltage-out', 'plasmac.target-volts',
     'plasmac.thc-active', 'plasmac.cornerlock-is-locked', 'plasmac.voidlock-is-locked', 'plasmac.pierce-count', 'plasmac.probe-test-error', 'plasmac.ohmic-enable', 'plasmac.z-offset-enable',
-    'plasmac.z-offset-counts', 'plasmac.z-height', 'plasmac.safe-height-is-limited',
+    'plasmac.z-offset-counts', 'plasmac.z-height', 'plasmac.probe-out',
+    'plasmac.safe-height-is-limited',
     'plasmac.cut-length', 'plasmac.cut-time', 'plasmac.torch-time',
     'plasmac.run-time', 'plasmac.paused-time', 'plasmac.probe-time',
     'plasmac.rapid-time', 'plasmac.feed-hold', 'plasmac.program-pause',
     'plasmac.program-resume', 'plasmac.program-run', 'plasmac.program-stop',
     'plasmac.scribe-arm', 'plasmac.scribe-on', 'plasmac.consumable-changing',
     'plasmac.cut-recovering', 'plasmac.paused-motion', 'plasmac.adaptive-feed',
+    'plasmac.laser-recovery-state',
     'plasmac.axis-z-position', 'plasmac.z-offset-current',
     'plasmac.x-offset-counts', 'plasmac.y-offset-counts', 'halui.machine.is-on',
 ]
@@ -625,6 +627,21 @@ def scenario_t08(d):
     d.trace.event('wiggle_done')
     d.trace.checkpoint('wiggle_done')
 
+    # Two cuts close enough that the second start skips IHS/probing.
+    d.set_pins({
+        'plasmac.pierce-type': 0,
+        'plasmac.pierce-end-height': 0.0,
+        'plasmac.cut-height-delay': 0.0,
+        'plasmac.puddle-jump-delay': 0.0,
+        'plasmac.puddle-jump-height': 0.0,
+        'plasmac.pierce-delay': 0.05,
+        'plasmac.skip-ihs-distance': 5.0,
+    })
+    d.trace.event('skip_ihs_begin')
+    d.run_program('skip.ngc')
+    d.trace.event('skip_ihs_done')
+    d.trace.checkpoint('skip_ihs_done')
+
 
 def scenario_t10(d):
     """Torch control: pulse timing, hold, abort; arc start retries."""
@@ -725,6 +742,23 @@ def scenario_t12(d):
     time.sleep(0.15)
     d.trace.event('cut_recovery_on')
     d.trace.checkpoint('cut_recovery_on')
+    # Laser recovery alignment adds the laser X/Y offsets on top of the
+    # active cut-recovery offset and reports the alignment state.
+    d.set_pins({
+        'plasmac.laser-x-offset': 10000,
+        'plasmac.laser-y-offset': 5000,
+        'plasmac.laser-recovery-start': 1,
+    })
+    d.wait_pin('plasmac.laser-recovery-state', 3, 5, 'laser recovery aligned')
+    time.sleep(0.05)
+    d.trace.event('laser_recovery_aligned')
+    d.trace.checkpoint('laser_recovery_aligned')
+    d.set_pins({
+        'plasmac.laser-recovery-start': 0,
+        'plasmac.laser-x-offset': 0,
+        'plasmac.laser-y-offset': 0,
+    })
+
     d.set_pin('plasmac.cut-recovery', 0)
     d.wait_pin('plasmac.state-out', 0, 5, 'cut recovery off')
     time.sleep(0.1)
@@ -829,6 +863,19 @@ def scenario_t07(d):
     d.trace.event('ohmic_test_done')
     d.trace.checkpoint('ohmic_test_done')
 
+    # Tube mode asserts probe-out while the float switch is active at idle.
+    d.set_pin('plasmac.tube-cut', 1)
+    d.set_pin('sensor-sim.force-float', 1)
+    d.wait_pin('plasmac.probe-out', True, 5, 'tube probe out')
+    time.sleep(0.05)
+    d.trace.event('tube_probe_out')
+    d.trace.checkpoint('tube_probe_out')
+    d.set_pin('sensor-sim.force-float', 0)
+    d.wait_pin('plasmac.probe-out', False, 5, 'tube probe in')
+    d.set_pin('plasmac.tube-cut', 0)
+    d.trace.event('tube_probe_in')
+    d.trace.checkpoint('tube_probe_in')
+
 
 def scenario_t13(d):
     """Scribe, spotting, laser, and tube-specific paths."""
@@ -861,6 +908,30 @@ def scenario_t13(d):
     d.run_program('line.ngc')
     d.trace.event('laser_done')
     d.trace.checkpoint('laser_done')
+
+    # Spotting: torch stays on for spotting-time after crossing the threshold.
+    d.set_pin('plasmac.laser-mode', 0)
+    d.set_pin('plasmac.thc-enable', 0)
+    d.set_pins({
+        'plasmac.spotting-threshold': 80.0,
+        'plasmac.spotting-time': 50.0,
+        'plasmac.arc-fail-delay': 0.5,
+        'sensor-sim.scripted-voltage': 100.0,
+        'sensor-sim.voltage-override': 1,
+    })
+    d.trace.event('spot_begin')
+    d.run_program('spot.ngc')
+    d.trace.event('spot_done')
+    d.trace.checkpoint('spot_done')
+    d.set_pin('sensor-sim.voltage-override', 0)
+
+    # Tube mode bypasses IHS/probing and cuts without a probe cycle.
+    d.set_pin('plasmac.tube-cut', 1)
+    d.trace.event('tube_begin')
+    d.run_program('tube.ngc')
+    d.trace.event('tube_done')
+    d.trace.checkpoint('tube_done')
+    d.set_pin('plasmac.tube-cut', 0)
 
 
 def scenario_t14(d):
@@ -905,17 +976,31 @@ def scenario_t14(d):
     d.trace.checkpoint('offset_limit_trip')
     d.abort_program()
 
-    # Invalid zero pierce height must pause rather than start the torch.
+    # External torch-off input (motion digital out 3) must stop the torch.
+    d.start_program('torch_off.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'torch-off cut mode')
+    d.wait_pin('plasmac.torch-on', False, 5, 'external torch off')
+    time.sleep(0.05)
+    d.trace.event('external_torch_off')
+    d.trace.checkpoint('external_torch_off')
+    d.wait(lambda: hal.get_value('halui.program.is-paused'), 5,
+           'torch-off arc lost pause')
+    d.wait_pin('plasmac.state-out', 0, 5, 'torch-off cleanup')
+    d.abort_program()
+
+    # Invalid zero pierce height must pause rather than start the torch.  End
+    # the scenario at the pause so the one-cycle END_JOB transient is not part
+    # of the sampled contract.
     d.set_pin('plasmac.pierce-height', 0.0)
     d.start_program('line.ngc')
     d.wait_pin('plasmac.state-out', 15, 8, 'invalid height MAX_HEIGHT')
     d.set_pin('plasmac.pierce-height', 3.0)
-    d.wait(lambda: hal.get_value('halui.program.is-paused'), 8, 'invalid height paused')
-    d.wait_pin('plasmac.state-out', 0, 5, 'invalid height cleanup')
+    d.wait(lambda: hal.get_value('halui.program.is-paused'), 8,
+           'invalid height paused')
+    d.wait_pin('plasmac.torch-on', False, 5, 'invalid height torch off')
     time.sleep(0.05)
     d.trace.event('invalid_pierce_height')
     d.trace.checkpoint('invalid_pierce_height')
-    d.abort_program()
     d.trace.event('t14_done')
 
 
