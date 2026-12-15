@@ -450,9 +450,12 @@ pin in  bool    c2_limit_paused_in;
 
 ;;
 
-typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_TORCH,C10_ARC,C10_CUT,C10_DONE} c10_state_t;
+typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_TORCH,C10_ARC,C10_CUT,C10_RECOVERY,C10_SCRIBE,C10_DONE} c10_state_t;
 c10_state_t c10_state = C10_IDLE;
 bool c10_start_old = FALSE;
+bool c10_cut_recovery_old = FALSE;
+bool c10_consumable_old = FALSE;
+bool c10_scribe_old = FALSE;
 
 FUNCTION(_) {
     arc_fail_delay_mirror_set(arc_fail_delay);
@@ -601,7 +604,13 @@ FUNCTION(_) {
     zero_window_mirror_set(zero_window);
 
     bool c10_start_edge = cutting_start && !c10_start_old;
+    bool c10_cut_recovery_edge = cut_recovery && !c10_cut_recovery_old;
+    bool c10_consumable_edge = consumable_change && !c10_consumable_old;
+    bool c10_scribe_edge = scribe_start && !c10_scribe_old;
     c10_start_old = cutting_start;
+    c10_cut_recovery_old = cut_recovery;
+    c10_consumable_old = consumable_change;
+    c10_scribe_old = scribe_start;
 
     c3_start_set(FALSE); c3_abort_set(FALSE);
     c4_start_set(FALSE); c4_abort_set(FALSE);
@@ -614,6 +623,16 @@ FUNCTION(_) {
     c4_operation_set(0);
     c7_operation_set(0);
 
+    if((c10_cut_recovery_edge || c10_consumable_edge) &&
+       (c10_state == C10_IDLE || c10_state == C10_DONE)){
+        c7_operation_set(c10_cut_recovery_edge ? 2 : 0);
+        c7_start_set(TRUE);
+        c10_state = C10_RECOVERY;
+    }
+    if(c10_scribe_edge && (c10_state == C10_IDLE || c10_state == C10_DONE)){
+        c8_start_set(TRUE);
+        c10_state = C10_SCRIBE;
+    }
     if(c10_start_edge && c10_state == C10_IDLE){
         c3_start_set(TRUE);
         c10_state = C10_PROBE;
@@ -651,6 +670,17 @@ FUNCTION(_) {
             }
             if(c6_done){
                 c2_active_set(FALSE); c2_enable_set(FALSE);
+                c10_state = C10_DONE;
+            }
+            break;
+        case C10_RECOVERY:
+            if(c7_done){
+                c6_recovery_done_set(TRUE);
+                c10_state = C10_DONE;
+            }
+            break;
+        case C10_SCRIBE:
+            if(c8_done){
                 c10_state = C10_DONE;
             }
             break;

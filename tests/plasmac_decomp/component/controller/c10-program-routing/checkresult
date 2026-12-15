@@ -1,0 +1,4 @@
+#!/bin/sh
+awk '
+$NF ~ /^plasmac\.program-(pause|resume|run|stop)$/ { if($4 != "TRUE") exit 1; n++ }
+END { if(n==4) { print "PASS: C10 program routing"; exit 0 } exit 1 }' "$1"

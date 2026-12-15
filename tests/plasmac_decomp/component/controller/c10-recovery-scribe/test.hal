@@ -1,0 +1,22 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bbbbb depth=64
+loadrt sampler cfg=bsbbs depth=64
+loadrt plasma_controller names=plasmac
+net cr streamer.0.pin.0 => plasmac.cut-recovery
+net cc streamer.0.pin.1 => plasmac.consumable-change
+net ss streamer.0.pin.2 => plasmac.scribe-start
+net c7d streamer.0.pin.3 => plasmac.c7-done
+net c8d streamer.0.pin.4 => plasmac.c8-done
+net c7s plasmac.c7-start => sampler.0.pin.0
+net c7op plasmac.c7-operation => sampler.0.pin.1
+net c6rd plasmac.c6-recovery-done => sampler.0.pin.2
+net c8s plasmac.c8-start => sampler.0.pin.3
+net st plasmac.state-out => sampler.0.pin.4
+setp plasmac.c7-phase 25
+setp plasmac.c8-phase 22
+addf streamer.0 servo
+addf plasmac servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 5

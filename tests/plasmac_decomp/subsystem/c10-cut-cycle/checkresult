@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+import sys
+rows=[]
+for l in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=l.split()
+    if len(f)>=8 and f[0].isdigit():
+        rows.append((int(f[0]), [int(float(x)) for x in f[1:8]]))
+if len(rows)!=60:
+    print(f"FAIL: expected 60 rows, got {len(rows)}"); sys.exit(2)
+states={r[1][0] for r in rows}
+required={1,2,3,4,5,6,8,10,11,16,17}
+missing=required-states
+if missing:
+    print(f"FAIL: missing states {sorted(missing)}; seen {sorted(states)}"); sys.exit(1)
+if not any(r[1][4] for r in rows):
+    print("FAIL: C6 never reported done"); sys.exit(1)
+if not any(r[1][6] for r in rows):
+    print("FAIL: torch never turned on"); sys.exit(1)
+print("PASS: production C10 full cut cycle")

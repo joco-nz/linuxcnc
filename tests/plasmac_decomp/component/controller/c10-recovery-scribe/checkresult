@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+import sys
+rows=[]
+for l in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=l.split()
+    if len(f)>=6 and f[0].isdigit():
+        rows.append((int(f[0]), [int(float(x)) for x in f[1:6]]))
+if len(rows)!=5:
+    print(f"FAIL: expected 5 rows, got {len(rows)}"); sys.exit(2)
+# cols: c7start,c7op,c6recoverydone,c8start,state
+if rows[0][1][:2] != [1,2]:
+    print(f"FAIL: C10 did not start cut recovery: {rows[0]}"); sys.exit(1)
+if rows[1][1][2] != 1:
+    print(f"FAIL: C10 did not pulse recovery_done: {rows[1]}"); sys.exit(1)
+if rows[2][1][3] != 1:
+    print(f"FAIL: C10 did not start scribe: {rows[2]}"); sys.exit(1)
+print("PASS: C10 recovery and scribe routing")

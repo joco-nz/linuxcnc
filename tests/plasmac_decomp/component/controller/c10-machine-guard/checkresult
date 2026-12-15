@@ -1,0 +1,5 @@
+#!/bin/sh
+awk '
+$NF ~ /^plasmac\.c[3-8]-abort$/ { if($4 != "TRUE") exit 1; n++ }
+$NF == "plasmac.c2-active" { if($4 != "FALSE") exit 1 }
+END { if(n==6) { print "PASS: C10 estop abort guard"; exit 0 } exit 1 }' "$1"
