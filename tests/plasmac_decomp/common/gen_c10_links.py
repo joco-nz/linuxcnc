@@ -22,6 +22,12 @@ COMPONENTS = {
 }
 C10 = 'plasmac'
 
+# Approved external pin type divergences from the unmodified baseline component.
+# LA-05: the candidate aligns low-cut-volts with the real-valued volt pins.
+EXTERNAL_TYPE_OVERRIDES = {
+    'low-cut-volts': 'real',
+}
+
 def hal(comp, pin):
     return f'{comp}.{pin.replace("_", "-")}'
 
@@ -42,6 +48,7 @@ for line in BASELINE.read_text().splitlines():
         continue
     fname, typ, direction = line.split()
     pname = fname.split('.', 1)[1]
+    typ = EXTERNAL_TYPE_OVERRIDES.get(pname, typ)
     if pname in ('time', 'tmax-increased'):
         continue
     external.append((pname, typ, direction))
@@ -74,6 +81,7 @@ internal_nets = [
     ('c6-target-volts', 'cut.target_volts', ['thc.target_volts', 'arc.target_volts']),
     ('c6-thc-active', 'thc.thc_active', ['cut.thc_active']),
     ('c2-limit-paused', 'thc.limit_paused', ['cut.limit_paused']),
+    ('c2-low-cut-trip', 'thc.low_cut_trip', ['cut.low_cut_trip']),
     ('c7-cut-recovering', 'recovery.cut_recovering', ['pierce.cut_recovering']),
     ('c8-scribe-arm-fb', 'scribe.scribe_arm', ['scribe.scribe_arm_in']),
     ('c8-scribe-on-fb', 'scribe.scribe_on', ['scribe.scribe_on_in']),

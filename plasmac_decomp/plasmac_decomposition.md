@@ -571,7 +571,7 @@ The following 10 components are proposed:
 | `thc-delay`            | real | Delay from cut feed rate to THC activate      |
 | `cut-volts`            | real | Fixed cut voltage (when not using auto volts) |
 | `target-samples`       | si32 | Number of samples for target voltage          |
-| `low-cut-volts`        | si32 | Low cut voltage safety threshold              |
+| `low-cut-volts`        | real | Low cut voltage safety threshold (candidate)   |
 | `resolution`           | si32 | Resolution multiplier                         |
 | `units-per-mm`         | real | Units per mm scale                            |
 | `fperiod`              | real | Servo period (auto)                           |
@@ -1903,7 +1903,7 @@ These are confirmed by code inspection against the current master revision. Each
 | **LA-02** | `pid_i_gain` is not an integral term. The I contribution is `error * gain * fperiod`, and `pid_output` is added directly to `z_offset_counts`, so it is a per-period increment (a velocity); there is no accumulated error state. | `plasmac.comp:1863-1866`; no `pid_i_term`/integrator variable exists. | The “I” gain is effectively a second P gain scaled by the servo period. It cannot provide integral action or be tuned independently; the pin name is misleading. | L1 PID step test: P-only vs I-only vs P+I; compare steady-state and transient; document the actual law. |
 | **LA-03** | Auto-voltage averaging leaks `target_total` across cuts in the `use_auto_volts && !thc_auto` path. `count` is reset at the end of `PUDDLE_JUMP`/`CUT_HEIGHT` (just before entering the cut mode), but `target_total` is reset only when a target is successfully computed. | `plasmac.comp:1704`, `:1726` reset `count`; `:1792-1798` is the only place `target_total` is reset; `END_CUT` (`:2086`) clears `target_volts` but not `target_total`. | If a cut ends before `target_samples` samples are collected, the next cut averages in stale voltage samples and computes a wrong `target_volts`. | L3/T09: set `target_samples=100`, run a short cut that collects ~50 samples, then a second cut; compare `target_volts` to the second cut's true average. |
 | **LA-04** | `target_samples` is not validated or clamped. Unlike `ok_sample_counts` and `thc_sample_counts` (`:510-530`), it has no range check. | `plasmac.comp:348`, used at `:1794-1795`. | With `use_auto_volts` true, `target_samples <= 0` means `count == target_samples` is never reached; `target_volts` stays 0, so `thc_active` (which requires a nonzero target in modes 0/1) never becomes true. Very large values silently delay THC. | L1 boundary test: `target_samples` = 0, -1, 1, `BUFFERSIZE+1`; assert target acquisition or a documented rejection. |
-| **LA-05** | `low_cut_volts` is a `sint` threshold compared against a real arc voltage. | `plasmac.comp:347`, compared at `:817-827`. | HAL rejects fractional values (`setp plasmac.low-cut-volts 75.9` → `invalid argument`), so only whole-volt thresholds can be configured. It does not silently truncate. | Phase 0 test confirms fractional rejection and integer acceptance; a later scenario can verify the actual trip point for integer values. |
+| **LA-05** | `low_cut_volts` is a `sint` threshold compared against a real arc voltage. | `plasmac.comp:347`, compared at `:817-827`. | HAL rejects fractional values in the baseline (`setp plasmac.low-cut-volts 75.9` → `invalid argument`), so only whole-volt thresholds can be configured there. | Baseline capture: `differential/audit/low-cut-volts`. **Approved candidate divergence (2026-12-16):** C10/C2 use `real`; baseline `plasmac.comp` is unchanged. Fractional threshold logic is covered by `component/controller/c10-low-cut-volts`, `component/thc/low-cut`, and the T14 low-cut trip differential. |
 
 ### 9.3 Suspected and risk findings
 
@@ -1961,7 +1961,7 @@ Before a component is merged, verify:
 | LA-02 PID I-term | C2 | Fixing it changes THC behavior and the baseline; isolate from the split |
 | LA-03 `target_total` leak | C6 | Reset with the cut/job lifecycle; test multi-cut |
 | LA-04 `target_samples` | C6 | Validate at component boundary; clamp or reject |
-| LA-05 `low_cut_volts` | C2/C9 | Type change breaks compatibility; consider a new real pin |
+| LA-05 `low_cut_volts` | C2/C10 | Candidate only: real threshold in C10/C2; baseline remains `sint` and unchanged; documented in `compat/divergences.json` |
 | LB-01 derivative kick | C2 | Reset derivative history on lock/unlock |
 | LB-02 minimum THC velocity | C2 | Document or make zero mean stop |
 | LB-03 `probe_inhibit` | C3/C4/C10 | Single owner; explicit set/clear reasons |
@@ -1975,7 +1975,7 @@ Before a component is merged, verify:
 
 ### 9.7 Current audit status
 
-As of 2026-12-15: five confirmed findings (LA-01–LA-05) and ten suspected/risk findings (LB-01–LB-10). No fixes have been applied to `plasmac.comp`.
+As of 2026-12-16: five confirmed findings (LA-01–LA-05) and ten suspected/risk findings (LB-01–LB-10). No fixes have been applied to `plasmac.comp`. The candidate C10/C2 stack has one approved divergence: LA-05 (`low-cut-volts` changed from `sint` to `real`, with the baseline component and its manifest left unchanged).
 
 Phase 0 now has a working harness under `tests/plasmac_decomp/`: the pin manifest, trace comparator, baseline-vs-baseline smoke test, and baseline captures for LA-01, LA-04, and LA-05. LA-02 and LA-03 are deferred because they need cut/THC state-machine scenarios; their paths are recorded in `tests/plasmac_decomp/differential/audit/README.md`. Capture those before extracting C2/C6, so the decomposition is measured against known behavior rather than assumed behavior.
 

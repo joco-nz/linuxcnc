@@ -1,0 +1,8 @@
+{
+  "plasmac.low-cut-volts": {
+    "baseline": ["sint", "IN"],
+    "candidate": ["real", "IN"],
+    "finding": "LA-05",
+    "reason": "Candidate aligns low-cut-volts with the real-valued voltage pins."
+  }
+}

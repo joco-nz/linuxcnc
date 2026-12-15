@@ -6,12 +6,13 @@ decomposed components are allowed by default; a missing pin, or a changed
 type/direction, is a failure.
 
 Usage:
-    check-pins.py pins.baseline pins.actual [--strict]
+    check-pins.py pins.baseline pins.actual [--strict] [--divergences FILE]
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 
@@ -38,6 +39,10 @@ def main() -> int:
         action="store_true",
         help="also fail when the candidate has extra pins",
     )
+    parser.add_argument(
+        "--divergences",
+        help="JSON file of approved baseline-to-candidate pin divergences",
+    )
     args = parser.parse_args()
 
     try:
@@ -46,6 +51,15 @@ def main() -> int:
     except (OSError, ValueError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
+
+    approved = {}
+    if args.divergences:
+        try:
+            with open(args.divergences, "r", encoding="utf-8") as stream:
+                approved = json.load(stream)
+        except (OSError, ValueError) as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
 
     failures = 0
 
@@ -56,6 +70,15 @@ def main() -> int:
             failures += 1
             continue
         if actual[name] != wanted:
+            divergence = approved.get(name)
+            if (divergence and
+                    [wanted[0], wanted[1]] == divergence.get("baseline") and
+                    [actual[name][0], actual[name][1]] ==
+                    divergence.get("candidate")):
+                print(f"note: approved divergence {divergence.get('finding', '?')}: "
+                      f"{name} {divergence['baseline'][0]} -> "
+                      f"{divergence['candidate'][0]}")
+                continue
             print(
                 f"FAIL: pin {name} changed from {wanted[0]} {wanted[1]} "
                 f"to {actual[name][0]} {actual[name][1]}"

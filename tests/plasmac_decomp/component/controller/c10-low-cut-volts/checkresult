@@ -1,0 +1,5 @@
+#!/bin/sh
+awk '
+$NF == "plasmac.low-cut-volts" { if ($2 != "real" || $4+0 != 95.5) bad=1; n++ }
+$NF == "plasmac.low-cut-volts-mirror" { if ($2 != "real" || $4+0 != 95.5) bad=1; n++ }
+END { if (n == 2 && !bad) { print "PASS: C10 low-cut-volts is real"; exit 0 } exit 1 }' "$1"

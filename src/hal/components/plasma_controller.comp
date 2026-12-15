@@ -80,7 +80,7 @@ pin in  sint   laser_x_offset                   "original plasmac.laser-x-offset
 pin in  sint   laser_y_offset                   "original plasmac.laser-y-offset";
 pin out bool   led_down                         "original plasmac.led-down";
 pin out bool   led_up                           "original plasmac.led-up";
-pin in  sint   low_cut_volts                    "original plasmac.low-cut-volts";
+pin in  real   low_cut_volts                    "original plasmac.low-cut-volts";
 pin in  real   lowpass_frequency                "original plasmac.lowpass-frequency";
 pin in  bool   machine_is_on                    "original plasmac.machine-is-on";
 pin in  real   material_thickness               "original plasmac.material-thickness";
@@ -261,7 +261,7 @@ pin out bool   laser_mode_mirror "mirror of laser-mode for subcomponents";
 pin out sint   laser_recovery_start_mirror "mirror of laser-recovery-start for subcomponents";
 pin out sint   laser_x_offset_mirror "mirror of laser-x-offset for subcomponents";
 pin out sint   laser_y_offset_mirror "mirror of laser-y-offset for subcomponents";
-pin out sint   low_cut_volts_mirror "mirror of low-cut-volts for subcomponents";
+pin out real   low_cut_volts_mirror "mirror of low-cut-volts for subcomponents";
 pin out real   lowpass_frequency_mirror "mirror of lowpass-frequency for subcomponents";
 pin out bool   machine_is_on_mirror "mirror of machine-is-on for subcomponents";
 pin out real   material_thickness_mirror "mirror of material-thickness for subcomponents";

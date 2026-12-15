@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""C2 low-cut trip: fractional threshold uses the real average voltage."""
+
+import sys
+
+
+def main(path):
+    rows = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        fields = line.split()
+        if not fields or not fields[0].isdigit() or len(fields) < 2:
+            continue
+        rows.append(int(float(fields[1])))
+    if len(rows) != 4:
+        print(f"FAIL: expected 4 samples, got {len(rows)}")
+        return 2
+    if rows != [0, 0, 1, 1]:
+        print(f"FAIL: expected low-cut trip [0,0,1,1], got {rows}")
+        return 1
+    print("PASS: C2 fractional low-cut threshold uses real volts")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

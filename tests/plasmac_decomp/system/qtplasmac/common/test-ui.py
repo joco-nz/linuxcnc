@@ -1040,6 +1040,37 @@ def scenario_t14(d):
     d.trace.checkpoint('offset_limit_trip')
     d.abort_program()
 
+    # Low-cut-voltage trip during a THC-enabled cut.
+    d.set_pins({
+        'plasmac.thc-enable': 1,
+        'plasmac.use-auto-volts': 0,
+        'plasmac.low-cut-volts': 95,
+        'plasmac.pid-p-gain': 0.0,
+        'plasmac.pid-i-gain': 0.0,
+        'plasmac.pid-d-gain': 0.0,
+        'plasmac.height-override': 0.0,
+        'sensor-sim.voltage-override': 1,
+        'sensor-sim.scripted-voltage': 100.0,
+    })
+    d.start_program('line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'low cut cut mode')
+    d.wait_pin('plasmac.thc-active', True, 5, 'low cut thc active')
+    time.sleep(0.05)
+    d.set_pin('sensor-sim.scripted-voltage', 90.0)
+    d.wait(lambda: hal.get_value('plasmac.torch-on') is False and
+           hal.get_value('halui.program.is-paused'), 5, 'low cut paused')
+    d.wait_pin('plasmac.state-out', 0, 5, 'low cut cleanup')
+    time.sleep(0.05)
+    d.trace.event('low_cut_trip')
+    d.trace.checkpoint('low_cut_trip')
+    d.abort_program()
+    d.set_pins({
+        'plasmac.thc-enable': 0,
+        'plasmac.low-cut-volts': 0,
+        'sensor-sim.voltage-override': 0,
+        'sensor-sim.scripted-voltage': 0.0,
+    })
+
     # External torch-off input (motion digital out 3) must stop the torch.
     d.start_program('torch_off.ngc')
     d.wait_pin('plasmac.state-out', 11, 8, 'torch-off cut mode')

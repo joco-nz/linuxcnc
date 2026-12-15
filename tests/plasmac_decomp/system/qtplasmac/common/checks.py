@@ -486,8 +486,8 @@ def check_t14(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
     for required in ('dry_run_done', 'breakaway_trip', 'offset_limit_trip',
-                     'invalid_pierce_height', 'external_torch_off',
-                     't14_done'):
+                     'low_cut_trip', 'invalid_pierce_height',
+                     'external_torch_off', 't14_done'):
         expect(required in names, f'T14 missing event {required}', errors)
     if 'dry_run_done' in cand_cp:
         cp = cand_cp['dry_run_done']
@@ -510,6 +510,14 @@ def check_t14(base_events, base_cp, cand_events, cand_cp):
                'T14 invalid height turned torch on', errors)
         expect(cp.get('plasmac.pierce-count') == 0,
                f'T14 invalid height pierce-count={cp.get("plasmac.pierce-count")}', errors)
+    if 'low_cut_trip' in cand_cp:
+        cp = cand_cp['low_cut_trip']
+        expect(cp.get('plasmac.torch-on') is False,
+               'T14 low-cut trip left torch on', errors)
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T14 low-cut trip state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.stop-type-out') in (0, 3),
+               f'T14 low-cut stop-type={cp.get("plasmac.stop-type-out")}', errors)
     if 'external_torch_off' in cand_cp:
         cp = cand_cp['external_torch_off']
         expect(cp.get('plasmac.torch-on') is False,

@@ -13,7 +13,7 @@ the behavior, update the test in the same change and record why.
 | **LA-02** `pid-i-gain` has no accumulator | deferred | Needs a cut/THC state-machine scenario; add under `differential/thc/` in Phase 3 |
 | **LA-03** `target-total` leaks across cuts | deferred | Preserve the original `target_total`/`count` leakage in the first C6 implementation, add an explicit comment in C6 and a two-cut regression under `system/cut/`; fix separately later |
 | **LA-04** `target-samples` not validated | implemented | `target-samples/test.hal` |
-| **LA-05** `low-cut-volts` is `sint` | implemented | `low-cut-volts/test.sh` |
+| **LA-05** `low-cut-volts` is `sint` | implemented (baseline); candidate divergence approved | `low-cut-volts/test.sh`; candidate: `component/controller/c10-low-cut-volts`, `component/thc/low-cut` |
 
 ## LA-05 observed behavior
 
@@ -23,10 +23,12 @@ behavior is:
 - `setp plasmac.low-cut-volts 75.9` fails with `invalid argument`;
 - `setp plasmac.low-cut-volts 75` succeeds and stores 75.
 
-So the interface does not silently truncate a fractional value; it rejects
-it. The finding is still valid: only whole-volt thresholds can be configured
-through this pin. The decomposition document's original wording (“truncated”)
-has been corrected.
+So the baseline interface does not silently truncate a fractional value; it
+rejects it. The baseline component is intentionally unchanged. The candidate
+C10/C2 stack implements the approved LA-05 divergence: its `low-cut-volts` is
+`real`, fractional values are accepted, and the real threshold is consumed by
+C2's low-cut trip. See `component/controller/c10-low-cut-volts` and
+`component/thc/low-cut`.
 
 ## Running
 

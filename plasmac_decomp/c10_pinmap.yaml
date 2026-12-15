@@ -271,7 +271,7 @@ pins:
     direction: out
     source: default:0
   - external: low-cut-volts
-    type: sint
+    type: real
     direction: in
     source: mirror
   - external: lowpass-frequency

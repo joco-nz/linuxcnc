@@ -28,6 +28,7 @@ pin in  bool    active                      "cut mode is active";
 pin in  bool    enable                      "THC is enabled";
 pin in  real    arc_voltage                 "filtered arc voltage from plasma_arc";
 pin in  real    target_volts                "target arc voltage from plasma_cut";
+pin in  real    low_cut_volts                "low cut voltage safety threshold";
 pin in  sint    mode                        "operating mode";
 pin in  bool    arc_ok_in                   "arc ok from plasma_arc";
 pin in  bool    laser_mode                  "laser mode";
@@ -62,6 +63,7 @@ pin out bool    voidlock_is_locked          "voidlock is active";
 pin out bool    led_up                      "THC moving up indicator";
 pin out bool    led_down                    "THC moving down indicator";
 pin out bool    limit_paused                "Z soft limit reached";
+pin out bool    low_cut_trip                "arc voltage fell below low cut threshold";
 pin out real    pid_output                  "last PID output (diagnostic)";
 
 /* INTERNAL STATE */
@@ -101,6 +103,7 @@ FUNCTION(_) {
         voidlock_on_count = 0;
         voidlock_off_count = 0;
         limit_latched = FALSE;
+        low_cut_trip_set(FALSE);
         return;
     }
 
@@ -197,9 +200,23 @@ FUNCTION(_) {
         limit_latched = TRUE;
     }
     bool active_condition = (mode == 2) ? arc_ok_in : (target_volts != 0);
-    thc_active_set(enable && !cornerlock_is_locked && !voidlock_is_locked &&
-                   active_condition && !limit_latched);
+    bool thc_active_now = enable && !cornerlock_is_locked &&
+                          !voidlock_is_locked && active_condition &&
+                          !limit_latched;
+    thc_active_set(thc_active_now);
     limit_paused_set(limit_latched);
+    bool low_cut_now = thc_active_now && low_cut_volts != 0 &&
+                       arc_voltage < low_cut_volts;
+    low_cut_trip_set(low_cut_now);
+    if(low_cut_now){
+        rtapi_print_msg(RTAPI_MSG_ERR,
+                        "arc voltage fell below safe level while THC active\n"
+                        "target voltage = %.2f\n"
+                        "low cut volts = %.2f\n"
+                        "arc voltage = %.2f\n"
+                        "program is paused.\n",
+                        target_volts, low_cut_volts, arc_voltage);
+    }
 
     pid_output_set(output);
     if(output > 0){

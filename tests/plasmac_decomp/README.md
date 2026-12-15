@@ -137,6 +137,11 @@ userspace sensor simulator.  `common/test-ui.py` is the shared scenario
 driver; it records JSONL events/checkpoints and a per-servo-cycle
 `sampler`/`halsampler` trace of the external contract.
 
+Approved candidate pin-type divergences are listed in
+`tests/plasmac_decomp/compat/divergences.json` and checked by the compatibility
+tests; currently this is only LA-05 (`plasmac.low-cut-volts` is `real` on C10
+while the untouched baseline component remains `sint`).
+
 The candidate link file is generated with:
 
 ```sh

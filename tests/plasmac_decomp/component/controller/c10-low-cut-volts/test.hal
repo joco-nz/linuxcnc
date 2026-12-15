@@ -1,0 +1,9 @@
+loadrt threads name1=servo period1=1000000
+loadrt plasma_controller names=plasmac
+setp plasmac.machine-is-on 1
+setp plasmac.low-cut-volts 95.5
+addf plasmac servo
+start
+loadusr -w sleep 0.02
+show pin
+stop

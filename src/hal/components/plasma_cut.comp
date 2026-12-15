@@ -74,6 +74,7 @@ pin in  real    y_offset_current            "current Y offset";
 pin in  bool    cornerlock_is_locked        "cornerlock active";
 pin in  bool    thc_active                  "THC active";
 pin in  bool    limit_paused                "THC soft limit reached";
+pin in  bool    low_cut_trip                "THC low cut voltage trip";
 pin in  bool    consumable_change           "consumable change requested";
 pin in  bool    cut_recovery                "cut recovery requested";
 pin in  bool    offsets_active              "motion offsets are active";
@@ -318,7 +319,7 @@ FUNCTION(_) {
             }
 
             cut_height_last_set(z_offset_counts_in);
-            if(limit_paused){
+            if(limit_paused || low_cut_trip){
                 torch_off_request_set(TRUE);
                 pause_request_set(TRUE);
                 cutting_set(FALSE);
@@ -353,7 +354,7 @@ FUNCTION(_) {
             led_up_set(FALSE);
             led_down_set(FALSE);
             cut_height_last_set(z_offset_counts_in);
-            if(limit_paused){
+            if(limit_paused || low_cut_trip){
                 torch_off_request_set(TRUE);
                 pause_request_set(TRUE);
                 cutting_set(FALSE);
