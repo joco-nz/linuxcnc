@@ -237,7 +237,6 @@ net y-offset-feedback y_feedback.out => probe.y-offset-counts-in pierce.y-offset
 addf y_feedback servo
 
 # addf order (must match plasmac_decomp/schedule.yaml)
-addf plasmac servo
 addf arc servo
 addf program servo
 addf probe servo
@@ -247,4 +246,5 @@ addf thc servo
 addf cut servo
 addf recovery servo
 addf scribe servo
+addf plasmac servo
 

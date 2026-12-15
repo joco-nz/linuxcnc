@@ -1,0 +1,4 @@
+#!/bin/sh
+awk '
+$NF == "plasmac.z-offset-counts" { n++; if(n==1 && $4+0 != 99) exit 1; if(n==2 && $4+0 != 42) exit 1 }
+END { if(n==2) { print "PASS: C10 offset mux"; exit 0 } exit 1 }' "$1"

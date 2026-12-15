@@ -198,10 +198,10 @@ lines.append('')
 
 # Thread order: components first, C10 last, converters after C10 so the
 # feedback is available on the next servo cycle.
-order = [('plasmac', 'plasmac'), ('arc', 'arc'), ('program', 'program'),
-         ('probe', 'probe'), ('torch', 'torch'), ('pierce', 'pierce'),
-         ('thc', 'thc'), ('cut', 'cut'), ('recovery', 'recovery'),
-         ('scribe', 'scribe')]
+order = [('arc', 'arc'), ('program', 'program'), ('probe', 'probe'),
+         ('torch', 'torch'), ('pierce', 'pierce'), ('thc', 'thc'),
+         ('cut', 'cut'), ('recovery', 'recovery'), ('scribe', 'scribe'),
+         ('plasmac', 'plasmac')]
 lines.append('# addf order (must match plasmac_decomp/schedule.yaml)')
 for _, inst in order:
     lines.append(f'addf {inst} servo')
