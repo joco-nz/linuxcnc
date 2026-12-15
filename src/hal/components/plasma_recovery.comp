@@ -26,7 +26,7 @@ pin in  bool    program_is_running           "program is running";
 pin in  bool    program_is_paused            "program is paused";
 pin in  bool    consumable_change            "consumable change request";
 pin in  bool    cut_recovery                 "cut recovery request";
-pin in  bool    laser_recovery_start        "start laser recovery alignment";
+pin in  sint    laser_recovery_start        "start laser recovery alignment";
 pin in  sint    laser_x_offset               "laser recovery X offset";
 pin in  sint    laser_y_offset               "laser recovery Y offset";
 pin in  sint    x_offset                     "consumable/recovery X offset";
