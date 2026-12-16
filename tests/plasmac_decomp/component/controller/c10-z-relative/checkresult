@@ -1,0 +1,6 @@
+#!/bin/sh
+# LA-01: z-relative is kept as a deprecated no-op for drop-in compatibility.
+awk '
+$NF == "plasmac.z-height" { if ($4+0 != 10) bad=1; h=1 }
+$NF == "plasmac.z-relative" { if ($2 != "real" || $4+0 != 0) bad=1; r=1 }
+END { if (h && r && !bad) { print "PASS: C10 z-relative remains a deprecated zero"; exit 0 } exit 1 }' "$1"

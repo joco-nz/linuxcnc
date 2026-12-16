@@ -205,7 +205,7 @@ pin out real   z_height                         "original plasmac.z-height";
 pin out real   z_offset_counts                  "original plasmac.z-offset-counts";
 pin in  real   z_offset_current                 "original plasmac.z-offset-current";
 pin out bool   z_offset_enable                  "original plasmac.z-offset-enable";
-pin out real   z_relative                       "original plasmac.z-relative";
+pin out real   z_relative                       "original plasmac.z-relative (deprecated no-op, always 0)";
 pin in  real   zero_window = 0.1                "original plasmac.zero-window";
 
 /* MIRROR OUTPUTS FOR INTERNAL COMPONENT WIRING */
