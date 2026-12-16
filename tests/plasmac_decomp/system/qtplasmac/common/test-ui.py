@@ -1203,6 +1203,55 @@ def scenario_dropin(d):
     d.trace.checkpoint('cut_done')
 
 
+def scenario_t17(d):
+    """Auto-voltage target averaging must not leak across sequential cuts."""
+    d.set_pins({
+        'plasmac.mode': 0,
+        'plasmac.thc-enable': 0,
+        'plasmac.use-auto-volts': 1,
+        'plasmac.thc-auto': 0,
+        'plasmac.thc-delay': 0.0,
+        'plasmac.pid-p-gain': 0.0,
+        'plasmac.pid-i-gain': 0.0,
+        'plasmac.pid-d-gain': 0.0,
+        'sensor-sim.voltage-override': 1,
+        'sensor-sim.scripted-voltage': 100.0,
+    })
+    d.power_on()
+    d.home()
+
+    # First cut ends before the very large averaging window completes.
+    d.set_pin('plasmac.target-samples', 100000)
+    d.trace.event('partial_cut_begin')
+    d.run_program('line.ngc')
+    d.trace.event('partial_cut_done')
+    d.trace.checkpoint('partial_cut_done')
+
+    # An intervening fixed-voltage cut leaves any stale sum untouched in the
+    # baseline; the candidate clears its state at the next new cut.
+    d.set_pin('plasmac.use-auto-volts', 0)
+    d.run_program('line.ngc')
+    d.trace.event('fixed_cut_done')
+    d.trace.checkpoint('fixed_cut_done')
+
+    # Second auto-voltage cut: candidate target must equal this cut's own
+    # voltage, while the untouched baseline includes the stale partial sum.
+    d.set_pin('plasmac.use-auto-volts', 1)
+    d.set_pin('plasmac.target-samples', 10)
+    d.set_pin('sensor-sim.scripted-voltage', 120.0)
+    d.trace.event('auto_cut_begin')
+    d.start_program('line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'auto cut mode')
+    d.wait(lambda: hal.get_value('plasmac.target-volts') != 0.0, 5,
+           'auto target acquired')
+    time.sleep(0.05)
+    d.trace.event('auto_target')
+    d.trace.checkpoint('auto_target')
+    d.wait_program_done()
+    d.trace.event('auto_cut_done')
+    d.trace.checkpoint('auto_cut_done')
+
+
 SCENARIOS = {
     't01': scenario_t01,
     't15': scenario_t15,
@@ -1221,6 +1270,7 @@ SCENARIOS = {
     't09': scenario_t09,
     't11': scenario_t11,
     'dropin': scenario_dropin,
+    't17': scenario_t17,
 }
 
 

@@ -13,10 +13,10 @@ offset counts and the selected target/limit values, and routes C2/C4/C5
 status. C6 owns the target-voltage calculation, safe-height tracking, and the
 end-of-cut/end-of-job transitions.
 
-LA-03 note: this first slice deliberately preserves the original
-`target_total` / `count` accumulation behavior, including the fact that a
-partially collected target is not reset on END_CUT. This is preserved for
-baseline equivalence; a later change may fix it explicitly.
+LA-03 note: this candidate fixes the original cross-cut partial-average
+leak by resetting both `count` and `target_total` when a new cut starts.
+The baseline `plasmac.comp` retains the original behavior and is covered by
+the approved LA-03 divergence test.
 """;
 
 license "GPLv2 or greater";
@@ -201,6 +201,8 @@ FUNCTION(_) {
         run_request_set(FALSE);
         resume_request_set(FALSE);
         target_volts_set(0);
+        count = 0;
+        target_total = 0;
         thc_delay_timer = thc_delay;
         pause_at_end_timer = 0;
         safe_target_var = safe_target_in;
@@ -302,9 +304,8 @@ FUNCTION(_) {
                 break;
             }
 
-            /* LA-03: target_total/count are intentionally not reset on
-             * END_CUT; a partial auto-voltage average is preserved across
-             * cuts. Fix separately if desired. */
+            /* LA-03: count/target_total are reset at new-cut start so a
+             * partial auto-voltage average cannot leak into the next cut. */
             if(z_offset_counts_in > offset_datum){
                 safe_target_var += z_offset_counts_in - offset_datum;
                 offset_datum = z_offset_counts_in;

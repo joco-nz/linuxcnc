@@ -627,6 +627,33 @@ def check_dropin(base_events, base_cp, cand_events, cand_cp):
     return errors
 
 
+def check_t17(base_events, base_cp, cand_events, cand_cp):
+    errors = []
+    names = event_names(cand_events)
+    for required in ('partial_cut_done', 'fixed_cut_done',
+                     'auto_cut_begin', 'auto_target', 'auto_cut_done'):
+        expect(required in names, f'T17 missing event {required}', errors)
+    if 'auto_target' in cand_cp and 'auto_target' in base_cp:
+        cand = cand_cp['auto_target']
+        base = base_cp['auto_target']
+        expect(approx(cand.get('plasmac.target-volts'), 120.0, 1e-3),
+               f'T17 candidate target-volts={cand.get("plasmac.target-volts")}',
+               errors)
+        expect((base.get('plasmac.target-volts') or 0) > 500.0,
+               f'T17 baseline did not exhibit LA-03 leak: '
+               f'target-volts={base.get("plasmac.target-volts")}', errors)
+        expect(cand.get('plasmac.state-out') == 11,
+               f'T17 candidate auto state={cand.get("plasmac.state-out")}',
+               errors)
+    if 'auto_cut_done' in cand_cp:
+        cp = cand_cp['auto_cut_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T17 auto done state={cp.get("plasmac.state-out")}', errors)
+        expect(approx(cp.get('plasmac.cut-length'), 10.0, 0.2),
+               f'T17 auto cut-length={cp.get("plasmac.cut-length")}', errors)
+    return errors
+
+
 CHECKS = {
     'T01': check_t01,
     'T02': check_t02,
@@ -645,4 +672,5 @@ CHECKS = {
     'T15': check_t15,
     'T16': check_t16,
     'DROPIN': check_dropin,
+    'T17': check_t17,
 }

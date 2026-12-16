@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""LA-03: cut recovery/resume keeps the current cut's partial average."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 3 and fields[0].isdigit():
+        rows.append((int(fields[0]), float(fields[1]), int(float(fields[2]))))
+
+if len(rows) != 7:
+    print(f"FAIL: expected 7 rows, got {len(rows)}")
+    sys.exit(2)
+if any(abs(row[1]) > 1e-6 for row in rows[:4]):
+    print(f"FAIL: target persisted before resume completed: {rows[:4]}")
+    sys.exit(1)
+if rows[3][2] != 11:
+    print(f"FAIL: cut did not resume to CUT_MODE_01: {rows[3]}")
+    sys.exit(1)
+# One post-resume sample completes the 2 pre-pause + 1 post-resume average.
+for row in rows[4:]:
+    if abs(row[1] - 10.0) > 1e-6:
+        print(f"FAIL: recovery lost partial average: {row}")
+        sys.exit(1)
+print("PASS: LA-03 recovery preserves partial averaging")
