@@ -1,0 +1,29 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=b depth=64
+loadrt sampler cfg=sbb depth=64
+loadrt plasma_thc names=thc
+net active streamer.0.pin.0 => thc.active
+net z thc.z-offset-counts => thc.z-offset-counts-in sampler.0.pin.0
+net limited thc.limit-paused => sampler.0.pin.1
+net thc-active thc.thc-active => sampler.0.pin.2
+setp thc.enable 1
+setp thc.target-volts 100
+setp thc.arc-voltage 110
+setp thc.pid-p-gain 1
+setp thc.pid-i-gain 0
+setp thc.pid-d-gain 0
+setp thc.thc-velocity 1000
+setp thc.res 100
+setp thc.offset-min -50
+setp thc.offset-max 1000000
+setp thc.offset-scale 0.001
+setp thc.setup-velocity 0
+setp thc.height-override 0
+setp thc.cornerlock-enable 0
+setp thc.voidlock-enable 0
+addf streamer.0 servo
+addf thc servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 4

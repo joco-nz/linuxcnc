@@ -35,3 +35,11 @@ C2's low-cut trip. See `component/controller/c10-low-cut-volts` and
 ```sh
 scripts/rip-environment runtests tests/plasmac_decomp/differential/audit
 ```
+
+## LB dispositions
+
+The ten suspected/risk findings LB-01–LB-10 are preserved for compatibility;
+their dispositions and covering tests (including `component/thc/velocity-zero`
+and `component/thc/limit-bottom`) are recorded in
+`plasmac_decomp/plasmac_decomposition.md` §9.3.1. Approved behavior
+divergences are recorded in `tests/plasmac_decomp/compat/behavior-divergences.json`.

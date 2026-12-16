@@ -19,6 +19,8 @@ DECOMP = HERE.parent
 ROOT = DECOMP.parents[1]
 
 BASELINE_PINS = DECOMP / 'compat' / 'pins.baseline'
+BEHAVIOR_DIVERGENCES = DECOMP / 'compat' / 'behavior-divergences.json'
+REQUIRED_DIVERGENCES = {'LA-03', 'LA-05', 'external-estop'}
 BASELINE_COMP = ROOT / 'src' / 'hal' / 'components' / 'plasmac.comp'
 OBSERVED = HERE / 'observed_states.jsonl'
 
@@ -132,6 +134,25 @@ def main():
         if name not in states:
             errors.append(f'state map contains unknown state {name}')
 
+    try:
+        divergences = json.loads(BEHAVIOR_DIVERGENCES.read_text())
+    except (OSError, ValueError) as exc:
+        divergences = {}
+        errors.append(f'cannot read approved behavior divergences: {exc}')
+    for finding in sorted(REQUIRED_DIVERGENCES - set(divergences)):
+        errors.append(f'approved behavior divergence {finding} is not recorded')
+    for finding, record in sorted(divergences.items()):
+        if record.get('status') != 'approved':
+            errors.append(f'behavior divergence {finding} status is not approved')
+        if not record.get('summary'):
+            errors.append(f'behavior divergence {finding} has no summary')
+        tests = record.get('tests') or []
+        if not tests:
+            errors.append(f'behavior divergence {finding} has no tests')
+        for test in tests:
+            if not (DECOMP / test).exists():
+                errors.append(f'behavior divergence {finding} test {test} is missing')
+
     observed = load_observed()
     if not observed:
         errors.append(f'missing observed state artifact {OBSERVED}')
@@ -152,7 +173,8 @@ def main():
     covered = len(pins) - len(PIN_EXEMPT)
     reachable = len(states) - len(STATE_EXEMPT)
     print(f'PASS: coverage audit ({covered}/{len(pins)} pins, '
-          f'{reachable}/{len(states)} states; '
+          f'{reachable}/{len(states)} states, '
+          f'{len(divergences)} approved behavior divergences; '
           f'{len(PIN_EXEMPT)} pin and {len(STATE_EXEMPT)} state exemptions)')
     return 0
 

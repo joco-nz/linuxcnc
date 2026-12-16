@@ -1,0 +1,27 @@
+{
+  "LA-03": {
+    "status": "approved",
+    "summary": "C6 resets count/target_total at each new-cut start; cut recovery/resume keeps the current partial average. Baseline plasmac.comp is unchanged.",
+    "tests": [
+      "system/matrix/t17-auto-volts",
+      "component/cut/auto-volts-reset",
+      "component/cut/auto-volts-recovery"
+    ]
+  },
+  "LA-05": {
+    "status": "approved",
+    "summary": "low-cut-volts is real on C10/C2 so fractional thresholds are accepted. Baseline plasmac.comp remains sint.",
+    "tests": [
+      "component/controller/c10-low-cut-volts",
+      "component/thc/low-cut",
+      "system/matrix/t14-faults"
+    ]
+  },
+  "external-estop": {
+    "status": "approved",
+    "summary": "C10 aborts all subcomponents immediately on external-estop; the baseline component only exposes the pin.",
+    "tests": [
+      "component/controller/c10-machine-guard"
+    ]
+  }
+}

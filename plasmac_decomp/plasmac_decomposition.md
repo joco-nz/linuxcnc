@@ -1865,6 +1865,8 @@ A phase is not “done” because the code compiles or a happy-path sim runs. It
 - **Intentional divergence:** `plasmac.external-estop` aborts C10 immediately for safety while baseline only exposes the pin; this is tested by `component/controller/c10-machine-guard` and documented in `tests/plasmac_decomp/README.md`.
 - **Out of scope:** hardware-in-the-loop validation (real torch voltage/ohmic/breakaway timing and servo dynamics) remains outside Phase 5 acceptance.
 
+**Phase 6 status (2026-12-16, in progress):** no deprecated or dead pins have been removed. `z-relative` is preserved as a deprecated no-op (LA-01), and `kerf-width`, `requested-velocity`, and `mesh-arc-ok` are kept for drop-in compatibility. The untouched baseline `plasmac.comp` is retained as the differential/baseline reference. The `external-estop` safety divergence is approved and recorded with LA-03 and LA-05 in `tests/plasmac_decomp/compat/behavior-divergences.json`, which the coverage audit checks. Generated documentation artifacts (`plasmac_decomposition.html`, PDF/DOT/SVG) are not regenerated in this change. Hardware-in-the-loop validation remains outside the plan's acceptance scope.
+
 ### 8.11 Limitations and non-goals
 
 - **No hardware in CI.** Arc voltage shape, ohmic sense, breakaway, RS485/PMX, and real torch timing need hardware-in-the-loop validation. The plan produces the software evidence; it does not replace a real table.
@@ -1922,6 +1924,28 @@ These are not yet proven behavioral defects. They are audit backlog items that t
 | **LB-09** | `offset_move()` assumes a positive velocity. | `:490-499`. Negative or zero `vel` inputs can move away from the target or stall; most callers pass positive values, but the function has no guard. | L1 boundary test with `vel=0`, negative, and larger than the remaining distance. |
 | **LB-10** | Real/integer conversions and rounding are used for offset comparisons. | `offset_res`, `offset_scale`, and casts at `:1495-1497`, `:1724-1726`. Rounding can make a target comparison fail for one or more cycles. | L1: sweep heights across a count boundary; assert the state reaches the target within one cycle of the baseline. |
 
+#### 9.3.1 Dispositions (2026-12-16)
+
+All LB items are **Preserve** for the candidate unless noted; checks are
+recorded here so later changes are visible. The baseline `plasmac.comp` is not
+modified.
+
+| ID | Disposition | Evidence / test |
+| --- | --- | --- |
+| **LB-01** derivative kick | Preserve | `component/thc/derivative-kick` |
+| **LB-02** minimum THC velocity | Preserve; 0 still means the 1-count minimum | `component/thc/velocity-zero` |
+| **LB-03** `probe_inhibit` | Preserve for compatibility; C10 routes the sensor states | `system/matrix/t07-probing`, `t14-faults` |
+| **LB-04** cut-mode duplication | Preserve; no refactor during compatibility work | `component/cut/basic`, `component/cut/mode2`, T04, T09 |
+| **LB-05** power-off status | Preserve; one-cycle status lag documented | T01 power off/on |
+| **LB-06** pierce timer | Preserve | `component/pierce/delay-boundary`, T08 |
+| **LB-07** exact zero test | Preserve; exact `target_volts == 0` semantics documented | T17 (`LA-03`) |
+| **LB-08** buffer zero return | Preserve | `component/arc/average` |
+| **LB-09** `offset_move` velocity | Preserve; all current callers pass positive velocity | component tests |
+| **LB-10** real/integer rounding | Preserve | component pierce/cut tests, T-matrix |
+
+Bottom Z soft limit is covered by `component/thc/limit-bottom` (the top limit
+is `component/thc/limit` and T05).
+
 ### 9.4 Disposition policy
 
 For every audit finding, record one of:
@@ -1975,9 +1999,9 @@ Before a component is merged, verify:
 
 ### 9.7 Current audit status
 
-As of 2026-12-16: five confirmed findings (LA-01–LA-05) and ten suspected/risk findings (LB-01–LB-10). No fixes have been applied to `plasmac.comp`. LA-01 and LA-02 are preserved by decision, with baseline and candidate tests in place. The candidate stack has two approved divergences: LA-05 (`low-cut-volts` changed from `sint` to `real` in C10/C2) and LA-03 (C6 resets its auto-voltage accumulator on every new cut while preserving it across recovery/resume). The baseline components and their manifests remain unchanged.
+As of 2026-12-16: five confirmed findings (LA-01–LA-05) and ten suspected/risk findings (LB-01–LB-10). No fixes have been applied to `plasmac.comp`. LA-01 and LA-02 are preserved by decision; LA-03 and LA-05 are approved candidate-only divergences; LA-04 remains open; all LB items are preserved per §9.3.1. Approved behavior divergences are recorded in `tests/plasmac_decomp/compat/behavior-divergences.json`. The baseline components and their manifests remain unchanged.
 
-Phase 0 now has a working harness under `tests/plasmac_decomp/`: the pin manifest, trace comparator, baseline-vs-baseline smoke test, and baseline captures for LA-01, LA-04, and LA-05. LA-02 and LA-03 are deferred because they need cut/THC state-machine scenarios; their paths are recorded in `tests/plasmac_decomp/differential/audit/README.md`. Capture those before extracting C2/C6, so the decomposition is measured against known behavior rather than assumed behavior.
+The harness under `tests/plasmac_decomp/` includes the pin manifest, trace comparator, baseline-vs-baseline smoke test, baseline captures for LA-01, LA-04, and LA-05, C2 PID-law tests for LA-02, and T17 plus C6 component tests for LA-03. See `tests/plasmac_decomp/differential/audit/README.md` for the finding-to-test map.
 
 ---
 
