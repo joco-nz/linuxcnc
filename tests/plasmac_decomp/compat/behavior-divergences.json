@@ -23,5 +23,13 @@
     "tests": [
       "component/controller/c10-machine-guard"
     ]
+  },
+  "LA-04": {
+    "status": "approved",
+    "summary": "C6 clamps the effective target-samples lower bound to 1; the external sint pin value/type is unchanged. Baseline does not clamp and never acquires a target for values below 1.",
+    "tests": [
+      "system/matrix/t17-auto-volts",
+      "component/cut/target-samples-invalid"
+    ]
   }
 }

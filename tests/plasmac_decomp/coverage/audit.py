@@ -20,7 +20,7 @@ ROOT = DECOMP.parents[1]
 
 BASELINE_PINS = DECOMP / 'compat' / 'pins.baseline'
 BEHAVIOR_DIVERGENCES = DECOMP / 'compat' / 'behavior-divergences.json'
-REQUIRED_DIVERGENCES = {'LA-03', 'LA-05', 'external-estop'}
+REQUIRED_DIVERGENCES = {'LA-03', 'LA-04', 'LA-05', 'external-estop'}
 BASELINE_COMP = ROOT / 'src' / 'hal' / 'components' / 'plasmac.comp'
 OBSERVED = HERE / 'observed_states.jsonl'
 

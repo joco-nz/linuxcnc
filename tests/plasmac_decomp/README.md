@@ -174,7 +174,7 @@ exactly, filters sampler overruns, and applies scenario assertions:
 | `t14-faults` | Dry run, breakaway trip, offset-limit violation, invalid pierce height, external torch-off |
 | `t15-soak` | Repeated variable-cut soak with per-cut invariant checks |
 | `t16-performance` | Component `.tmax` budget, sampler integrity, thread order |
-| `t17-auto-volts` | LA-03 partial auto-voltage averaging reset across sequential cuts |
+| `t17-auto-volts` | LA-03 per-cut averaging reset and LA-04 invalid target-samples clamp |
 
 Run just the system matrix with:
 

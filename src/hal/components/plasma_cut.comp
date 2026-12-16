@@ -17,6 +17,10 @@ LA-03 note: this candidate fixes the original cross-cut partial-average
 leak by resetting both `count` and `target_total` when a new cut starts.
 The baseline `plasmac.comp` retains the original behavior and is covered by
 the approved LA-03 divergence test.
+
+LA-04 note: `target-samples` below 1 is treated as 1 for the internal average,
+matching the sibling sampler pins. The external pin remains a `sint` with its
+configured value; the baseline does not clamp and never acquires a target.
 """;
 
 license "GPLv2 or greater";
@@ -259,10 +263,15 @@ FUNCTION(_) {
                     }else{
                         if(thc_delay_timer <= 0){
                             if(use_auto_volts){
+                                /* LA-04: clamp the effective sample count
+                                 * like the sibling sampler pins; the external
+                                 * pin value and type are unchanged. */
+                                rtapi_sint samples = target_samples < 1 ?
+                                                     1 : target_samples;
                                 count += 1;
                                 target_total += arc_voltage;
-                                if(count == target_samples){
-                                    target_volts_set(target_total / target_samples);
+                                if(count == samples){
+                                    target_volts_set(target_total / samples);
                                     count = 0;
                                     target_total = 0;
                                 }

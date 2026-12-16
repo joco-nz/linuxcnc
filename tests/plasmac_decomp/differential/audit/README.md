@@ -12,7 +12,7 @@ the behavior, update the test in the same change and record why.
 | **LA-01** `z-relative` never written | implemented; preserve approved | `z-relative/test.hal`; candidate: `component/controller/c10-z-relative` |
 | **LA-02** `pid-i-gain` has no accumulator | implemented; preserve approved | `component/thc/pid-i`, `component/thc/pid-p` |
 | **LA-03** `target-total` leaks across cuts | baseline capture + candidate divergence approved | `system/matrix/t17-auto-volts` (baseline leak vs candidate reset); candidate component: `component/cut/auto-volts-reset`, `component/cut/auto-volts-recovery` |
-| **LA-04** `target-samples` not validated | implemented | `target-samples/test.hal` |
+| **LA-04** `target-samples` not validated | implemented (baseline); candidate divergence approved | `target-samples/test.hal`; candidate: `component/cut/target-samples-invalid`, `system/matrix/t17-auto-volts` |
 | **LA-05** `low-cut-volts` is `sint` | implemented (baseline); candidate divergence approved | `low-cut-volts/test.sh`; candidate: `component/controller/c10-low-cut-volts`, `component/thc/low-cut` |
 
 ## LA-05 observed behavior

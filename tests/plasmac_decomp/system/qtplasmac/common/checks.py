@@ -631,7 +631,9 @@ def check_t17(base_events, base_cp, cand_events, cand_cp):
     errors = []
     names = event_names(cand_events)
     for required in ('partial_cut_done', 'fixed_cut_done',
-                     'auto_cut_begin', 'auto_target', 'auto_cut_done'):
+                     'auto_cut_begin', 'auto_target', 'auto_cut_done',
+                     'invalid_samples_begin', 'invalid_samples_target',
+                     'invalid_samples_done'):
         expect(required in names, f'T17 missing event {required}', errors)
     if 'auto_target' in cand_cp and 'auto_target' in base_cp:
         cand = cand_cp['auto_target']
@@ -651,6 +653,20 @@ def check_t17(base_events, base_cp, cand_events, cand_cp):
                f'T17 auto done state={cp.get("plasmac.state-out")}', errors)
         expect(approx(cp.get('plasmac.cut-length'), 10.0, 0.2),
                f'T17 auto cut-length={cp.get("plasmac.cut-length")}', errors)
+    if 'invalid_samples_target' in cand_cp and 'invalid_samples_target' in base_cp:
+        cand = cand_cp['invalid_samples_target']
+        base = base_cp['invalid_samples_target']
+        expect(approx(cand.get('plasmac.target-volts'), 80.0, 1e-3),
+               f'T17 candidate invalid-samples target='
+               f'{cand.get("plasmac.target-volts")}', errors)
+        expect((base.get('plasmac.target-volts') or 0) == 0.0,
+               f'T17 baseline invalid-samples target='
+               f'{base.get("plasmac.target-volts")}', errors)
+    if 'invalid_samples_done' in cand_cp:
+        cp = cand_cp['invalid_samples_done']
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T17 invalid-samples done state={cp.get("plasmac.state-out")}',
+               errors)
     return errors
 
 

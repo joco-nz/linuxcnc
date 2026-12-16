@@ -1251,6 +1251,20 @@ def scenario_t17(d):
     d.trace.event('auto_cut_done')
     d.trace.checkpoint('auto_cut_done')
 
+    # Invalid sample counts must not silently disable target acquisition.
+    d.set_pin('plasmac.target-samples', 0)
+    d.set_pin('sensor-sim.scripted-voltage', 80.0)
+    d.trace.event('invalid_samples_begin')
+    d.start_program('line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'invalid samples cut mode')
+    time.sleep(0.15)
+    d.trace.event('invalid_samples_target')
+    d.trace.checkpoint('invalid_samples_target')
+    d.wait_program_done()
+    d.trace.event('invalid_samples_done')
+    d.trace.checkpoint('invalid_samples_done')
+    d.set_pin('plasmac.target-samples', 6)
+
 
 SCENARIOS = {
     't01': scenario_t01,
