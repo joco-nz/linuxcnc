@@ -61,79 +61,79 @@ DESIGN_FLOWS = [
     ('external inputs', 'external', 'c10', None, 'external'),
     ('external outputs', 'c10', 'external', None, 'external'),
 
-    ('start / abort / operation', 'c10', 'torch',
+    ('', 'c10', 'torch',
      r'^c4-(tool|start|abort|operation|torch-off)$', 'control'),
-    ('start / abort / arc', 'c10', 'pierce',
+    ('', 'c10', 'pierce',
      r'^c5-(start|abort|arc-established)$', 'control'),
-    ('start / abort / probe-test', 'c10', 'probe',
+    ('', 'c10', 'probe',
      r'^c3-(start|abort|probe-testing)$', 'control'),
-    ('start / abort / cleanup', 'c10', 'cut',
+    ('', 'c10', 'cut',
      r'^c6-(start|abort|force-max-height|hold-idle|cut-end|recovery-done)$',
      'control'),
-    ('start / abort / operation', 'c10', 'recovery',
+    ('', 'c10', 'recovery',
      r'^c7-(start|abort|operation)$', 'control'),
-    ('tool / start / abort', 'c10', 'scribe',
+    ('', 'c10', 'scribe',
      r'^c8-(tool|start|abort)$', 'control'),
-    ('active / enable', 'c10', 'thc', r'^c2-(active|enable)$', 'control'),
-    ('program requests', 'c10', 'program',
+    ('', 'c10', 'thc', r'^c2-(active|enable)$', 'control'),
+    ('', 'c10', 'program',
      r'^c9-.*-request$', 'control'),
 
-    ('arc voltage / arc-ok', 'arc', 'thc',
+    ('volts / ok', 'arc', 'thc',
      r'^arc-(voltage-out|ok-out)$', 'data'),
-    ('arc voltage / arc-ok', 'arc', 'torch',
+    ('volts / ok', 'arc', 'torch',
      r'^arc-(voltage-out|ok-out)$', 'data'),
-    ('voltage / arc-ok / average', 'arc', 'cut',
+    ('volts / ok / avg', 'arc', 'cut',
      r'^arc-(voltage-out|ok-out|voltage-average|voltage-average-valid)$',
      'data'),
-    ('target volts', 'cut', 'thc', r'^c6-target-volts$', 'data'),
-    ('target volts', 'cut', 'arc', r'^c6-target-volts$', 'data'),
-    ('THC active / limit / low-cut', 'thc', 'cut',
+    ('target', 'cut', 'thc', r'^c6-target-volts$', 'data'),
+    ('target', 'cut', 'arc', r'^c6-target-volts$', 'data'),
+    ('thc status', 'thc', 'cut',
      r'^c(6-thc-active|2-limit-paused|2-low-cut-trip)$', 'data'),
-    ('height targets', 'probe', 'pierce',
+    ('targets', 'probe', 'pierce',
      r'^c3-(pierce-target|pierce-end-target|puddle-target|cut-target|'
      r'op-x-start|op-y-start|op-x-velocity|op-y-velocity)$', 'data'),
-    ('cut/safe targets & limits', 'probe', 'cut',
+    ('targets / limits', 'probe', 'cut',
      r'^c3-(cut-target|safe-target|offset-min|offset-max|safe-available|'
      r'safe-alarm)$', 'data'),
-    ('offset limits', 'probe', 'thc', r'^c3-offset-(min|max)$', 'data'),
-    ('offset probe velocity', 'probe', 'recovery',
+    ('limits', 'probe', 'thc', r'^c3-offset-(min|max)$', 'data'),
+    ('op velocity', 'probe', 'recovery',
      r'^c3-op-(x|y)-velocity$', 'data'),
-    ('torch on', 'torch', 'arc', r'^c4-torch-on$', 'data'),
-    ('torch on', 'torch', 'cut', r'^c4-torch-on$', 'data'),
-    ('pulse / ohmic done', 'torch', 'recovery',
+    ('torch', 'torch', 'arc', r'^c4-torch-on$', 'data'),
+    ('torch', 'torch', 'cut', r'^c4-torch-on$', 'data'),
+    ('pulse / ohmic', 'torch', 'recovery',
      r'^c4-(pulse-done|ohmic-done)$', 'data'),
-    ('torch on / pierce event', 'torch', 'program',
+    ('torch / pierce', 'torch', 'program',
      r'^c4-(torch-on|pierce-event)$', 'data'),
-    ('cut recovering', 'recovery', 'pierce', r'^c7-cut-recovering$', 'data'),
-    ('cutting state', 'cut', 'program', r'^c6-cutting$', 'status'),
+    ('recovering', 'recovery', 'pierce', r'^c7-cut-recovering$', 'data'),
+    ('cutting', 'cut', 'program', r'^c6-cutting$', 'status'),
 
-    ('velocities / scales / feed', 'program', 'cut', r'^c9-', 'data'),
-    ('velocities / scales', 'program', 'pierce', r'^c9-', 'data'),
-    ('velocities / scales', 'program', 'probe', r'^c9-', 'data'),
-    ('velocities / scales', 'program', 'recovery', r'^c9-', 'data'),
-    ('velocities / scales / feed', 'program', 'thc', r'^c9-', 'data'),
+    ('scales / feed', 'program', 'cut', r'^c9-', 'data'),
+    ('scales', 'program', 'pierce', r'^c9-', 'data'),
+    ('scales', 'program', 'probe', r'^c9-', 'data'),
+    ('scales', 'program', 'recovery', r'^c9-', 'data'),
+    ('scales / feed', 'program', 'thc', r'^c9-', 'data'),
 
     ('offset mux', 'c10', 'feedback',
      r'^plasmac:(x|y|z)-offset-counts$', 'feedback'),
-    ('offset feedback', 'feedback', 'probe', r'^[xyz]-offset-feedback$',
+    ('offsets', 'feedback', 'probe', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offset feedback', 'feedback', 'pierce', r'^[xyz]-offset-feedback$',
+    ('offsets', 'feedback', 'pierce', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offset feedback', 'feedback', 'cut', r'^[xyz]-offset-feedback$',
+    ('offsets', 'feedback', 'cut', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offset feedback', 'feedback', 'recovery', r'^[xyz]-offset-feedback$',
+    ('offsets', 'feedback', 'recovery', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offset feedback', 'feedback', 'thc', r'^z-offset-feedback$',
+    ('offsets', 'feedback', 'thc', r'^z-offset-feedback$',
      'feedback'),
 
-    ('phase / done / offsets', 'arc', 'c10', r'^c1-', 'status'),
-    ('phase / done / offsets', 'probe', 'c10', r'^c3-', 'status'),
-    ('phase / done / status', 'torch', 'c10', r'^c4-', 'status'),
-    ('phase / done / offsets', 'pierce', 'c10', r'^c5-', 'status'),
-    ('phase / locks / offsets', 'thc', 'c10', r'^c(6|2)-', 'status'),
-    ('phase / requests / offsets', 'cut', 'c10', r'^c6-', 'status'),
-    ('phase / recovery / offsets', 'recovery', 'c10', r'^c7-', 'status'),
-    ('phase / done', 'scribe', 'c10', r'^c8-', 'status'),
+    ('', 'arc', 'c10', r'^c1-', 'status'),
+    ('', 'probe', 'c10', r'^c3-', 'status'),
+    ('', 'torch', 'c10', r'^c4-', 'status'),
+    ('', 'pierce', 'c10', r'^c5-', 'status'),
+    ('', 'thc', 'c10', r'^c(6|2)-', 'status'),
+    ('', 'cut', 'c10', r'^c6-', 'status'),
+    ('', 'recovery', 'c10', r'^c7-', 'status'),
+    ('', 'scribe', 'c10', r'^c8-', 'status'),
     ('statistics / program state', 'program', 'c10', r'^c9-', 'status'),
 ]
 
@@ -305,7 +305,7 @@ def dot_design(matches):
     lines = [
         'digraph c10_design_overview {',
         '  graph [fontname="Helvetica", pad=0.3, nodesep=0.35,'
-        ' overlap=false, sep="+0.25", splines=true,',
+        ' overlap=prism, sep="+0.25", splines=true,',
         '         label="C10 decomposed PlasmaC controller - design overview'
         ' (validated against the HAL net)",',
         '         labelloc=t, fontsize=16];',
@@ -327,8 +327,9 @@ def dot_design(matches):
         else:
             count = matches[index]
         width = min(4.0, 1.0 + count / 5.0)
+        label_attr = f'label="{label}", ' if label else ''
         lines.append(
-            f'  "{src}" -> "{dst}" [label="{label}", color="{color}", '
+            f'  "{src}" -> "{dst}" [{label_attr}color="{color}", '
             f'style="{dash}", penwidth={width:.1f}];')
     lines.append('}')
     return '\n'.join(lines) + '\n'
@@ -393,7 +394,7 @@ def main(argv):
     if design_level:
         path = outdir / 'c10_design_overview.dot'
         path.write_text(dot_design(matches))
-        written.append((path, 'sfdp'))
+        written.append((path, 'neato'))
     for path, engine in written:
         print(f'Wrote {path}')
         if not args.dot_only:
