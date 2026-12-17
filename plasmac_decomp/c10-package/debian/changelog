@@ -1,0 +1,5 @@
+plasmac-c10 (1.0.0) unstable; urgency=medium
+
+  * Initial out-of-tree package for the C10 PlasmaC controller stack.
+
+ -- LinuxCNC contributors <emc-developers@lists.sourceforge.net>  Fri, 18 Dec 2026 00:00:00 +0000

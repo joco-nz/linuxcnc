@@ -1,0 +1,207 @@
+component plasma_program "Program state, statistics, and feed-rate math for plasma cutting";
+
+description
+"""
+This component is the first slice of the PlasmaC decomposition described in
+`plasmac_decomp/plasmac_decomposition.md` (C9).
+
+It owns the program-state pulse handling, the program time statistics, and
+the cross-cutting scaling and feed-rate calculations that were previously
+performed near the top of `plasmac.comp`'s FUNCTION().
+
+This first slice deliberately covers only the parts that can be tested
+without the cut state machine:
+
+  * program pause/resume/run/stop pulse clearing,
+  * run/paused/rapid time accumulation and reset,
+  * resolution/offset-scale/velocity-scale,
+  * setup/offset/probe/THC velocity conversion,
+  * current/requested feed rate,
+  * adaptive feed reduction.
+
+Cut/torch/probe statistics and the state-machine actions remain in C6/C7
+until their interfaces are extracted.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* INPUT PINS */
+pin in  bool    program_is_idle             "program is idle";
+pin in  bool    program_is_paused           "program is paused";
+pin in  bool    program_is_running          "program is running";
+pin in  bool    pause_request               "request a program pause pulse";
+pin in  bool    resume_request              "request a program resume pulse";
+pin in  bool    run_request                 "request a program run pulse";
+pin in  bool    stop_request                "request a program stop pulse";
+pin in  sint    motion_type                 "motion type, connect to motion.motion-type";
+pin in  real    current_velocity            "current machine velocity";
+pin in  real    cut_feed_rate               "cut feed rate (machine units per minute)";
+pin in  real    setup_feed_rate             "setup feed rate (machine units per minute)";
+pin in  real    offset_feed_rate            "offset feed rate (machine units per minute)";
+pin in  real    probe_feed_rate             "probe feed rate (machine units per minute)";
+pin in  real    thc_feed_rate               "maximum THC feed rate (machine units per minute)";
+pin in  real    pid_p_gain                  "THC proportional gain";
+pin in  sint    mode                        "operating mode";
+pin in  real    feed_upm                    "requested feed rate from G-code (machine units per minute)";
+pin in  real    feed_override               "feed override value";
+pin in  real    feed_reduction              "adaptive feed reduction percentage";
+pin in  real    gcode_scale = 1             "current G-code scale";
+pin in  bool    cutting                     "true while in CUT_MODE_01 or CUT_MODE_2";
+pin in  bool    torch_on                    "torch is on";
+pin in  bool    pierce_event                "one-cycle pulse from plasma_torch for each pierce";
+pin in  bool    paused_motion               "true while paused motion is active";
+pin in  sint    resolution = 100            "multiplier for resolution of offset counts";
+pin in  real    units_per_mm                "machine units per mm";
+
+/* OUTPUT PINS */
+pin out bool    program_pause               "pause the current program";
+pin out bool    program_resume              "resume the paused program";
+pin out bool    program_run                 "run the loaded program";
+pin out bool    program_stop                "stop the current program";
+pin out real    run_time                    "run time of current job";
+pin out real    paused_time                 "paused time during current job";
+pin out real    rapid_time                  "rapid motion time of current job";
+pin out real    torch_time                  "torch on time of current job";
+pin out sint    pierce_count                "pierce attempt count for current job";
+pin out real    cut_time                    "cut time of current job";
+pin out real    cut_length                  "cut length of current job";
+pin out real    current_feed_rate           "current feed rate per minute";
+pin out real    requested_feed_rate         "requested feed rate";
+pin out real    adaptive_feed               "adaptive feed factor";
+pin out real    offset_scale                "offset scale";
+pin out real    velocity_scale              "feed-rate to velocity scale";
+pin out real    recovery_velocity            "cut recovery velocity";
+pin out real    setup_velocity              "setup move velocity";
+pin out real    offset_velocity             "offset move velocity";
+pin out real    probe_velocity              "probe move velocity";
+pin out real    thc_velocity                "maximum THC velocity";
+pin out sint    res                         "validated resolution";
+pin out sint    offset_res                  "offset resolution";
+
+/* INTERNAL STATE */
+variable bool statistics_reset;
+
+;;
+
+FUNCTION(_) {
+    /* program control pulses */
+    if(stop_request){
+        program_stop_set(TRUE);
+    }
+    if(pause_request){
+        program_pause_set(TRUE);
+    }
+    if(run_request){
+        program_run_set(TRUE);
+    }
+    if(resume_request){
+        program_resume_set(TRUE);
+    }
+
+    if(program_is_idle){
+        program_stop_set(FALSE);
+        program_resume_set(FALSE);
+        statistics_reset = FALSE;
+    }else if(program_is_paused){
+        program_pause_set(FALSE);
+        paused_time_set(paused_time + fperiod);
+        run_time_set(run_time + fperiod);
+    }else if(program_is_running){
+        program_run_set(FALSE);
+        program_resume_set(FALSE);
+        run_time_set(run_time + fperiod);
+        if(motion_type == 1){
+            rapid_time_set(rapid_time + fperiod);
+        }
+        if(!statistics_reset){
+            run_time_set(0);
+            paused_time_set(0);
+            rapid_time_set(0);
+            torch_time_set(0);
+            pierce_count_set(0);
+            cut_time_set(0);
+            cut_length_set(0);
+            statistics_reset = TRUE;
+        }
+    }
+
+    if(torch_on){
+        torch_time_set(torch_time + fperiod);
+    }
+    if(pierce_event){
+        pierce_count_set(pierce_count + 1);
+    }
+    if(cutting){
+        cut_time_set(cut_time + fperiod);
+        cut_length_set(cut_length + current_velocity * fperiod);
+    }
+
+    /* resolution and scaling */
+    if(resolution > 1000){
+        res_set(1000);
+    }else if(resolution < 1){
+        res_set(1);
+    }else{
+        res_set(resolution);
+    }
+    if(units_per_mm == 1){
+        offset_res_set(res);
+    }else{
+        offset_res_set(res * 10);
+    }
+    offset_scale_set(units_per_mm * fperiod / res);
+    rtapi_real vscale = res / units_per_mm / 60;
+    velocity_scale_set(vscale);
+    recovery_velocity_set(cut_feed_rate * vscale * 0.5);
+
+    /* feed rates to velocities */
+    setup_velocity_set(setup_feed_rate * velocity_scale);
+    offset_velocity_set(offset_feed_rate * velocity_scale);
+    if(probe_feed_rate < setup_feed_rate){
+        probe_velocity_set(probe_feed_rate * velocity_scale);
+    }else{
+        probe_velocity_set(setup_velocity);
+    }
+    if(mode == 2){
+        thc_velocity_set(thc_feed_rate * velocity_scale * pid_p_gain / 100);
+    }else{
+        thc_velocity_set(thc_feed_rate * velocity_scale);
+    }
+    if(thc_velocity < 1){
+        thc_velocity_set(1);
+    }
+
+    current_feed_rate_set(current_velocity * 60);
+
+    /* adaptive feed reduction, held while paused motion is active */
+    rtapi_real adaptive_now = adaptive_feed;
+    if(!paused_motion){
+        if(cutting){
+            adaptive_now = (feed_reduction <= 0 || feed_reduction >= 100)
+                              ? 1 : feed_reduction * 0.01;
+        }else{
+            adaptive_now = 1;
+        }
+        adaptive_feed_set(adaptive_now);
+    }
+
+    /* requested feed rate is updated while cutting, as in the original */
+    if(cutting){
+        if(feed_upm){
+            if(gcode_scale == 1){
+                requested_feed_rate_set(feed_upm / adaptive_now);
+            }else{
+                requested_feed_rate_set(feed_upm / adaptive_now / gcode_scale);
+            }
+        }else{
+            if(gcode_scale == 1){
+                requested_feed_rate_set(cut_feed_rate * feed_override);
+            }else{
+                requested_feed_rate_set(cut_feed_rate * feed_override / gcode_scale);
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+loadrt threads name1=servo-thread period1=1000000
+loadrt plasma_arc names=arc
+loadrt plasma_program names=program
+loadrt plasma_probe names=probe
+loadrt plasma_torch names=torch
+loadrt plasma_pierce names=pierce
+loadrt plasma_thc names=thc
+loadrt plasma_cut names=cut
+loadrt plasma_recovery names=recovery
+loadrt plasma_scribe names=scribe
+loadrt plasma_controller names=plasmac
+source ../../hal/plasmac_c10_links.hal
+start
+loadusr -w sleep 0.02
+show comp arc program probe torch pierce thc cut recovery scribe plasmac
+stop

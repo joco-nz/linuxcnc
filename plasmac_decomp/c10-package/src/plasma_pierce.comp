@@ -1,0 +1,377 @@
+component plasma_pierce "Pierce height, pierce delay, puddle jump, and cut-height sequence";
+
+description
+"""
+This is the C5 slice of the PlasmaC decomposition.
+
+C5 owns the motion/height sequence that was embedded in the `PIERCE_HEIGHT`,
+`PIERCE_DELAY`, `PUDDLE_JUMP`, and `CUT_HEIGHT` cases of `plasmac.comp`.
+
+It is a command/status component. C10 asserts `start`; C5 moves to the pierce
+height, reports `at-pierce-height`, and waits for `arc-established` (from C4).
+It then runs the pierce delay, optional puddle jump, and cut-height descent,
+and asserts `done` when the cut height is reached. C10 arbitrates the offset
+outputs and feeds the current offset counts back through the `*-in` pins.
+
+This first slice covers pierce type 0 (normal), type 1 (wiggle/just release
+motion), and type 2 (ramp). Tube-cut handling is reduced to finishing the
+height sequence; the tube-specific target/limit setup remains in C6/C10.
+""";
+
+license "GPLv2 or greater";
+author "LinuxCNC contributors";
+
+function _;
+
+/* INPUT PINS */
+pin in  bool    start                       "rising edge starts the pierce sequence";
+pin in  bool    abort                       "abort the sequence";
+pin in  bool    arc_established             "arc established from plasma_torch";
+pin in  bool    use_auto_volts              "use auto volts";
+pin in  real    cut_volts                   "cut voltage";
+pin in  real    pierce_height               "pierce height (machine units)";
+pin in  real    cut_height                  "cut height (machine units)";
+pin in  real    pierce_end_height           "pierce end height (machine units)";
+pin in  sint    pierce_target               "target Z offset counts for pierce height";
+pin in  sint    pierce_end_target           "target Z offset counts for pierce end height";
+pin in  sint    puddle_jump_target          "target Z offset counts for puddle jump";
+pin in  sint    cut_target                  "target Z offset counts for cut height";
+pin in  real    pierce_delay                "pierce delay (seconds)";
+pin in  real    cut_height_delay            "delay at end of pierce (seconds)";
+pin in  real    pierce_motion_delay         "pierce motion delay, percent of pierce delay";
+pin in  sint    pierce_type                 "0=normal, 1=wiggle, 2=ramp";
+pin in  real    puddle_jump_delay           "puddle jump delay (seconds)";
+pin in  real    puddle_jump_percent = 100   "puddle jump height percentage";
+pin in  bool    cut_recovering              "cut recovery is active";
+pin in  bool    tube_cut                    "tube cutting mode";
+pin in  real    cut_feed_rate               "cut feed rate (machine units per minute)";
+pin in  real    setup_velocity              "height move velocity (counts per period)";
+pin in  real    velocity_scale              "feed rate to velocity scale";
+pin in  real    gcode_scale = 1             "current G-code scale";
+pin in  real    gouge_speed                 "ramp gouge speed (machine units per minute)";
+pin in  real    gouge_speed_distance        "ramp gouge distance (machine units)";
+pin in  real    creep_speed                 "ramp creep speed (machine units per minute)";
+pin in  real    creep_speed_distance        "ramp creep distance (machine units)";
+pin in  bool    offset_probing              "offset probing is active";
+pin in  sint    op_x_start                  "X offset at start of offset probing";
+pin in  sint    op_x_velocity               "X offset probe velocity";
+pin in  sint    op_y_start                  "Y offset at start of offset probing";
+pin in  sint    op_y_velocity               "Y offset probe velocity";
+pin in  sint    offset_velocity             "offset move velocity (counts per period)";
+pin in  real    offset_probe_delay          "offset probe deployment delay (seconds)";
+pin in  real    offset_probe_x              "offset probe X distance";
+pin in  real    offset_probe_y              "offset probe Y distance";
+pin in  bool    ohmic_probe_enable          "ohmic probing is enabled";
+pin in  sint    z_offset_counts_in          "current Z offset counts";
+pin in  sint    x_offset_counts_in          "current X offset counts";
+pin in  sint    y_offset_counts_in          "current Y offset counts";
+pin in  real    z_offset_current            "current Z offset";
+pin in  real    x_offset_current            "current X offset";
+pin in  real    y_offset_current            "current Y offset";
+pin in  real    offset_scale                "offset scale";
+pin in  sint    offset_res                  "offset comparison resolution";
+pin in  real    axis_x_position             "current X position";
+pin in  real    axis_y_position             "current Y position";
+
+/* OUTPUT PINS */
+pin out sint    z_offset_counts             "requested Z offset counts";
+pin out sint    x_offset_counts             "requested X offset counts";
+pin out sint    y_offset_counts             "requested Y offset counts";
+pin out bool    z_offset_enable             "enable Z offsets";
+pin out bool    xy_offset_enable            "enable X/Y offsets";
+pin out bool    feed_hold                   "feed hold";
+pin out real    requested_feed_rate         "requested feed rate during ramp pierce";
+pin out real    adaptive_feed               "adaptive feed during ramp pierce";
+pin out bool    busy                        "sequence is active";
+pin out bool    done                        "cut height reached";
+pin out bool    failed                      "invalid configuration";
+pin out bool    at_pierce_height            "pierce height reached, waiting for arc";
+pin out bool    cut_height_reached          "cut height reached";
+pin out sint    phase                       "mapped original plasmac state code";
+
+/* INTERNAL STATE */
+variable bool start_old;
+variable double pierce_timer;
+variable double pierce_motion_delay_timer;
+variable double cut_height_delay_timer;
+variable double puddle_jump_timer;
+variable double offset_probe_timer;
+variable double gouge_speed_scale;
+variable double creep_speed_scale;
+variable double gouge_speed_dist_travelled;
+variable double creep_speed_dist_travelled;
+variable double pierce_old_x;
+variable double pierce_old_y;
+
+;;
+
+#include <rtapi_math.h>
+
+typedef enum{
+    IDLE,
+    PIERCE_HEIGHT,
+    WAIT_ARC,
+    PIERCE_DELAY,
+    PUDDLE_JUMP,
+    CUT_HEIGHT,
+    DONE,
+} pierce_state_t;
+
+pierce_state_t state = IDLE;
+
+static rtapi_sint offset_move(rtapi_sint offset, rtapi_sint vel, rtapi_sint target){
+    if(offset - vel > target){
+        offset -= vel;
+    }else if(offset + vel < target){
+        offset += vel;
+    }else{
+        offset = target;
+    }
+    return offset;
+}
+
+static bool at_target(rtapi_sint counts, double current, rtapi_sint target,
+                      rtapi_sint res, double scale){
+    if(counts != target){
+        return false;
+    }
+    return (rtapi_sint)(current * res) == (rtapi_sint)(target * scale * res);
+}
+
+FUNCTION(_) {
+    bool offset_probing_now = offset_probing ||
+        (ohmic_probe_enable && (offset_probe_x || offset_probe_y));
+    bool start_edge = start && !start_old;
+    start_old = start;
+
+    done_set(FALSE);
+
+    if(abort){
+        feed_hold_set(FALSE);
+        z_offset_enable_set(FALSE);
+        xy_offset_enable_set(FALSE);
+        busy_set(FALSE);
+        at_pierce_height_set(FALSE);
+        state = IDLE;
+    }
+
+    if(start_edge){
+        done_set(FALSE);
+        failed_set(FALSE);
+        busy_set(TRUE);
+        at_pierce_height_set(FALSE);
+        cut_height_reached_set(FALSE);
+        z_offset_enable_set(TRUE);
+        feed_hold_set(TRUE);
+        offset_probe_timer = 0;
+        pierce_timer = 0;
+        pierce_motion_delay_timer = 0;
+        cut_height_delay_timer = 0;
+        puddle_jump_timer = 0;
+        gouge_speed_dist_travelled = 0;
+        creep_speed_dist_travelled = 0;
+        pierce_old_x = axis_x_position;
+        pierce_old_y = axis_y_position;
+
+        if(!pierce_height || !cut_height ||
+           (!use_auto_volts && !cut_volts)){
+            failed_set(TRUE);
+            busy_set(FALSE);
+            state = IDLE;
+        }else{
+            state = PIERCE_HEIGHT;
+        }
+    }
+
+    switch(state){
+        case IDLE:
+            break;
+        case DONE:
+            z_offset_counts_set(0);
+            x_offset_counts_set(0);
+            y_offset_counts_set(0);
+            at_pierce_height_set(FALSE);
+            break;
+
+        case PIERCE_HEIGHT:
+            z_offset_enable_set(TRUE);
+            feed_hold_set(TRUE);
+            at_pierce_height_set(FALSE);
+
+            if(offset_probing_now){
+                xy_offset_enable_set(TRUE);
+                if(x_offset_counts_in != op_x_start){
+                    x_offset_counts_set(offset_move(x_offset_counts_in,
+                                                    op_x_velocity ? op_x_velocity : offset_velocity,
+                                                    op_x_start));
+                }
+                if(y_offset_counts_in != op_y_start){
+                    y_offset_counts_set(offset_move(y_offset_counts_in,
+                                                    op_y_velocity ? op_y_velocity : offset_velocity,
+                                                    op_y_start));
+                }
+                if(ohmic_probe_enable && offset_probe_timer < offset_probe_delay){
+                    offset_probe_timer += fperiod;
+                    break;
+                }
+            }
+
+            if(at_target(z_offset_counts_in, z_offset_current, pierce_target, offset_res, offset_scale) &&
+               (!offset_probing_now ||
+                (x_offset_counts_in == op_x_start &&
+                 y_offset_counts_in == op_y_start))){
+                at_pierce_height_set(TRUE);
+                if(arc_established){
+                    pierce_timer = pierce_delay + cut_height_delay;
+                    pierce_motion_delay_timer = (pierce_motion_delay / 100) * pierce_delay;
+                    cut_height_delay_timer = cut_height_delay;
+                    gouge_speed_dist_travelled = 0;
+                    creep_speed_dist_travelled = 0;
+                    pierce_old_x = axis_x_position;
+                    pierce_old_y = axis_y_position;
+                    state = PIERCE_DELAY;
+                }else{
+                    state = WAIT_ARC;
+                }
+            }else{
+                z_offset_counts_set(offset_move(z_offset_counts_in,
+                                                (rtapi_sint)setup_velocity,
+                                                pierce_target));
+            }
+            break;
+
+        case WAIT_ARC:
+            feed_hold_set(TRUE);
+            at_pierce_height_set(TRUE);
+            if(arc_established){
+                pierce_timer = pierce_delay + cut_height_delay;
+                pierce_motion_delay_timer = (pierce_motion_delay / 100) * pierce_delay;
+                cut_height_delay_timer = cut_height_delay;
+                gouge_speed_dist_travelled = 0;
+                creep_speed_dist_travelled = 0;
+                pierce_old_x = axis_x_position;
+                pierce_old_y = axis_y_position;
+                state = PIERCE_DELAY;
+            }
+            break;
+
+        case PIERCE_DELAY:
+            feed_hold_set(pierce_type == 0);
+
+            if(pierce_type == 2){
+                gouge_speed_scale = gouge_speed / cut_feed_rate;
+                creep_speed_scale = creep_speed / cut_feed_rate;
+
+                if(gouge_speed_dist_travelled < gouge_speed_distance){
+                    if(gcode_scale == 1){
+                        requested_feed_rate_set(cut_feed_rate * gouge_speed_scale);
+                    }else{
+                        requested_feed_rate_set((cut_feed_rate * gouge_speed_scale) /
+                                                gcode_scale);
+                    }
+                    adaptive_feed_set(gouge_speed_scale);
+                    gouge_speed_dist_travelled +=
+                        fabs(sqrt(pow(pierce_old_x - axis_x_position, 2) +
+                                  pow(pierce_old_y - axis_y_position, 2)));
+                    pierce_old_x = axis_x_position;
+                    pierce_old_y = axis_y_position;
+                }else if(creep_speed_dist_travelled < creep_speed_distance){
+                    if(gcode_scale == 1){
+                        requested_feed_rate_set(cut_feed_rate * creep_speed_scale);
+                    }else{
+                        requested_feed_rate_set((cut_feed_rate * creep_speed_scale) /
+                                                gcode_scale);
+                    }
+                    adaptive_feed_set(creep_speed_scale);
+                    creep_speed_dist_travelled +=
+                        fabs(sqrt(pow(pierce_old_x - axis_x_position, 2) +
+                                  pow(pierce_old_y - axis_y_position, 2)));
+                    pierce_old_x = axis_x_position;
+                    pierce_old_y = axis_y_position;
+                }else{
+                    requested_feed_rate_set(cut_feed_rate);
+                    adaptive_feed_set(1);
+                }
+
+                if(pierce_motion_delay_timer > 0){
+                    pierce_motion_delay_timer -= fperiod;
+                }else if(z_offset_counts_in != pierce_end_target){
+                    z_offset_enable_set(TRUE);
+                    z_offset_counts_set(offset_move(
+                        z_offset_counts_in,
+                        (rtapi_sint)((((pierce_height - pierce_end_height) /
+                                       (pierce_delay -
+                                        ((pierce_motion_delay / 100) * pierce_delay))) *
+                                      60) * velocity_scale),
+                        pierce_end_target));
+                }else{
+                    cut_height_delay_timer -= fperiod;
+                }
+            }
+
+            if(pierce_timer > 0){
+                pierce_timer -= fperiod;
+            }else if(tube_cut){
+                z_offset_counts_set(0);
+                x_offset_counts_set(0);
+                y_offset_counts_set(0);
+                z_offset_enable_set(TRUE);
+                xy_offset_enable_set(FALSE);
+                feed_hold_set(FALSE);
+                done_set(TRUE);
+                busy_set(FALSE);
+                state = DONE;
+            }else if((puddle_jump_delay ||
+                      (puddle_jump_percent != 0 && puddle_jump_percent != 100)) &&
+                     !cut_recovering){
+                puddle_jump_timer = puddle_jump_delay;
+                state = PUDDLE_JUMP;
+            }else{
+                state = CUT_HEIGHT;
+            }
+            break;
+
+        case PUDDLE_JUMP:
+            z_offset_enable_set(TRUE);
+            feed_hold_set(FALSE);
+            if(at_target(z_offset_counts_in, z_offset_current,
+                         puddle_jump_target, offset_res, offset_scale)){
+                if(puddle_jump_timer > 0){
+                    puddle_jump_timer -= fperiod;
+                }else{
+                    puddle_jump_timer = 0;
+                    state = CUT_HEIGHT;
+                }
+            }else{
+                z_offset_counts_set(offset_move(z_offset_counts_in,
+                                                (rtapi_sint)setup_velocity,
+                                                puddle_jump_target));
+            }
+            break;
+
+        case CUT_HEIGHT:
+            z_offset_enable_set(TRUE);
+            feed_hold_set(TRUE);
+            if(at_target(z_offset_counts_in, z_offset_current, cut_target, offset_res, offset_scale)){
+                feed_hold_set(FALSE);
+                cut_height_reached_set(TRUE);
+                done_set(TRUE);
+                busy_set(FALSE);
+                state = DONE;
+            }else{
+                z_offset_counts_set(offset_move(z_offset_counts_in,
+                                                (rtapi_sint)setup_velocity,
+                                                cut_target));
+            }
+            break;
+    }
+
+    switch(state){
+        case PIERCE_HEIGHT: phase_set(5); break;
+        case WAIT_ARC:      phase_set(6); break;
+        case PIERCE_DELAY:  phase_set(8); break;
+        case PUDDLE_JUMP:   phase_set(9); break;
+        case CUT_HEIGHT:    phase_set(10); break;
+        default:            phase_set(0); break;
+    }
+}

@@ -1,0 +1,18 @@
+Source: plasmac-c10
+Section: machine
+Priority: optional
+Maintainer: LinuxCNC contributors <emc-developers@lists.sourceforge.net>
+Build-Depends: debhelper-compat (= 13), linuxcnc-uspace-dev, python3
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://linuxcnc.org/
+
+Package: linuxcnc-uspace-plasmac-c10
+Architecture: any
+Depends: linuxcnc-uspace (= ${linuxcnc:Version}), ${misc:Depends}, ${shlibs:Depends}
+Description: decomposed PlasmaC controller for LinuxCNC
+ The C10 PlasmaC controller and its C1-C9 subcomponents, providing the
+ original plasmac.* HAL pin contract for QtPlasmaC.
+ .
+ This package is built for LinuxCNC 2.10+ uspace only and is pinned to the
+ exact LinuxCNC version it was compiled against.

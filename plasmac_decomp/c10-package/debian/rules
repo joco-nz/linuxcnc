@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+
+LINUXCNC_VERSION ?= $(shell dpkg-query -W -f='$${Version}' linuxcnc-uspace 2>/dev/null)
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) modules
+
+override_dh_auto_test:
+	@echo "HAL smoke tests run after installation (they need the real RTLIBDIR)"
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/linuxcnc-uspace-plasmac-c10
+	install -d $(CURDIR)/debian/linuxcnc-uspace-plasmac-c10/usr/share/linuxcnc/plasmac-c10
+	cp -a hal tools configs README.md \
+	    $(CURDIR)/debian/linuxcnc-uspace-plasmac-c10/usr/share/linuxcnc/plasmac-c10/
+
+override_dh_auto_clean:
+	$(MAKE) clean
+
+override_dh_gencontrol:
+	@test -n "$(LINUXCNC_VERSION)" || \
+	    { echo "linuxcnc-uspace is required to pin the package version" >&2; exit 1; }
+	dh_gencontrol -- -Vlinuxcnc:Version=$(LINUXCNC_VERSION)

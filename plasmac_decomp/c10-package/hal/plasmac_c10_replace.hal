@@ -1,0 +1,24 @@
+# Replace the stock controller lines in your QtPlasmaC HAL:
+#
+#   loadrt plasmac
+#   addf plasmac servo-thread
+#
+# with the block below.  Keep every existing net/setp line unchanged; the
+# external plasmac.* pin contract is preserved.
+#
+# The link file is generated for the "servo-thread" name.  If your thread has
+# a different name, regenerate it:
+#   python3 tools/gen_c10_links.py --thread <thread-name> hal/plasmac_c10_links.hal
+
+loadrt plasma_arc names=arc
+loadrt plasma_program names=program
+loadrt plasma_probe names=probe
+loadrt plasma_torch names=torch
+loadrt plasma_pierce names=pierce
+loadrt plasma_thc names=thc
+loadrt plasma_cut names=cut
+loadrt plasma_recovery names=recovery
+loadrt plasma_scribe names=scribe
+loadrt plasma_controller names=plasmac
+
+source /usr/share/linuxcnc/plasmac-c10/hal/plasmac_c10_links.hal
