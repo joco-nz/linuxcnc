@@ -66,6 +66,7 @@ def collect(baseline_names):
     asserted_in_checks = set(PIN_RE.findall(CHECKS.read_text())) if CHECKS.exists() else set()
     for rel, text in test_sources():
         found = {}
+        has_setter = 'set_pins(' in text or 'set_pin(' in text
         for pin in PIN_RE.findall(text):
             found.setdefault(pin, set()).add('reference')
         for line in text.splitlines():
@@ -91,7 +92,8 @@ def collect(baseline_names):
             if re.search(r'(setp|set_pin|set_p)\b', line):
                 for pin in PIN_RE.findall(line):
                     found.setdefault(pin, set()).add('stimulus')
-            if re.search(r"['\"]plasmac\.[a-z0-9-]+['\"]\s*:", line):
+            if has_setter and re.search(
+                    r"['\"]plasmac\.[a-z0-9-]+['\"]\s*:", line):
                 for pin in PIN_RE.findall(line):
                     found.setdefault(pin, set()).add('stimulus')
         for pin, kinds in list(found.items()):

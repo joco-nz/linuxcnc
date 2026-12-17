@@ -200,6 +200,13 @@ and the generated component links.  A headless I/O HAL supplies `sim-torch`,
 executes a complete cut, comparing the sampler transition sequences and
 asserting the cut checkpoint.
 
+`system/config-example/` applies the same harness to the documented
+`configs/sim/qtplasmac/qtplasmac_l_metric_c10.ini` example. It also checks
+that the example is exactly the stock config plus the documented
+controller/component split (`check_structure.py`) and that every external
+`plasmac.*` net keeps the same signal and peers as the baseline, allowing only
+the three generated offset-feedback converter taps (`check_nets.py`).
+
 ## Coverage audit
 
 `coverage/audit.py` checks that every baseline `plasmac.*` pin is referenced
