@@ -304,11 +304,11 @@ def dot_design(matches):
             output_pins += 1
     lines = [
         'digraph c10_design_overview {',
-        '  graph [rankdir=LR, fontname="Helvetica", pad=0.35, nodesep=0.5,'
-        ' ranksep=1.0,',
+        '  graph [fontname="Helvetica", pad=0.2, nodesep=0.25,'
+        ' overlap=false, sep="+0.05", splines=true,',
         '         label="C10 decomposed PlasmaC controller - design overview'
         ' (validated against the HAL net)",',
-        '         labelloc=t, fontsize=18];',
+        '         labelloc=t, fontsize=16];',
         '  node [shape=box, style="rounded,filled", fontname="Helvetica",'
         ' fontsize=11, margin="0.14,0.07"];',
         '  edge [fontname="Helvetica", fontsize=9];',
@@ -393,7 +393,7 @@ def main(argv):
     if design_level:
         path = outdir / 'c10_design_overview.dot'
         path.write_text(dot_design(matches))
-        written.append((path, 'dot'))
+        written.append((path, 'sfdp'))
     for path, engine in written:
         print(f'Wrote {path}')
         if not args.dot_only:
