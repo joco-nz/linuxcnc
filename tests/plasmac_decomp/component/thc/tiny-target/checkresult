@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""LB-07: target_volts == 0 is an exact test; a tiny nonzero target unlocks."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 3 and fields[0].isdigit():
+        rows.append((int(float(fields[1])), int(float(fields[2]))))
+expected = [(0, 0), (0, 1), (0, 1), (1, 0)]
+if rows != expected:
+    print(f"FAIL: expected cornerlock/thc-active {expected}, got {rows}")
+    sys.exit(1)
+print("PASS: LB-07 tiny nonzero target is not treated as zero")

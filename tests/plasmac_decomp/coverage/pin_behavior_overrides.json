@@ -1,0 +1,19 @@
+{
+  "pins": {
+    "plasmac.z-relative": {
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "noop",
+          "source": "differential/audit/z-relative",
+          "detail": "LA-01: never written; always 0. Preserved by decision."
+        },
+        {
+          "kind": "noop",
+          "source": "component/controller/c10-z-relative",
+          "detail": "Candidate keeps the deprecated no-op pin."
+        }
+      ]
+    }
+  }
+}

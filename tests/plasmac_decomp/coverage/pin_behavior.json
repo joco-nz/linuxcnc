@@ -1,0 +1,3770 @@
+{
+  "summary": {
+    "pins": 196,
+    "asserted": 40,
+    "covered": 154,
+    "exempt": 2,
+    "asserted_out": 40,
+    "asserted_in": 0
+  },
+  "pins": {
+    "plasmac.adaptive-feed": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.arc-fail-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-lost-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-max-starts": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-ok-high": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-ok-in": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.arc-ok-low": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-ok-out": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-voltage-in": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/mode0/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/dropin/run_dropin.py"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.arc-voltage-offset": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/mode0/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.arc-voltage-out": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/mode0/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/mode0/test.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/candidate.hal"
+        }
+      ]
+    },
+    "plasmac.arc-voltage-scale": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/mode0/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.axis-x-max-limit": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.axis-x-min-limit": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.axis-x-position": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.axis-y-max-limit": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.axis-y-min-limit": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.axis-y-position": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.axis-z-max-limit": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.axis-z-min-limit": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "differential/audit/z-relative/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.axis-z-position": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "differential/audit/z-relative/test.hal"
+        }
+      ]
+    },
+    "plasmac.breakaway": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.consumable-change": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-recovery-scribe/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.consumable-changing": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cornerlock-enable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cornerlock-is-locked": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cornerlock-threshold": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.creep-speed": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.creep-speed-distance": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.current-feed-rate": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.current-velocity": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.cut-feed-rate": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cut-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cut-height-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cut-length": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.cut-recovering": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cut-recovery": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-recovery-scribe/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.cut-time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.cut-volts": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/dropin/run_dropin.py"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/plasmac_config.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.cutting-start": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-sequence/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-cut-cycle/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-probe-pierce/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.cutting-stop": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.debug-print": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.dry-run": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.external-estop": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-machine-guard/test.hal"
+        }
+      ]
+    },
+    "plasmac.feed-hold": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.feed-override": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.feed-reduction": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.feed-upm": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.float-switch": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.float-switch-travel": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.gcode-scale": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.gouge-speed": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.gouge-speed-distance": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.height-override": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.height-per-volt": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.homed": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.ignore-arc-ok-0": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.ignore-arc-ok-1": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.jog-inhibit": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.kerf-width": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.laser-mode": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.laser-recovery-start": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.laser-recovery-state": {
+      "type": "sint",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.laser-x-offset": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.laser-y-offset": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.led-down": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.led-up": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.low-cut-volts": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "show",
+          "source": "differential/audit/low-cut-volts/accept.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-low-cut-volts/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "differential/audit/low-cut-volts/accept.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "differential/audit/low-cut-volts/reject.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.lowpass-frequency": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/mode0/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.machine-is-on": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-low-cut-volts/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-machine-guard/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-offset-mux/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-program-routing/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-recovery-scribe/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-sequence/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-state-map/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-z-relative/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "subsystem/c10-cut-cycle/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "subsystem/c10-probe-pierce/test.hal"
+        }
+      ]
+    },
+    "plasmac.material-thickness": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.max-offset": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.mesh-arc-ok": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.mesh-enable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.mode": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.motion-type": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.move-down": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.move-up": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.multi-tool": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.offset-feed-rate": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.offset-probe-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.offset-probe-x": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.offset-probe-y": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.offset-scale": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.offset-set-probe": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.offset-set-scribe": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.offsets-active": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.offsets-limited": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-enable": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-max-attempts": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-probe": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.ohmic-probe-enable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-probe-offset": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-sense-in": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-sense-off-delay": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-sense-on-delay": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-sense-out": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ohmic-test": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ok-sample-counts": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.ok-sample-threshold": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.override-jog": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pause-at-end": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.paused-motion": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.paused-motion-speed": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.paused-time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.pid-d-gain": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pid-i-gain": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pid-p-gain": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pierce-count": {
+      "type": "sint",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.pierce-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pierce-end-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pierce-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pierce-motion-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.pierce-type": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.probe-feed-rate": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.probe-final-speed": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.probe-out": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.probe-start-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.probe-test": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.probe-test-error": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.probe-time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.program-is-idle": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-cut-cycle/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-probe-pierce/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "component/controller/c10-sequence/test.hal"
+        }
+      ]
+    },
+    "plasmac.program-is-paused": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.program-is-running": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.program-pause": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-program-routing/test.hal"
+        }
+      ]
+    },
+    "plasmac.program-resume": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-program-routing/test.hal"
+        }
+      ]
+    },
+    "plasmac.program-run": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-program-routing/test.hal"
+        }
+      ]
+    },
+    "plasmac.program-stop": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-program-routing/test.hal"
+        }
+      ]
+    },
+    "plasmac.puddle-jump-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.puddle-jump-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.rapid-time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.requested-feed-rate": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.requested-velocity": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.resolution": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.restart-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.run-time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.safe-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.safe-height-is-limited": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.scribe-arm": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.scribe-arm-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.scribe-on": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.scribe-on-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.scribe-start": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-recovery-scribe/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.sensor-active": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.setup-feed-rate": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.skip-ihs-distance": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.slat-height": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        }
+      ]
+    },
+    "plasmac.spotting-start": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.spotting-threshold": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.spotting-time": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.state-out": {
+      "type": "sint",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-recovery-scribe/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-cut-cycle/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-probe-pierce/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "component/controller/c10-recovery-scribe/test.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "subsystem/c10-cut-cycle/test.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "subsystem/c10-probe-pierce/test.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-state-map/test.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.stop-type-out": {
+      "type": "sint",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.target-samples": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "show",
+          "source": "differential/audit/target-samples/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "differential/audit/target-samples/test.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.target-volts": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.thc-active": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.thc-auto": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.thc-delay": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.thc-disable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.thc-enable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.thc-enabled": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.thc-feed-rate": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.thc-sample-counts": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.thc-sample-threshold": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.thc-threshold": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "exempt",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.tmax-increased": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "exempt",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.torch-enable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.torch-off": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.torch-on": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.torch-pulse-abort": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.torch-pulse-hold": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.torch-pulse-start": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.torch-pulse-time": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.torch-time": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        }
+      ]
+    },
+    "plasmac.tube-cut": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.units-per-mm": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.use-auto-volts": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.voidlock-enable": {
+      "type": "bool",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.voidlock-is-locked": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        },
+        {
+          "kind": "wait",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.voidlock-off-cycles": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.voidlock-on-cycles": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.voidlock-slope": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.x-offset": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.x-offset-counts": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "common/plasmac_c10_links.hal"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-links-load/combined.hal"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-schedule/combined.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/candidate/candidate_links.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.x-offset-current": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.xy-feed-rate": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.xy-offset-enable": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.y-offset": {
+      "type": "sint",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    },
+    "plasmac.y-offset-counts": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "common/plasmac_c10_links.hal"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-links-load/combined.hal"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-schedule/combined.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/candidate/candidate_links.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.y-offset-current": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.z-height": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-z-relative/test.hal"
+        },
+        {
+          "kind": "show",
+          "source": "differential/audit/z-relative/test.hal"
+        }
+      ]
+    },
+    "plasmac.z-offset-counts": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "common/plasmac_c10_links.hal"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-links-load/combined.hal"
+        },
+        {
+          "kind": "net",
+          "source": "component/controller/c10-schedule/combined.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-cut-cycle/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "subsystem/c10-probe-pierce/test.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/candidate/candidate_links.hal"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-offset-mux/test.hal"
+        }
+      ]
+    },
+    "plasmac.z-offset-current": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        }
+      ]
+    },
+    "plasmac.z-offset-enable": {
+      "type": "bool",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "checkpoint",
+          "source": "system/qtplasmac/common/test-ui.py"
+        },
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "system/qtplasmac/common/motion_setup.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "system/qtplasmac/common/sampler_setup.hal"
+        }
+      ]
+    },
+    "plasmac.z-relative": {
+      "type": "real",
+      "direction": "OUT",
+      "status": "asserted",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "net",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/baseline.hal"
+        },
+        {
+          "kind": "sampler",
+          "source": "differential/smoke/candidate.hal"
+        },
+        {
+          "kind": "show",
+          "source": "component/controller/c10-z-relative/test.hal"
+        },
+        {
+          "kind": "show",
+          "source": "differential/audit/z-relative/test.hal"
+        },
+        {
+          "kind": "noop",
+          "source": "differential/audit/z-relative",
+          "detail": "LA-01: never written; always 0. Preserved by decision."
+        },
+        {
+          "kind": "noop",
+          "source": "component/controller/c10-z-relative",
+          "detail": "Candidate keeps the deprecated no-op pin."
+        }
+      ]
+    },
+    "plasmac.zero-window": {
+      "type": "real",
+      "direction": "IN",
+      "status": "covered",
+      "evidence": [
+        {
+          "kind": "manifest",
+          "source": "compat/pins.baseline"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/plasmac_params.hal"
+        },
+        {
+          "kind": "stimulus",
+          "source": "system/qtplasmac/common/test-ui.py"
+        }
+      ]
+    }
+  }
+}

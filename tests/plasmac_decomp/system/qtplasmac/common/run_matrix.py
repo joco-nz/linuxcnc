@@ -32,6 +32,7 @@ SCENARIOS = {
     'T15': ('t15', 80),
     'T16': ('t16', 50),
     'T17': ('t17', 50),
+    'T18': ('t18', 50),
 }
 
 
@@ -44,6 +45,10 @@ def run_side(side, scenario, tmp, timeout):
     env['PLASMAC_SCENARIO'] = scenario
     env['PLASMAC_TRACE'] = str(trace)
     env['PLASMAC_SAMPLER_TRACE'] = str(sampler)
+    gcov_root = os.environ.get('PLASMAC_GCOV_ROOT')
+    if gcov_root:
+        env['GCOV_PREFIX'] = os.path.join(gcov_root, scenario, side)
+        env['GCOV_PREFIX_STRIP'] = '0'
     varfile = cfgdir / 'test.var'
     if varfile.exists():
         varfile.unlink()

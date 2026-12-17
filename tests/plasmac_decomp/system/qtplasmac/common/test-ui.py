@@ -1265,6 +1265,66 @@ def scenario_t17(d):
     d.trace.checkpoint('invalid_samples_done')
     d.set_pin('plasmac.target-samples', 6)
 
+    # A tiny nonzero average must stay nonzero (exact zero test, LB-07).
+    d.set_pins({
+        'plasmac.mode': 1,
+        'plasmac.target-samples': 1,
+        'plasmac.zero-window': 0.0,
+        'sensor-sim.force-arc-ok': 1,
+        'sensor-sim.scripted-voltage': 0.001,
+    })
+    d.trace.event('tiny_target_begin')
+    d.start_program('line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'tiny target cut mode')
+    time.sleep(0.15)
+    d.trace.event('tiny_target')
+    d.trace.checkpoint('tiny_target')
+    d.wait_program_done()
+    d.trace.event('tiny_target_done')
+    d.trace.checkpoint('tiny_target_done')
+    d.set_pins({
+        'plasmac.mode': 0,
+        'plasmac.target-samples': 6,
+        'plasmac.zero-window': 0.1,
+        'sensor-sim.force-arc-ok': 0,
+        'sensor-sim.scripted-voltage': 100.0,
+    })
+
+
+def scenario_t18(d):
+    """Bottom Z soft limit: THC drives down until the limit pauses the cut."""
+    d.set_pins({
+        'plasmac.mode': 0,
+        'plasmac.thc-enable': 1,
+        'plasmac.use-auto-volts': 0,
+        'plasmac.pid-p-gain': 25.0,
+        'plasmac.pid-i-gain': 0.0,
+        'plasmac.pid-d-gain': 0.0,
+        'plasmac.thc-threshold': 0.0,
+        'plasmac.thc-feed-rate': 3000.0,
+        'plasmac.thc-delay': 0.0,
+        'plasmac.height-override': 0.0,
+        'plasmac.cornerlock-enable': 0,
+        'plasmac.voidlock-enable': 0,
+        'plasmac.resolution': 1,
+        'plasmac.cut-feed-rate': 200.0,
+        'sensor-sim.voltage-override': 1,
+        'sensor-sim.scripted-voltage': 140.0,
+    })
+    d.power_on()
+    d.home()
+    d.start_program('long_line.ngc')
+    d.wait_pin('plasmac.state-out', 11, 8, 'bottom limit cut mode')
+    d.wait_pin('plasmac.torch-on', False, 8, 'bottom limit torch off')
+    d.trace.checkpoint('bottom_limit_off')
+    d.wait(lambda: hal.get_value('halui.program.is-paused'), 5,
+           'bottom limit paused')
+    d.wait_pin('plasmac.state-out', 0, 8, 'bottom limit cleanup')
+    time.sleep(0.05)
+    d.trace.event('bottom_limit_pause')
+    d.trace.checkpoint('bottom_limit_pause')
+    d.abort_program()
+
 
 SCENARIOS = {
     't01': scenario_t01,
@@ -1285,6 +1345,7 @@ SCENARIOS = {
     't11': scenario_t11,
     'dropin': scenario_dropin,
     't17': scenario_t17,
+    't18': scenario_t18,
 }
 
 

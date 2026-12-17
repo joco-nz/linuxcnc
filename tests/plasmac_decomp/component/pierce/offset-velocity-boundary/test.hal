@@ -1,0 +1,35 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bs depth=64
+loadrt sampler cfg=s depth=64
+loadrt plasma_pierce names=pierce
+net start streamer.0.pin.0 => pierce.start
+net oxvel streamer.0.pin.1 => pierce.op-x-velocity
+net x pierce.x-offset-counts => pierce.x-offset-counts-in sampler.0.pin.0
+setp pierce.offset-scale 1
+setp pierce.offset-res 1
+setp pierce.setup-velocity 100
+setp pierce.pierce-target 1000
+setp pierce.cut-target 0
+setp pierce.puddle-jump-target 0
+setp pierce.pierce-end-target 0
+setp pierce.pierce-height 1
+setp pierce.cut-height 0.5
+setp pierce.use-auto-volts 1
+setp pierce.cut-volts 100
+setp pierce.pierce-delay 0.05
+setp pierce.cut-height-delay 0
+setp pierce.pierce-type 0
+setp pierce.puddle-jump-delay 0
+setp pierce.puddle-jump-percent 100
+setp pierce.offset-probing 1
+setp pierce.op-x-start 10
+setp pierce.op-y-start 0
+setp pierce.op-y-velocity 0
+setp pierce.offset-velocity 0
+setp pierce.y-offset-counts-in 0
+addf streamer.0 servo
+addf pierce servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 5

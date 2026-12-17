@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""LB-09: C3 offset velocity is magnitude-normalized (fabs)."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 3 and fields[0].isdigit():
+        rows.append((int(float(fields[1])), int(float(fields[2]))))
+expected = [(10, 0), (10, 0), (0, 0), (0, 0)]
+if rows != expected:
+    print(f"FAIL: expected {expected}, got {rows}")
+    sys.exit(1)
+print("PASS: LB-09 C3 normalizes negative offset velocity to a magnitude")

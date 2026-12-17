@@ -141,6 +141,10 @@ def run_side(tmp, side, timeout=50):
     env['PLASMAC_SCENARIO'] = 'dropin'
     env['PLASMAC_TRACE'] = str(trace)
     env['PLASMAC_SAMPLER_TRACE'] = str(sampler)
+    gcov_root = os.environ.get('PLASMAC_GCOV_ROOT')
+    if gcov_root:
+        env['GCOV_PREFIX'] = os.path.join(gcov_root, 'dropin', side)
+        env['GCOV_PREFIX_STRIP'] = '0'
     with open(log, 'w', encoding='utf-8') as out:
         proc = subprocess.run(
             ['linuxcnc', '-r', 'test.ini'], cwd=str(cfg), env=env,

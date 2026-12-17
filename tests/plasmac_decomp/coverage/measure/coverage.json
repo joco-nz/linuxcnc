@@ -1,0 +1,2779 @@
+{
+  "runs": [
+    {
+      "scenario": "dropin",
+      "side": "baseline"
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t01",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t02",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t03",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t04",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t05",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t06",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t07",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t08",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t09",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t10",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t11",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t12",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t13",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t14",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t15",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t17",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate"
+    },
+    {
+      "scenario": "t18",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate"
+    }
+  ],
+  "summaries": {
+    "baseline": {
+      "plasmac.comp": {
+        "lines_total": 1387,
+        "lines_covered": 986,
+        "line_percent": 71.1,
+        "branches_total": 1442,
+        "branches_taken": 913,
+        "branch_percent": 63.3
+      }
+    },
+    "candidate": {
+      "plasma_arc.comp": {
+        "lines_total": 89,
+        "lines_covered": 85,
+        "line_percent": 95.5,
+        "branches_total": 80,
+        "branches_taken": 70,
+        "branch_percent": 87.5
+      },
+      "plasma_controller.comp": {
+        "lines_total": 649,
+        "lines_covered": 616,
+        "line_percent": 94.9,
+        "branches_total": 726,
+        "branches_taken": 568,
+        "branch_percent": 78.2
+      },
+      "plasma_cut.comp": {
+        "lines_total": 285,
+        "lines_covered": 229,
+        "line_percent": 80.4,
+        "branches_total": 345,
+        "branches_taken": 221,
+        "branch_percent": 64.1
+      },
+      "plasma_pierce.comp": {
+        "lines_total": 169,
+        "lines_covered": 155,
+        "line_percent": 91.7,
+        "branches_total": 169,
+        "branches_taken": 128,
+        "branch_percent": 75.7
+      },
+      "plasma_probe.comp": {
+        "lines_total": 275,
+        "lines_covered": 187,
+        "line_percent": 68.0,
+        "branches_total": 256,
+        "branches_taken": 159,
+        "branch_percent": 62.1
+      },
+      "plasma_program.comp": {
+        "lines_total": 77,
+        "lines_covered": 71,
+        "line_percent": 92.2,
+        "branches_total": 62,
+        "branches_taken": 49,
+        "branch_percent": 79.0
+      },
+      "plasma_recovery.comp": {
+        "lines_total": 225,
+        "lines_covered": 180,
+        "line_percent": 80.0,
+        "branches_total": 310,
+        "branches_taken": 188,
+        "branch_percent": 60.6
+      },
+      "plasma_scribe.comp": {
+        "lines_total": 62,
+        "lines_covered": 46,
+        "line_percent": 74.2,
+        "branches_total": 46,
+        "branches_taken": 36,
+        "branch_percent": 78.3
+      },
+      "plasma_thc.comp": {
+        "lines_total": 100,
+        "lines_covered": 100,
+        "line_percent": 100.0,
+        "branches_total": 118,
+        "branches_taken": 101,
+        "branch_percent": 85.6
+      },
+      "plasma_torch.comp": {
+        "lines_total": 142,
+        "lines_covered": 129,
+        "line_percent": 90.8,
+        "branches_total": 97,
+        "branches_taken": 78,
+        "branch_percent": 80.4
+      }
+    }
+  },
+  "alignment": [
+    {
+      "state": "IDLE",
+      "baseline_region": [
+        986,
+        1193
+      ],
+      "baseline_line_percent": 54.9,
+      "candidate_components": [
+        "plasma_controller"
+      ],
+      "candidate_component_line_percent": 94.9
+    },
+    {
+      "state": "PROBE_HEIGHT",
+      "baseline_region": [
+        1193,
+        1280
+      ],
+      "baseline_line_percent": 51.8,
+      "candidate_components": [
+        "plasma_probe"
+      ],
+      "candidate_component_line_percent": 68.0
+    },
+    {
+      "state": "PROBE_DOWN",
+      "baseline_region": [
+        1280,
+        1359
+      ],
+      "baseline_line_percent": 50.0,
+      "candidate_components": [
+        "plasma_probe"
+      ],
+      "candidate_component_line_percent": 68.0
+    },
+    {
+      "state": "PROBE_UP",
+      "baseline_region": [
+        1359,
+        1449
+      ],
+      "baseline_line_percent": 70.6,
+      "candidate_components": [
+        "plasma_probe"
+      ],
+      "candidate_component_line_percent": 68.0
+    },
+    {
+      "state": "ZERO_HEIGHT",
+      "baseline_region": [
+        1449,
+        1454
+      ],
+      "baseline_line_percent": 100.0,
+      "candidate_components": [
+        "plasma_probe"
+      ],
+      "candidate_component_line_percent": 68.0
+    },
+    {
+      "state": "PIERCE_HEIGHT",
+      "baseline_region": [
+        1454,
+        1513
+      ],
+      "baseline_line_percent": 76.2,
+      "candidate_components": [
+        "plasma_pierce"
+      ],
+      "candidate_component_line_percent": 91.7
+    },
+    {
+      "state": "TORCH_ON",
+      "baseline_region": [
+        1513,
+        1551
+      ],
+      "baseline_line_percent": 80.8,
+      "candidate_components": [
+        "plasma_torch"
+      ],
+      "candidate_component_line_percent": 90.8
+    },
+    {
+      "state": "ARC_OK",
+      "baseline_region": [
+        1551,
+        1590
+      ],
+      "baseline_line_percent": 83.3,
+      "candidate_components": [
+        "plasma_torch"
+      ],
+      "candidate_component_line_percent": 90.8
+    },
+    {
+      "state": "PIERCE_DELAY",
+      "baseline_region": [
+        1590,
+        1699
+      ],
+      "baseline_line_percent": 96.6,
+      "candidate_components": [
+        "plasma_pierce"
+      ],
+      "candidate_component_line_percent": 91.7
+    },
+    {
+      "state": "PUDDLE_JUMP",
+      "baseline_region": [
+        1699,
+        1717
+      ],
+      "baseline_line_percent": 100.0,
+      "candidate_components": [
+        "plasma_pierce"
+      ],
+      "candidate_component_line_percent": 91.7
+    },
+    {
+      "state": "CUT_HEIGHT",
+      "baseline_region": [
+        1717,
+        1748
+      ],
+      "baseline_line_percent": 77.8,
+      "candidate_components": [
+        "plasma_pierce"
+      ],
+      "candidate_component_line_percent": 91.7
+    },
+    {
+      "state": "CUT_MODE_01",
+      "baseline_region": [
+        1748,
+        1923
+      ],
+      "baseline_line_percent": 90.7,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "CUT_MODE_2",
+      "baseline_region": [
+        1923,
+        2012
+      ],
+      "baseline_line_percent": 66.7,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "PAUSE_AT_END",
+      "baseline_region": [
+        2012,
+        2025
+      ],
+      "baseline_line_percent": 88.9,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "SAFE_HEIGHT",
+      "baseline_region": [
+        2025,
+        2049
+      ],
+      "baseline_line_percent": 100.0,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "MAX_HEIGHT",
+      "baseline_region": [
+        2049,
+        2084
+      ],
+      "baseline_line_percent": 72.7,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "END_CUT",
+      "baseline_region": [
+        2084,
+        2100
+      ],
+      "baseline_line_percent": 100.0,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "END_JOB",
+      "baseline_region": [
+        2100,
+        2138
+      ],
+      "baseline_line_percent": 71.4,
+      "candidate_components": [
+        "plasma_cut"
+      ],
+      "candidate_component_line_percent": 80.4
+    },
+    {
+      "state": "TORCHPULSE",
+      "baseline_region": [
+        2138,
+        2161
+      ],
+      "baseline_line_percent": 100.0,
+      "candidate_components": [
+        "plasma_torch"
+      ],
+      "candidate_component_line_percent": 90.8
+    },
+    {
+      "state": "PAUSED_MOTION",
+      "baseline_region": [
+        2161,
+        2176
+      ],
+      "baseline_line_percent": 100.0,
+      "candidate_components": [
+        "plasma_recovery"
+      ],
+      "candidate_component_line_percent": 80.0
+    },
+    {
+      "state": "OHMIC_TEST",
+      "baseline_region": [
+        2176,
+        2187
+      ],
+      "baseline_line_percent": 83.3,
+      "candidate_components": [
+        "plasma_torch"
+      ],
+      "candidate_component_line_percent": 90.8
+    },
+    {
+      "state": "PROBE_TEST",
+      "baseline_region": [
+        2187,
+        2205
+      ],
+      "baseline_line_percent": 83.3,
+      "candidate_components": [
+        "plasma_recovery"
+      ],
+      "candidate_component_line_percent": 80.0
+    },
+    {
+      "state": "SCRIBING",
+      "baseline_region": [
+        2205,
+        2243
+      ],
+      "baseline_line_percent": 86.2,
+      "candidate_components": [
+        "plasma_scribe"
+      ],
+      "candidate_component_line_percent": 74.2
+    },
+    {
+      "state": "CONSUMABLE_CHANGE_ON",
+      "baseline_region": [
+        2243,
+        2310
+      ],
+      "baseline_line_percent": 66.7,
+      "candidate_components": [
+        "plasma_recovery"
+      ],
+      "candidate_component_line_percent": 80.0
+    },
+    {
+      "state": "CONSUMABLE_CHANGE_OFF",
+      "baseline_region": [
+        2310,
+        2362
+      ],
+      "baseline_line_percent": 69.0,
+      "candidate_components": [
+        "plasma_recovery"
+      ],
+      "candidate_component_line_percent": 80.0
+    },
+    {
+      "state": "CUT_RECOVERY_ON",
+      "baseline_region": [
+        2362,
+        2420
+      ],
+      "baseline_line_percent": 79.5,
+      "candidate_components": [
+        "plasma_recovery"
+      ],
+      "candidate_component_line_percent": 80.0
+    },
+    {
+      "state": "CUT_RECOVERY_OFF",
+      "baseline_region": [
+        2420,
+        2462
+      ],
+      "baseline_line_percent": 73.1,
+      "candidate_components": [
+        "plasma_recovery"
+      ],
+      "candidate_component_line_percent": 80.0
+    },
+    {
+      "state": "DEBUG",
+      "baseline_region": [
+        2462,
+        2477
+      ],
+      "baseline_line_percent": 37.5,
+      "candidate_components": [],
+      "candidate_component_line_percent": null
+    }
+  ],
+  "marginal": [
+    {
+      "scenario": "dropin",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 466
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 72
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 415
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 128
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 89
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 147
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 65
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 22
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 10
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 48
+    },
+    {
+      "scenario": "dropin",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 67
+    },
+    {
+      "scenario": "t01",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 3
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 3
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t01",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 17
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 6
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 7
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 1
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t02",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 5
+    },
+    {
+      "scenario": "t03",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 6
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 6
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t03",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t04",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 44
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 2
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 42
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 1
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 1
+    },
+    {
+      "scenario": "t04",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t05",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 47
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 1
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 2
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 16
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 30
+    },
+    {
+      "scenario": "t05",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 19
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 19
+    },
+    {
+      "scenario": "t06",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t07",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 90
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 72
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 7
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 39
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 37
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t07",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 12
+    },
+    {
+      "scenario": "t08",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 49
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 16
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 30
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 1
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t08",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 12
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t09",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 30
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 21
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 5
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t10",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 34
+    },
+    {
+      "scenario": "t11",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t11",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t12",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 116
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 30
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 5
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 1
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 121
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t12",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 51
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 55
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 23
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 36
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t13",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 11
+    },
+    {
+      "scenario": "t14",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 30
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 3
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 6
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 3
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 2
+    },
+    {
+      "scenario": "t14",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 3
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 3
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t15",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 7
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 8
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t17",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 8
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t18",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
+    }
+  ],
+  "uncovered": {
+    "baseline": {
+      "plasmac.comp": [
+        [
+          483,
+          483
+        ],
+        [
+          505,
+          505
+        ],
+        [
+          507,
+          507
+        ],
+        [
+          513,
+          513
+        ],
+        [
+          515,
+          515
+        ],
+        [
+          524,
+          524
+        ],
+        [
+          526,
+          526
+        ],
+        [
+          534,
+          537
+        ],
+        [
+          539,
+          539
+        ],
+        [
+          544,
+          544
+        ],
+        [
+          546,
+          546
+        ],
+        [
+          624,
+          624
+        ],
+        [
+          639,
+          642
+        ],
+        [
+          664,
+          664
+        ],
+        [
+          685,
+          685
+        ],
+        [
+          692,
+          695
+        ],
+        [
+          697,
+          698
+        ],
+        [
+          700,
+          701
+        ],
+        [
+          705,
+          707
+        ],
+        [
+          709,
+          711
+        ],
+        [
+          714,
+          714
+        ],
+        [
+          716,
+          716
+        ],
+        [
+          728,
+          728
+        ],
+        [
+          773,
+          777
+        ],
+        [
+          779,
+          780
+        ],
+        [
+          792,
+          801
+        ],
+        [
+          807,
+          807
+        ],
+        [
+          863,
+          863
+        ],
+        [
+          1020,
+          1021
+        ],
+        [
+          1036,
+          1038
+        ],
+        [
+          1043,
+          1046
+        ],
+        [
+          1052,
+          1054
+        ],
+        [
+          1056,
+          1057
+        ],
+        [
+          1059,
+          1061
+        ],
+        [
+          1065,
+          1067
+        ],
+        [
+          1069,
+          1070
+        ],
+        [
+          1072,
+          1074
+        ],
+        [
+          1078,
+          1080
+        ],
+        [
+          1082,
+          1083
+        ],
+        [
+          1085,
+          1087
+        ],
+        [
+          1093,
+          1093
+        ],
+        [
+          1097,
+          1097
+        ],
+        [
+          1111,
+          1111
+        ],
+        [
+          1113,
+          1115
+        ],
+        [
+          1118,
+          1118
+        ],
+        [
+          1120,
+          1122
+        ],
+        [
+          1125,
+          1125
+        ],
+        [
+          1127,
+          1129
+        ],
+        [
+          1132,
+          1132
+        ],
+        [
+          1134,
+          1136
+        ],
+        [
+          1141,
+          1141
+        ],
+        [
+          1143,
+          1146
+        ],
+        [
+          1148,
+          1149
+        ],
+        [
+          1151,
+          1152
+        ],
+        [
+          1154,
+          1155
+        ],
+        [
+          1167,
+          1167
+        ],
+        [
+          1169,
+          1169
+        ],
+        [
+          1200,
+          1201
+        ],
+        [
+          1222,
+          1229
+        ],
+        [
+          1232,
+          1232
+        ],
+        [
+          1236,
+          1240
+        ],
+        [
+          1243,
+          1243
+        ],
+        [
+          1248,
+          1251
+        ],
+        [
+          1253,
+          1254
+        ],
+        [
+          1256,
+          1257
+        ],
+        [
+          1263,
+          1264
+        ],
+        [
+          1288,
+          1289
+        ],
+        [
+          1292,
+          1295
+        ],
+        [
+          1305,
+          1305
+        ],
+        [
+          1307,
+          1310
+        ],
+        [
+          1317,
+          1319
+        ],
+        [
+          1325,
+          1325
+        ],
+        [
+          1327,
+          1330
+        ],
+        [
+          1337,
+          1340
+        ],
+        [
+          1342,
+          1344
+        ],
+        [
+          1346,
+          1348
+        ],
+        [
+          1351,
+          1351
+        ],
+        [
+          1364,
+          1365
+        ],
+        [
+          1370,
+          1370
+        ],
+        [
+          1373,
+          1373
+        ],
+        [
+          1375,
+          1375
+        ],
+        [
+          1382,
+          1384
+        ],
+        [
+          1407,
+          1407
+        ],
+        [
+          1413,
+          1416
+        ],
+        [
+          1418,
+          1419
+        ],
+        [
+          1421,
+          1423
+        ],
+        [
+          1432,
+          1433
+        ],
+        [
+          1459,
+          1460
+        ],
+        [
+          1484,
+          1491
+        ],
+        [
+          1521,
+          1525
+        ],
+        [
+          1565,
+          1569
+        ],
+        [
+          1626,
+          1626
+        ],
+        [
+          1640,
+          1640
+        ],
+        [
+          1728,
+          1731
+        ],
+        [
+          1752,
+          1752
+        ],
+        [
+          1760,
+          1760
+        ],
+        [
+          1767,
+          1767
+        ],
+        [
+          1782,
+          1783
+        ],
+        [
+          1786,
+          1786
+        ],
+        [
+          1804,
+          1804
+        ],
+        [
+          1868,
+          1868
+        ],
+        [
+          1878,
+          1878
+        ],
+        [
+          1912,
+          1912
+        ],
+        [
+          1927,
+          1927
+        ],
+        [
+          1935,
+          1935
+        ],
+        [
+          1942,
+          1942
+        ],
+        [
+          1952,
+          1955
+        ],
+        [
+          1962,
+          1965
+        ],
+        [
+          1967,
+          1967
+        ],
+        [
+          1974,
+          1977
+        ],
+        [
+          1979,
+          1979
+        ],
+        [
+          2001,
+          2001
+        ],
+        [
+          2019,
+          2019
+        ],
+        [
+          2058,
+          2058
+        ],
+        [
+          2065,
+          2065
+        ],
+        [
+          2068,
+          2069
+        ],
+        [
+          2071,
+          2072
+        ],
+        [
+          2120,
+          2120
+        ],
+        [
+          2122,
+          2127
+        ],
+        [
+          2134,
+          2134
+        ],
+        [
+          2181,
+          2181
+        ],
+        [
+          2194,
+          2195
+        ],
+        [
+          2230,
+          2233
+        ],
+        [
+          2247,
+          2249
+        ],
+        [
+          2258,
+          2259
+        ],
+        [
+          2261,
+          2262
+        ],
+        [
+          2264,
+          2264
+        ],
+        [
+          2285,
+          2286
+        ],
+        [
+          2288,
+          2288
+        ],
+        [
+          2300,
+          2301
+        ],
+        [
+          2303,
+          2303
+        ],
+        [
+          2313,
+          2315
+        ],
+        [
+          2338,
+          2339
+        ],
+        [
+          2341,
+          2341
+        ],
+        [
+          2353,
+          2354
+        ],
+        [
+          2356,
+          2356
+        ],
+        [
+          2365,
+          2365
+        ],
+        [
+          2370,
+          2370
+        ],
+        [
+          2374,
+          2375
+        ],
+        [
+          2378,
+          2380
+        ],
+        [
+          2417,
+          2417
+        ],
+        [
+          2424,
+          2425
+        ],
+        [
+          2438,
+          2440
+        ],
+        [
+          2442,
+          2442
+        ],
+        [
+          2448,
+          2448
+        ],
+        [
+          2462,
+          2462
+        ],
+        [
+          2464,
+          2465
+        ],
+        [
+          2475,
+          2560
+        ]
+      ]
+    },
+    "candidate": {
+      "plasma_arc.comp": [
+        [
+          131,
+          131
+        ],
+        [
+          139,
+          139
+        ],
+        [
+          146,
+          147
+        ]
+      ],
+      "plasma_controller.comp": [
+        [
+          834,
+          838
+        ],
+        [
+          900,
+          901
+        ],
+        [
+          936,
+          939
+        ],
+        [
+          949,
+          949
+        ],
+        [
+          952,
+          957
+        ],
+        [
+          981,
+          986
+        ],
+        [
+          1064,
+          1064
+        ],
+        [
+          1106,
+          1106
+        ],
+        [
+          1201,
+          1201
+        ],
+        [
+          1288,
+          1289
+        ],
+        [
+          1332,
+          1333
+        ],
+        [
+          1350,
+          1351
+        ]
+      ],
+      "plasma_cut.comp": [
+        [
+          189,
+          194
+        ],
+        [
+          260,
+          261
+        ],
+        [
+          282,
+          282
+        ],
+        [
+          342,
+          342
+        ],
+        [
+          352,
+          352
+        ],
+        [
+          368,
+          373
+        ],
+        [
+          377,
+          382
+        ],
+        [
+          385,
+          389
+        ],
+        [
+          395,
+          401
+        ],
+        [
+          408,
+          410
+        ],
+        [
+          418,
+          420
+        ],
+        [
+          444,
+          444
+        ],
+        [
+          449,
+          450
+        ],
+        [
+          454,
+          454
+        ],
+        [
+          470,
+          471
+        ],
+        [
+          502,
+          505
+        ],
+        [
+          507,
+          508
+        ],
+        [
+          517,
+          518
+        ],
+        [
+          551,
+          551
+        ]
+      ],
+      "plasma_pierce.comp": [
+        [
+          204,
+          204
+        ],
+        [
+          209,
+          209
+        ],
+        [
+          214,
+          215
+        ],
+        [
+          269,
+          269
+        ],
+        [
+          279,
+          280
+        ],
+        [
+          282,
+          282
+        ],
+        [
+          285,
+          290
+        ]
+      ],
+      "plasma_probe.comp": [
+        [
+          188,
+          194
+        ],
+        [
+          218,
+          220
+        ],
+        [
+          226,
+          226
+        ],
+        [
+          239,
+          242
+        ],
+        [
+          266,
+          269
+        ],
+        [
+          292,
+          300
+        ],
+        [
+          302,
+          302
+        ],
+        [
+          304,
+          313
+        ],
+        [
+          315,
+          316
+        ],
+        [
+          322,
+          323
+        ],
+        [
+          346,
+          349
+        ],
+        [
+          352,
+          356
+        ],
+        [
+          359,
+          360
+        ],
+        [
+          370,
+          373
+        ],
+        [
+          380,
+          382
+        ],
+        [
+          391,
+          394
+        ],
+        [
+          402,
+          406
+        ],
+        [
+          408,
+          408
+        ],
+        [
+          410,
+          411
+        ],
+        [
+          413,
+          413
+        ],
+        [
+          427,
+          430
+        ],
+        [
+          434,
+          434
+        ],
+        [
+          436,
+          436
+        ],
+        [
+          438,
+          438
+        ],
+        [
+          445,
+          447
+        ],
+        [
+          477,
+          477
+        ],
+        [
+          483,
+          483
+        ],
+        [
+          485,
+          486
+        ]
+      ],
+      "plasma_program.comp": [
+        [
+          92,
+          92
+        ],
+        [
+          98,
+          98
+        ],
+        [
+          144,
+          144
+        ],
+        [
+          164,
+          164
+        ],
+        [
+          197,
+          197
+        ],
+        [
+          203,
+          203
+        ]
+      ],
+      "plasma_recovery.comp": [
+        [
+          164,
+          170
+        ],
+        [
+          195,
+          195
+        ],
+        [
+          198,
+          202
+        ],
+        [
+          214,
+          216
+        ],
+        [
+          224,
+          224
+        ],
+        [
+          226,
+          226
+        ],
+        [
+          228,
+          228
+        ],
+        [
+          246,
+          246
+        ],
+        [
+          259,
+          261
+        ],
+        [
+          287,
+          290
+        ],
+        [
+          299,
+          302
+        ],
+        [
+          307,
+          312
+        ],
+        [
+          350,
+          350
+        ],
+        [
+          358,
+          359
+        ],
+        [
+          412,
+          414
+        ],
+        [
+          416,
+          417
+        ]
+      ],
+      "plasma_scribe.comp": [
+        [
+          55,
+          59
+        ],
+        [
+          64,
+          69
+        ],
+        [
+          96,
+          100
+        ]
+      ],
+      "plasma_thc.comp": [],
+      "plasma_torch.comp": [
+        [
+          148,
+          149
+        ],
+        [
+          166,
+          166
+        ],
+        [
+          204,
+          210
+        ],
+        [
+          240,
+          242
+        ]
+      ]
+    }
+  }
+}

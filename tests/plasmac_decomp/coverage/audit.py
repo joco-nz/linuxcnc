@@ -23,6 +23,9 @@ BEHAVIOR_DIVERGENCES = DECOMP / 'compat' / 'behavior-divergences.json'
 REQUIRED_DIVERGENCES = {'LA-03', 'LA-04', 'LA-05', 'external-estop'}
 BASELINE_COMP = ROOT / 'src' / 'hal' / 'components' / 'plasmac.comp'
 OBSERVED = HERE / 'observed_states.jsonl'
+PIN_BEHAVIOR = HERE / 'pin_behavior.json'
+STATUSES = {'asserted', 'covered', 'exempt'}
+ASSERTING_KINDS = {'sampler', 'assert', 'noop'}
 
 PIN_EXEMPT = {
     'plasmac.time': 'halcompile automatic function timing pin',
@@ -117,6 +120,57 @@ def main():
     for pin in pin_missing:
         errors.append(f'pin {pin} is not referenced by any automated test')
 
+    try:
+        behavior = json.loads(PIN_BEHAVIOR.read_text())
+    except (OSError, ValueError) as exc:
+        behavior = {}
+        errors.append(f'cannot read pin behavior map: {exc}')
+    behavior_pins = behavior.get('pins', {})
+    baseline_map = {}
+    for line in BASELINE_PINS.read_text().splitlines():
+        if line.strip():
+            name, typ, direction = line.split()
+            baseline_map[name] = (typ, direction)
+    for name, (typ, direction) in sorted(baseline_map.items()):
+        record = behavior_pins.get(name)
+        if not record:
+            errors.append(f'pin behavior map is missing {name}')
+            continue
+        if (record.get('type'), record.get('direction')) != (typ, direction):
+            errors.append(f'pin behavior map changed {name} type/direction')
+        status = record.get('status')
+        if status not in STATUSES:
+            errors.append(f'pin behavior map has invalid status {name}={status}')
+        evidence = record.get('evidence') or []
+        if not evidence:
+            errors.append(f'pin behavior map has no evidence for {name}')
+        kinds = {item.get('kind') for item in evidence}
+        if status == 'asserted' and not (kinds & ASSERTING_KINDS):
+            errors.append(f'pin behavior map marks {name} asserted without '
+                          f'asserting evidence')
+        if (direction == 'OUT' and name not in PIN_EXEMPT and
+                kinds <= {'manifest'}):
+            errors.append(f'output pin {name} has only manifest evidence')
+    extra = set(behavior_pins) - set(baseline_map)
+    if extra:
+        errors.append(f'pin behavior map has unknown pins: {sorted(extra)[:5]}')
+    summary = behavior.get('summary', {})
+    counted = {
+        'asserted': sum(1 for r in behavior_pins.values()
+                        if r.get('status') == 'asserted'),
+        'covered': sum(1 for r in behavior_pins.values()
+                       if r.get('status') == 'covered'),
+        'exempt': sum(1 for r in behavior_pins.values()
+                      if r.get('status') == 'exempt'),
+    }
+    for key, value in counted.items():
+        if summary.get(key) != value:
+            errors.append(f'pin behavior summary {key}={summary.get(key)} '
+                          f'does not match {value}')
+    covered_out = [name for name, record in behavior_pins.items()
+                   if record.get('status') == 'covered' and
+                   record.get('direction') == 'OUT']
+
     states = baseline_state_names()
     if len(states) != 28:
         errors.append(f'expected 28 baseline states, found {len(states)}')
@@ -172,10 +226,14 @@ def main():
         return 1
     covered = len(pins) - len(PIN_EXEMPT)
     reachable = len(states) - len(STATE_EXEMPT)
-    print(f'PASS: coverage audit ({covered}/{len(pins)} pins, '
+    for name in covered_out:
+        print(f'NOTE: output pin {name} is covered but not value-asserted')
+    print(f'PASS: coverage audit ({covered}/{len(pins)} pins: '
+          f'{counted["asserted"]} asserted, {counted["covered"]} covered, '
+          f'{counted["exempt"]} exempt; '
           f'{reachable}/{len(states)} states, '
           f'{len(divergences)} approved behavior divergences; '
-          f'{len(PIN_EXEMPT)} pin and {len(STATE_EXEMPT)} state exemptions)')
+          f'{len(STATE_EXEMPT)} state exemption)')
     return 0
 
 

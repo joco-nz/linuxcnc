@@ -1867,6 +1867,8 @@ A phase is not “done” because the code compiles or a happy-path sim runs. It
 
 **Phase 6 status (2026-12-17, complete):** signed off with no removals. No deprecated or dead pins were removed: `z-relative` is preserved as a deprecated no-op (LA-01), and `kerf-width`, `requested-velocity`, and `mesh-arc-ok` are kept for drop-in compatibility. The untouched baseline `plasmac.comp` is retained as the differential/baseline reference. The `external-estop` safety divergence is approved and recorded with LA-03, LA-04, and LA-05 in `tests/plasmac_decomp/compat/behavior-divergences.json`, which the coverage audit checks. Any future pin removal or retirement of the baseline component is a separate release-boundary decision requiring explicit approval and tests. Generated documentation artifacts (`plasmac_decomposition.html`, PDF/DOT/SVG) are not regenerated in this change. Hardware-in-the-loop validation remains outside the plan's acceptance scope.
 
+**Post-Phase-5 strengthening (2026-12-17):** added a generated per-pin behavior map (`tests/plasmac_decomp/coverage/pin_behavior.json`, 196 pins: 40 asserted, 154 covered, 2 exempt), a T18 bottom soft-limit system differential, tiny-nonzero-target and zero/negative-velocity boundary tests, and opt-in gcov line/branch measurement of both stacks over the same 18 scenarios. Measured: baseline `plasmac.comp` 71.1% lines / 63.3% branches; candidate aggregate 86.7% lines / 72.3% branches. The report and gap table are in `tests/plasmac_decomp/coverage/measure/coverage-report.md`.
+
 ### 8.11 Limitations and non-goals
 
 - **No hardware in CI.** Arc voltage shape, ohmic sense, breakaway, RS485/PMX, and real torch timing need hardware-in-the-loop validation. The plan produces the software evidence; it does not replace a real table.
@@ -1938,9 +1940,9 @@ modified.
 | **LB-04** cut-mode duplication | Preserve; no refactor during compatibility work | `component/cut/basic`, `component/cut/mode2`, T04, T09 |
 | **LB-05** power-off status | Preserve; one-cycle status lag documented | T01 power off/on |
 | **LB-06** pierce timer | Preserve | `component/pierce/delay-boundary`, T08 |
-| **LB-07** exact zero test | Preserve; exact `target_volts == 0` semantics documented | T17 (`LA-03`) |
+| **LB-07** exact zero test | Preserve; exact `target_volts == 0` semantics documented | `component/cut/target-tiny`, `component/thc/tiny-target`, T17 |
 | **LB-08** buffer zero return | Preserve | `component/arc/average` |
-| **LB-09** `offset_move` velocity | Preserve; all current callers pass positive velocity | component tests |
+| **LB-09** `offset_move` velocity | Preserve; all current callers pass positive velocity | `component/cut/thc-velocity-zero`, `component/pierce/offset-velocity-boundary`, `component/probe/offset-velocity-boundary`, `component/recovery/velocity-boundary` |
 | **LB-10** real/integer rounding | Preserve | component pierce/cut tests, T-matrix |
 
 Bottom Z soft limit is covered by `component/thc/limit-bottom` (the top limit

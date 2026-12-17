@@ -633,7 +633,8 @@ def check_t17(base_events, base_cp, cand_events, cand_cp):
     for required in ('partial_cut_done', 'fixed_cut_done',
                      'auto_cut_begin', 'auto_target', 'auto_cut_done',
                      'invalid_samples_begin', 'invalid_samples_target',
-                     'invalid_samples_done'):
+                     'invalid_samples_done', 'tiny_target_begin',
+                     'tiny_target', 'tiny_target_done'):
         expect(required in names, f'T17 missing event {required}', errors)
     if 'auto_target' in cand_cp and 'auto_target' in base_cp:
         cand = cand_cp['auto_target']
@@ -667,6 +668,39 @@ def check_t17(base_events, base_cp, cand_events, cand_cp):
         expect(cp.get('plasmac.state-out') == 0,
                f'T17 invalid-samples done state={cp.get("plasmac.state-out")}',
                errors)
+    if 'tiny_target' in cand_cp:
+        value = cand_cp['tiny_target'].get('plasmac.target-volts')
+        expect(value is not None and value != 0.0 and
+               approx(value, 0.001, 1e-9),
+               f'T17 tiny-target target-volts={value}', errors)
+    if 'tiny_target_done' in cand_cp:
+        expect(cand_cp['tiny_target_done'].get('plasmac.state-out') == 0,
+               f'T17 tiny-target done state='
+               f'{cand_cp["tiny_target_done"].get("plasmac.state-out")}', errors)
+    return errors
+
+
+def check_t18(base_events, base_cp, cand_events, cand_cp):
+    errors = []
+    names = event_names(cand_events)
+    for required in ('bottom_limit_pause',):
+        expect(required in names, f'T18 missing event {required}', errors)
+    if 'bottom_limit_off' in cand_cp:
+        cp = cand_cp['bottom_limit_off']
+        expect(cp.get('plasmac.torch-on') is False,
+               'T18 bottom limit left torch on', errors)
+        expect((cp.get('plasmac.z-offset-counts') or 0) < 0,
+               f'T18 bottom limit z offset={cp.get("plasmac.z-offset-counts")}',
+               errors)
+    if 'bottom_limit_pause' in cand_cp:
+        cp = cand_cp['bottom_limit_pause']
+        expect(cp.get('plasmac.torch-on') is False,
+               'T18 bottom limit left torch on', errors)
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T18 bottom limit state={cp.get("plasmac.state-out")}', errors)
+        expect(cp.get('plasmac.stop-type-out') in (0, 3),
+               f'T18 bottom limit stop-type={cp.get("plasmac.stop-type-out")}',
+               errors)
     return errors
 
 
@@ -689,4 +723,5 @@ CHECKS = {
     'T16': check_t16,
     'DROPIN': check_dropin,
     'T17': check_t17,
+    'T18': check_t18,
 }

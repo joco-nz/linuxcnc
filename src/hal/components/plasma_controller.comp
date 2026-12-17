@@ -1086,24 +1086,15 @@ FUNCTION(_) {
         case C10_TORCH:
         case C10_ARC:
             if(c10_tube_phase){
-                /* Tube cutting starts torch and pierce together; keep the
-                   original TORCH_ON -> ARC_OK -> PIERCE_DELAY ordering. */
-                if(c10_tube_phase == 1 && c4_phase == 0 && c5_phase == 0){
-                    state_code = 6;
-                }else if(c10_tube_phase == 1 && c4_phase <= 7){
-                    state_code = 6;
-                    c10_tube_phase = 2;
-                }else if(c4_phase == 7){
-                    state_code = 7;
-                }else if(c5_phase == 6 || c5_phase == 8 ||
-                         c5_phase == 9 || c5_phase == 10){
-                    state_code = c5_phase;
-                }else if(c4_arc_established){
-                    state_code = 7;
-                }else if(c5_phase){
+                /* Tube cutting starts torch and pierce together.  Torch
+                   phases take precedence so a pierce phase left over from the
+                   previous cut cannot appear before TORCH_ON/ARC_OK. */
+                if(c4_phase <= 7){
+                    state_code = c4_phase ? c4_phase : 6;
+                }else if(c5_phase >= 8 && c5_phase <= 10){
                     state_code = c5_phase;
                 }else{
-                    state_code = c4_phase;
+                    state_code = c4_phase ? c4_phase : 7;
                 }
             }else if(c4_arc_established && (c5_phase == 6 || c5_phase == 0)){
                 state_code = 8;

@@ -74,8 +74,8 @@ tests/plasmac_decomp/
 │   │   ├── baseline/     # headless baseline LinuxCNC config
 │   │   └── candidate/    # headless decomposed-stack LinuxCNC config
 │   ├── dropin/           # real QtPlasmaC metric HAL drop-in differential
-│   └── matrix/           # T01-T16 closed-loop differential matrix
-├── coverage/             # pin/state coverage audit + observed state artifact
+│   └── matrix/           # T01-T18 closed-loop differential matrix
+├── coverage/             # pin/state audit, pin behavior map, gcov measurement
 └── system/qtplasmac/README.md
 ```
 
@@ -174,7 +174,8 @@ exactly, filters sampler overruns, and applies scenario assertions:
 | `t14-faults` | Dry run, breakaway trip, offset-limit violation, invalid pierce height, external torch-off |
 | `t15-soak` | Repeated variable-cut soak with per-cut invariant checks |
 | `t16-performance` | Component `.tmax` budget, sampler integrity, thread order |
-| `t17-auto-volts` | LA-03 per-cut averaging reset and LA-04 invalid target-samples clamp |
+| `t17-auto-volts` | LA-03 per-cut averaging reset, LA-04 invalid target-samples clamp, tiny nonzero target |
+| `t18-bottom-limit` | Bottom Z soft-limit trip during a THC-enabled cut |
 
 Run just the system matrix with:
 
@@ -213,6 +214,40 @@ PLASMAC_COVERAGE_FILE=tests/plasmac_decomp/coverage/observed_states.jsonl \
     scripts/rip-environment runtests -p \
     tests/plasmac_decomp/system/matrix tests/plasmac_decomp/system/dropin
 ```
+
+## Pin behavior map
+
+`coverage/gen_pin_map.py` generates `coverage/pin_behavior.json` and
+`.md`, classifying every baseline pin by its strongest test evidence:
+`sampler` (exact transition comparison), `assert` (value asserted by
+`checks.py`), `wait`, `checkpoint`, `show`, `stimulus`, `net`, `mirror`,
+`manifest`, or curated `noop`. `coverage/pin-map` regenerates and compares the
+committed map, and `coverage/audit.py` enforces that every pin is mapped,
+output pins have more than manifest-only evidence, and the summary counts are
+consistent. Current summary: 196 pins, 40 asserted (all OUT), 154 covered,
+2 exempt (halcompile timing pins).
+
+## Coverage measurement
+
+`coverage/measure/` builds gcov-instrumented `plasmac` and C1-C10 modules,
+runs the same matrix plus drop-in scenarios for both sides, and aggregates
+line/branch data from the generated C sources back to the `.comp` files via
+their `#line` directives. It is opt-in (no `test.sh`) because it rebuilds
+modules and takes several minutes:
+
+```sh
+tests/plasmac_decomp/coverage/measure/build-cov.sh
+scripts/rip-environment tests/plasmac_decomp/coverage/measure/run-cov.sh
+```
+
+The committed `coverage.json` and `coverage-report.md` record per-file
+coverage, baseline-state alignment, scenario marginal coverage, and uncovered
+line ranges. Latest full run (T01-T15, T17, T18 and drop-in, all 18 scenarios
+differentially green under instrumentation): baseline `plasmac.comp` 71.1%
+lines / 63.3% branches; candidate aggregate 86.7% lines / 72.3% branches
+(per component: arc 95.5%, controller 94.9%, program 92.2%, pierce 91.7%,
+torch 90.8%, cut 80.4%, recovery 80.0%, scribe 74.2%, probe 68.0%,
+thc 100.0% lines).
 
 ## Current limitations
 
