@@ -19,8 +19,10 @@ Files:
 - `qtplasmac_l_metric_c10.ini` - launcher (metric, 16:9).
 - `qtplasmac_metric_c10_ini.inc` - copy of the metric INI include with
   C10-specific parameter/position files and `HALFILE`.
-- `qtplasmac_metric_c10.hal` - the stock `qtplasmac_metric.hal` with only the
-  controller lines changed.
+- `qtplasmac_metric_c10.hal` - motion/joint/estop wiring with the controller
+  lines changed.
+- `qtplasmac_comp.hal` - the external `plasmac.*` component connections,
+  split out so QtPlasmaC's config updater recognises the modern layout.
 - `qtplasmac_c10_links.hal` - generated C1-C10 component links.
 
 Launch:
@@ -47,6 +49,17 @@ The only HAL differences from `qtplasmac_metric.hal` are:
 -addf plasmac servo-thread
 +source ./qtplasmac_c10_links.hal
 ```
+
+All external `plasmac.*` nets are in `qtplasmac_comp.hal`, which the INI
+loads after the main HAL:
+
+```ini
+HALFILE = ./qtplasmac_metric_c10.hal
+HALFILE = ./qtplasmac_comp.hal
+```
+
+Keeping those nets inline makes the QtPlasmaC updater treat the config as
+pre-2022 and migrate it at first GUI start.
 
 Regenerate the link file after changing C10 or any `plasma_*` component:
 

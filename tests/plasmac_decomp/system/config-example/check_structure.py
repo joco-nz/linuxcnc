@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify the documented C10 example is exactly the stock config plus the
-documented controller substitutions."""
+documented controller/component split."""
 
 import sys
 from pathlib import Path
@@ -20,6 +20,14 @@ loadrt plasma_recovery names=recovery
 loadrt plasma_scribe names=scribe
 loadrt plasma_controller names=plasmac'''
 
+COMP_HEADER = '''# QtPlasmaC external component connections.
+#
+# Split out of qtplasmac_metric.hal so the QtPlasmaC config updater recognises
+# the modern layout (it migrates configs that keep these nets inline and have
+# no qtplasmac_comp.hal in their HALFILE list).
+#
+'''
+
 
 def compare(name, expected, actual):
     if expected != actual:
@@ -36,7 +44,14 @@ def compare(name, expected, actual):
 def main():
     ok = True
     stock = (CFG / 'qtplasmac_metric.hal').read_text()
-    expected = stock.replace('loadrt plasmac\n', CANDIDATE_LOADS + '\n', 1)
+    pin_lines = [line for line in stock.splitlines(True) if 'plasmac.' in line]
+    ok &= compare('qtplasmac_comp.hal', COMP_HEADER + ''.join(pin_lines),
+                  (CFG / 'qtplasmac_comp.hal').read_text())
+
+    expected = ''.join(line for line in stock.splitlines(True)
+                       if 'plasmac.' not in line)
+    expected = expected.replace('loadrt plasmac\n',
+                                CANDIDATE_LOADS + '\n', 1)
     expected = expected.replace('addf plasmac servo-thread\n',
                                 'source ./qtplasmac_c10_links.hal\n', 1)
     ok &= compare('qtplasmac_metric_c10.hal', expected,
@@ -51,7 +66,8 @@ def main():
             ('MACHINE                 = qtplasmac-metric',
              'MACHINE                 = qtplasmac-metric-c10'),
             ('HALFILE = ./qtplasmac_metric.hal',
-             'HALFILE = ./qtplasmac_metric_c10.hal')]:
+             'HALFILE = ./qtplasmac_metric_c10.hal\n'
+             'HALFILE = ./qtplasmac_comp.hal')]:
         inc = inc.replace(old, new, 1)
     ok &= compare('qtplasmac_metric_c10_ini.inc', inc,
                   (CFG / 'qtplasmac_metric_c10_ini.inc').read_text())

@@ -56,7 +56,7 @@ net sim:arc-voltage sensor-sim.arc-voltage-out => plasmac.arc-voltage-in
 ''')
 
 
-def write_ini(path, side, hal_path, postgui_path):
+def write_ini(path, side, hal_path, postgui_path, extra_hal=()):
     inc = (CONFIGS / 'qtplasmac_metric_ini.inc').read_text()
     # Drop the GUI-oriented sections and point all paths at the test fixture.
     inc = inc.replace('''[FILTER]
@@ -82,7 +82,10 @@ tap                     = qtplasmac_gcode
         elif line.startswith('MACHINE '):
             line = f'MACHINE = qtplasmac-dropin-{side}'
         elif line.startswith('HALFILE'):
-            line = f'HALFILE = {hal_path}\nHALFILE = {postgui_path}'
+            line = f'HALFILE = {hal_path}'
+            for item in extra_hal:
+                line += f'\nHALFILE = {item}'
+            line += f'\nHALFILE = {postgui_path}'
         elif line.startswith('POSTGUI_HALFILE'):
             continue
         lines.append(line)
@@ -113,6 +116,7 @@ def prepare(tmp, side):
         'loadusr -W hal_manualtoolchange\n',
         '# headless drop-in: GUI manualtoolchange helper omitted\n', 1)
     example_hal = os.environ.get('PLASMAC_DROPIN_CANDIDATE_HAL')
+    extra_hal = []
     if side == 'baseline':
         hal = real_hal
     elif example_hal:
@@ -128,6 +132,10 @@ def prepare(tmp, side):
                               line.split(None, 1)[1].strip()).resolve()
                 if dependency.exists():
                     shutil.copy(dependency, cfg / dependency.name)
+        comp_hal = source.parent / 'qtplasmac_comp.hal'
+        if comp_hal.exists():
+            shutil.copy(comp_hal, cfg / comp_hal.name)
+            extra_hal.append(cfg / comp_hal.name)
     else:
         hal = real_hal.replace('loadrt plasmac\n', CANDIDATE_LOADS + '\n', 1)
         links = cfg / 'candidate_links.hal'
@@ -143,7 +151,7 @@ def prepare(tmp, side):
     postgui = cfg / 'dropin_postgui.hal'
     write_postgui(postgui)
     ini = cfg / 'test.ini'
-    write_ini(ini, side, hal_path, postgui)
+    write_ini(ini, side, hal_path, postgui, extra_hal)
     return cfg
 
 

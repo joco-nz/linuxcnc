@@ -13,6 +13,7 @@ USER_M_PATH             = ./:../../nc_files/examples/plasmac/m_files:../../nc_fi
 
 [HAL]
 HALFILE = ./qtplasmac_metric_c10.hal
+HALFILE = ./qtplasmac_comp.hal
 POSTGUI_HALFILE         = custom_postgui.hal
 POSTGUI_HALFILE         = sim_postgui.hal
 HALUI                   = halui
