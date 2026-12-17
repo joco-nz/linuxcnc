@@ -304,14 +304,14 @@ def dot_design(matches):
             output_pins += 1
     lines = [
         'digraph c10_design_overview {',
-        '  graph [fontname="Helvetica", pad=0.2, nodesep=0.25,'
-        ' overlap=false, sep="+0.05", splines=true,',
+        '  graph [fontname="Helvetica", pad=0.3, nodesep=0.35,'
+        ' overlap=false, sep="+0.25", splines=true,',
         '         label="C10 decomposed PlasmaC controller - design overview'
         ' (validated against the HAL net)",',
         '         labelloc=t, fontsize=16];',
         '  node [shape=box, style="rounded,filled", fontname="Helvetica",'
-        ' fontsize=11, margin="0.14,0.07"];',
-        '  edge [fontname="Helvetica", fontsize=9];',
+        ' fontsize=13, margin="0.22,0.12"];',
+        '  edge [fontname="Helvetica", fontsize=10];',
         '',
     ]
     for name in ('external', 'c10', 'probe', 'pierce', 'torch', 'cut',
