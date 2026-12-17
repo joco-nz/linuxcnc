@@ -8,6 +8,7 @@ setp, and other HAL statement remains byte-identical to the real netlist.
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -111,8 +112,22 @@ def prepare(tmp, side):
     real_hal = real_hal.replace(
         'loadusr -W hal_manualtoolchange\n',
         '# headless drop-in: GUI manualtoolchange helper omitted\n', 1)
+    example_hal = os.environ.get('PLASMAC_DROPIN_CANDIDATE_HAL')
     if side == 'baseline':
         hal = real_hal
+    elif example_hal:
+        # Load a documented C10 config verbatim (apart from the Tk tool-change
+        # helper).  Copy files it sources next to it so relative paths work.
+        source = Path(example_hal)
+        hal = source.read_text().replace(
+            'loadusr -W hal_manualtoolchange\n',
+            '# headless drop-in: GUI manualtoolchange helper omitted\n', 1)
+        for line in hal.splitlines():
+            if line.startswith('source '):
+                dependency = (source.parent /
+                              line.split(None, 1)[1].strip()).resolve()
+                if dependency.exists():
+                    shutil.copy(dependency, cfg / dependency.name)
     else:
         hal = real_hal.replace('loadrt plasmac\n', CANDIDATE_LOADS + '\n', 1)
         links = cfg / 'candidate_links.hal'

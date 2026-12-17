@@ -6,3 +6,64 @@ There are three screen formats available in both metric and imperial units:
 1. qtplasmac_l - 16:9 format, minimum resolution 1366x768
 2. qtplasmac_p - 9:16 format,minimum resolution 768x1366
 3. qtplasmac_s - 4:3 minimum resolution 1024x768
+
+## Decomposed controller (C10) example
+
+`qtplasmac_l_metric_c10.ini` runs the same QtPlasmaC 16:9 metric screen and
+HAL netlist with the decomposed controller stack instead of the monolithic
+`plasmac` component.  The external `plasmac.*` pin names, types and directions
+are unchanged, so the GUI and post-GUI files work as-is.
+
+Files:
+
+- `qtplasmac_l_metric_c10.ini` - launcher (metric, 16:9).
+- `qtplasmac_metric_c10_ini.inc` - copy of the metric INI include with
+  C10-specific parameter/position files and `HALFILE`.
+- `qtplasmac_metric_c10.hal` - the stock `qtplasmac_metric.hal` with only the
+  controller lines changed.
+- `qtplasmac_c10_links.hal` - generated C1-C10 component links.
+
+Launch:
+
+```sh
+linuxcnc configs/sim/qtplasmac/qtplasmac_l_metric_c10.ini
+```
+
+The only HAL differences from `qtplasmac_metric.hal` are:
+
+```diff
+-loadrt plasmac
++loadrt plasma_arc names=arc
++loadrt plasma_program names=program
++loadrt plasma_probe names=probe
++loadrt plasma_torch names=torch
++loadrt plasma_pierce names=pierce
++loadrt plasma_thc names=thc
++loadrt plasma_cut names=cut
++loadrt plasma_recovery names=recovery
++loadrt plasma_scribe names=scribe
++loadrt plasma_controller names=plasmac
+...
+-addf plasmac servo-thread
++source ./qtplasmac_c10_links.hal
+```
+
+Regenerate the link file after changing C10 or any `plasma_*` component:
+
+```sh
+python3 tests/plasmac_decomp/common/gen_c10_links.py \
+    --thread servo-thread \
+    configs/sim/qtplasmac/qtplasmac_c10_links.hal
+```
+
+Notes:
+
+- `plasmac.low-cut-volts` is `real` on C10 (the untouched baseline component
+  keeps `sint`); this approved divergence is recorded in
+  `tests/plasmac_decomp/compat/divergences.json`.
+- The original `plasmac.comp` is unchanged and the stock configuration still
+  uses it.
+- This example needs a display for the QtPlasmaC GUI.  Hardware-in-the-loop
+  behavior is not validated by it.
+- To make a 9:16, 4:3, or imperial variant, copy the launcher and change only
+  its `DISPLAY`/`INCLUDE` lines to the matching stock INI.
