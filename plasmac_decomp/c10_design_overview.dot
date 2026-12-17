@@ -1,34 +1,34 @@
 digraph c10_design_overview {
   graph [fontname="Helvetica", pad=0.3, nodesep=0.35, overlap=prism, sep="+0.25", splines=true,
-         label="C10 decomposed PlasmaC controller - design overview (validated against the HAL net)",
+         label="C10 decomposed PlasmaC controller - design overview (validated against the HAL net)\nblue = data  ·  black = control  ·  gray dashed = status  ·  purple dotted = offset feedback  ·  gray bold = external",
          labelloc=t, fontsize=16];
   node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13, margin="0.22,0.12"];
   edge [fontname="Helvetica", fontsize=10];
 
   "external" [label="external plasmac.*
-196-pin machine I/O", fillcolor="#f2f2f2"];
+196-pin machine I/O", fillcolor="#f2f2f2", pos="100,400!", pin=true];
   "c10" [label="C10 plasmac
-controller / arbiter", fillcolor="#f2d9d9"];
+controller / arbiter", fillcolor="#f2d9d9", pos="350,400!", pin=true];
   "probe" [label="C3 probe
-IHS & targets", fillcolor="#dbe9f6"];
+IHS & targets", fillcolor="#dbe9f6", pos="880,700!", pin=true];
   "pierce" [label="C5 pierce
-height & delay", fillcolor="#e8f0d8"];
+height & delay", fillcolor="#e8f0d8", pos="880,450!", pin=true];
   "torch" [label="C4 torch
-ignition & pulse", fillcolor="#fde9d9"];
+ignition & pulse", fillcolor="#fde9d9", pos="620,450!", pin=true];
   "cut" [label="C6 cut
-modes & cleanup", fillcolor="#d9f0e8"];
+modes & cleanup", fillcolor="#d9f0e8", pos="620,200!", pin=true];
   "thc" [label="C2 thc
-PID & locks", fillcolor="#eadff5"];
+PID & locks", fillcolor="#eadff5", pos="880,200!", pin=true];
   "arc" [label="C1 arc
-voltage & arc-ok", fillcolor="#e0f2f2"];
+voltage & arc-ok", fillcolor="#e0f2f2", pos="1140,700!", pin=true];
   "program" [label="C9 program
-stats & scaling", fillcolor="#f7f0d9"];
+stats & scaling", fillcolor="#f7f0d9", pos="620,700!", pin=true];
   "recovery" [label="C7 recovery
-consumable / recovery", fillcolor="#f5e6d9"];
+consumable / recovery", fillcolor="#f5e6d9", pos="620,50!", pin=true];
   "scribe" [label="C8 scribe
-arm & on", fillcolor="#e6e6f7"];
+arm & on", fillcolor="#e6e6f7", pos="880,50!", pin=true];
   "feedback" [label="offset feedback
-x/y/z converters", fillcolor="#eeeeee"];
+x/y/z converters", fillcolor="#eeeeee", pos="350,60!", pin=true];
 
   "external" -> "c10" [label="external inputs (144)", color="#999999", style="bold", penwidth=4.0];
   "c10" -> "external" [label="external outputs (52)", color="#999999", style="bold", penwidth=4.0];
@@ -40,33 +40,33 @@ x/y/z converters", fillcolor="#eeeeee"];
   "c10" -> "scribe" [color="#333333", style="solid", penwidth=1.6];
   "c10" -> "thc" [color="#333333", style="solid", penwidth=1.4];
   "c10" -> "program" [color="#333333", style="solid", penwidth=1.8];
-  "arc" -> "thc" [label="volts / ok", color="#1f6fb2", style="solid", penwidth=1.4];
-  "arc" -> "torch" [label="volts / ok", color="#1f6fb2", style="solid", penwidth=1.4];
-  "arc" -> "cut" [label="volts / ok / avg", color="#1f6fb2", style="solid", penwidth=1.8];
+  "arc" -> "thc" [label="V", color="#1f6fb2", style="solid", penwidth=1.4];
+  "arc" -> "torch" [label="V", color="#1f6fb2", style="solid", penwidth=1.4];
+  "arc" -> "cut" [label="V avg", color="#1f6fb2", style="solid", penwidth=1.8];
   "cut" -> "thc" [label="target", color="#1f6fb2", style="solid", penwidth=1.2];
   "cut" -> "arc" [label="target", color="#1f6fb2", style="solid", penwidth=1.2];
-  "thc" -> "cut" [label="thc status", color="#1f6fb2", style="solid", penwidth=1.6];
+  "thc" -> "cut" [label="THC", color="#1f6fb2", style="solid", penwidth=1.6];
   "probe" -> "pierce" [label="targets", color="#1f6fb2", style="solid", penwidth=2.6];
-  "probe" -> "cut" [label="targets / limits", color="#1f6fb2", style="solid", penwidth=2.2];
+  "probe" -> "cut" [label="limits", color="#1f6fb2", style="solid", penwidth=2.2];
   "probe" -> "thc" [label="limits", color="#1f6fb2", style="solid", penwidth=1.4];
-  "probe" -> "recovery" [label="op velocity", color="#1f6fb2", style="solid", penwidth=1.4];
+  "probe" -> "recovery" [label="op vel", color="#1f6fb2", style="solid", penwidth=1.4];
   "torch" -> "arc" [label="torch", color="#1f6fb2", style="solid", penwidth=1.2];
   "torch" -> "cut" [label="torch", color="#1f6fb2", style="solid", penwidth=1.2];
-  "torch" -> "recovery" [label="pulse / ohmic", color="#1f6fb2", style="solid", penwidth=1.4];
-  "torch" -> "program" [label="torch / pierce", color="#1f6fb2", style="solid", penwidth=1.4];
-  "recovery" -> "pierce" [label="recovering", color="#1f6fb2", style="solid", penwidth=1.2];
+  "torch" -> "recovery" [label="pulse", color="#1f6fb2", style="solid", penwidth=1.4];
+  "torch" -> "program" [label="pierce", color="#1f6fb2", style="solid", penwidth=1.4];
+  "recovery" -> "pierce" [label="recover", color="#1f6fb2", style="solid", penwidth=1.2];
   "cut" -> "program" [label="cutting", color="#888888", style="dashed", penwidth=1.2];
-  "program" -> "cut" [label="scales / feed", color="#1f6fb2", style="solid", penwidth=2.2];
+  "program" -> "cut" [label="scales", color="#1f6fb2", style="solid", penwidth=2.2];
   "program" -> "pierce" [label="scales", color="#1f6fb2", style="solid", penwidth=1.8];
   "program" -> "probe" [label="scales", color="#1f6fb2", style="solid", penwidth=2.0];
   "program" -> "recovery" [label="scales", color="#1f6fb2", style="solid", penwidth=2.0];
-  "program" -> "thc" [label="scales / feed", color="#1f6fb2", style="solid", penwidth=2.0];
-  "c10" -> "feedback" [label="offset mux", color="#7a5aa6", style="dotted", penwidth=1.6];
-  "feedback" -> "probe" [label="offsets", color="#7a5aa6", style="dotted", penwidth=1.6];
-  "feedback" -> "pierce" [label="offsets", color="#7a5aa6", style="dotted", penwidth=1.6];
-  "feedback" -> "cut" [label="offsets", color="#7a5aa6", style="dotted", penwidth=1.6];
-  "feedback" -> "recovery" [label="offsets", color="#7a5aa6", style="dotted", penwidth=1.6];
-  "feedback" -> "thc" [label="offsets", color="#7a5aa6", style="dotted", penwidth=1.2];
+  "program" -> "thc" [label="scales", color="#1f6fb2", style="solid", penwidth=2.0];
+  "c10" -> "feedback" [label="mux", color="#7a5aa6", style="dotted", penwidth=1.6];
+  "feedback" -> "probe" [label="offset", color="#7a5aa6", style="dotted", penwidth=1.6];
+  "feedback" -> "pierce" [label="offset", color="#7a5aa6", style="dotted", penwidth=1.6];
+  "feedback" -> "cut" [label="offset", color="#7a5aa6", style="dotted", penwidth=1.6];
+  "feedback" -> "recovery" [label="offset", color="#7a5aa6", style="dotted", penwidth=1.6];
+  "feedback" -> "thc" [label="offset", color="#7a5aa6", style="dotted", penwidth=1.2];
   "arc" -> "c10" [color="#888888", style="dashed", penwidth=1.2];
   "probe" -> "c10" [color="#888888", style="dashed", penwidth=4.0];
   "torch" -> "c10" [color="#888888", style="dashed", penwidth=3.2];

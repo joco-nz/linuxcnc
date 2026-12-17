@@ -55,6 +55,24 @@ DESIGN_NODES = {
                  {'x_feedback', 'y_feedback', 'z_feedback'}, '#eeeeee'),
 }
 
+# Curated design-level layout (points, y up).  Positions are presentation
+# only: grouping puts the external interface and C10 on the left, the
+# sequencers in the middle, and the cutting chain on the right.
+DESIGN_POS = {
+    'external': (100, 400),
+    'c10': (350, 400),
+    'program': (620, 700),
+    'probe': (880, 700),
+    'torch': (620, 450),
+    'pierce': (880, 450),
+    'arc': (1140, 700),
+    'cut': (620, 200),
+    'thc': (880, 200),
+    'recovery': (620, 50),
+    'scribe': (880, 50),
+    'feedback': (350, 60),
+}
+
 # (label, source, sink, signal pattern, style).  Every flow must match at
 # least one real HAL edge; omissions are allowed, inventions are not.
 DESIGN_FLOWS = [
@@ -78,52 +96,52 @@ DESIGN_FLOWS = [
     ('', 'c10', 'program',
      r'^c9-.*-request$', 'control'),
 
-    ('volts / ok', 'arc', 'thc',
+    ('V', 'arc', 'thc',
      r'^arc-(voltage-out|ok-out)$', 'data'),
-    ('volts / ok', 'arc', 'torch',
+    ('V', 'arc', 'torch',
      r'^arc-(voltage-out|ok-out)$', 'data'),
-    ('volts / ok / avg', 'arc', 'cut',
+    ('V avg', 'arc', 'cut',
      r'^arc-(voltage-out|ok-out|voltage-average|voltage-average-valid)$',
      'data'),
     ('target', 'cut', 'thc', r'^c6-target-volts$', 'data'),
     ('target', 'cut', 'arc', r'^c6-target-volts$', 'data'),
-    ('thc status', 'thc', 'cut',
+    ('THC', 'thc', 'cut',
      r'^c(6-thc-active|2-limit-paused|2-low-cut-trip)$', 'data'),
     ('targets', 'probe', 'pierce',
      r'^c3-(pierce-target|pierce-end-target|puddle-target|cut-target|'
      r'op-x-start|op-y-start|op-x-velocity|op-y-velocity)$', 'data'),
-    ('targets / limits', 'probe', 'cut',
+    ('limits', 'probe', 'cut',
      r'^c3-(cut-target|safe-target|offset-min|offset-max|safe-available|'
      r'safe-alarm)$', 'data'),
     ('limits', 'probe', 'thc', r'^c3-offset-(min|max)$', 'data'),
-    ('op velocity', 'probe', 'recovery',
+    ('op vel', 'probe', 'recovery',
      r'^c3-op-(x|y)-velocity$', 'data'),
     ('torch', 'torch', 'arc', r'^c4-torch-on$', 'data'),
     ('torch', 'torch', 'cut', r'^c4-torch-on$', 'data'),
-    ('pulse / ohmic', 'torch', 'recovery',
+    ('pulse', 'torch', 'recovery',
      r'^c4-(pulse-done|ohmic-done)$', 'data'),
-    ('torch / pierce', 'torch', 'program',
+    ('pierce', 'torch', 'program',
      r'^c4-(torch-on|pierce-event)$', 'data'),
-    ('recovering', 'recovery', 'pierce', r'^c7-cut-recovering$', 'data'),
+    ('recover', 'recovery', 'pierce', r'^c7-cut-recovering$', 'data'),
     ('cutting', 'cut', 'program', r'^c6-cutting$', 'status'),
 
-    ('scales / feed', 'program', 'cut', r'^c9-', 'data'),
+    ('scales', 'program', 'cut', r'^c9-', 'data'),
     ('scales', 'program', 'pierce', r'^c9-', 'data'),
     ('scales', 'program', 'probe', r'^c9-', 'data'),
     ('scales', 'program', 'recovery', r'^c9-', 'data'),
-    ('scales / feed', 'program', 'thc', r'^c9-', 'data'),
+    ('scales', 'program', 'thc', r'^c9-', 'data'),
 
-    ('offset mux', 'c10', 'feedback',
+    ('mux', 'c10', 'feedback',
      r'^plasmac:(x|y|z)-offset-counts$', 'feedback'),
-    ('offsets', 'feedback', 'probe', r'^[xyz]-offset-feedback$',
+    ('offset', 'feedback', 'probe', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offsets', 'feedback', 'pierce', r'^[xyz]-offset-feedback$',
+    ('offset', 'feedback', 'pierce', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offsets', 'feedback', 'cut', r'^[xyz]-offset-feedback$',
+    ('offset', 'feedback', 'cut', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offsets', 'feedback', 'recovery', r'^[xyz]-offset-feedback$',
+    ('offset', 'feedback', 'recovery', r'^[xyz]-offset-feedback$',
      'feedback'),
-    ('offsets', 'feedback', 'thc', r'^z-offset-feedback$',
+    ('offset', 'feedback', 'thc', r'^z-offset-feedback$',
      'feedback'),
 
     ('', 'arc', 'c10', r'^c1-', 'status'),
@@ -307,7 +325,9 @@ def dot_design(matches):
         '  graph [fontname="Helvetica", pad=0.3, nodesep=0.35,'
         ' overlap=prism, sep="+0.25", splines=true,',
         '         label="C10 decomposed PlasmaC controller - design overview'
-        ' (validated against the HAL net)",',
+        ' (validated against the HAL net)\\n'
+        'blue = data  ·  black = control  ·  gray dashed = status  ·  '
+        'purple dotted = offset feedback  ·  gray bold = external",',
         '         labelloc=t, fontsize=16];',
         '  node [shape=box, style="rounded,filled", fontname="Helvetica",'
         ' fontsize=13, margin="0.22,0.12"];',
@@ -317,7 +337,10 @@ def dot_design(matches):
     for name in ('external', 'c10', 'probe', 'pierce', 'torch', 'cut',
                  'thc', 'arc', 'program', 'recovery', 'scribe', 'feedback'):
         label, _components, color = DESIGN_NODES[name]
-        lines.append(f'  "{name}" [label="{label}", fillcolor="{color}"];')
+        x, y = DESIGN_POS[name]
+        lines.append(
+            f'  "{name}" [label="{label}", fillcolor="{color}", '
+            f'pos="{x},{y}!", pin=true];')
     lines.append('')
     for index, (label, src, dst, pattern, style) in enumerate(DESIGN_FLOWS):
         color, dash, _arrow = DESIGN_STYLES[style]
@@ -354,8 +377,9 @@ def verify(pin_edges, internal, external):
 
 def render(dot_path, engine):
     svg_path = dot_path.with_suffix('.svg')
+    command = {'neato-n2': ['neato', '-n2']}.get(engine, [engine])
     try:
-        subprocess.run([engine, '-Tsvg', str(dot_path), '-o', str(svg_path)],
+        subprocess.run(command + ['-Tsvg', str(dot_path), '-o', str(svg_path)],
                        check=True, capture_output=True)
     except (OSError, subprocess.CalledProcessError) as exc:
         print(f'warning: could not render {svg_path.name}: {exc}', file=sys.stderr)
@@ -394,7 +418,7 @@ def main(argv):
     if design_level:
         path = outdir / 'c10_design_overview.dot'
         path.write_text(dot_design(matches))
-        written.append((path, 'neato'))
+        written.append((path, 'neato-n2'))
     for path, engine in written:
         print(f'Wrote {path}')
         if not args.dot_only:
