@@ -213,7 +213,9 @@ the three generated offset-feedback converter taps (`check_nets.py`).
 
 - `plasmac_decomp/c10_component_graph.dot/.svg` - aggregated component edges
   (label = signal count, dashed = external mirror only),
-- `plasmac_decomp/c10_pin_graph.dot/.svg` - every pin-level net.
+- `plasmac_decomp/c10_pin_graph.dot/.svg` - every pin-level net,
+- `plasmac_decomp/c10_design_overview.dot/.svg` - conceptual C1-C10 design
+  flows, each validated against the HAL net.
 
 ```sh
 python3 plasmac_decomp/graph_links.py

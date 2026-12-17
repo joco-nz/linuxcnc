@@ -2,16 +2,19 @@
 """Generate connection graphs from the working C10 HAL net.
 
 The generated link file is the source of truth, so the graphs cannot drift
-from the tested configuration.  Two levels are produced:
+from the tested configuration.  Three levels are produced:
 
 * component - aggregated edges between HAL components (edge label = signals),
-* pin       - every HAL net edge between individual pins.
+* pin       - every HAL net edge between individual pins,
+* design    - conceptual C1-C10 flows; every shown flow must match a real
+              HAL edge, so the overview cannot drift from the implementation.
 
 Only the DOT files are byte-deterministic and freshness-gated; SVG output
 depends on the installed Graphviz version.
 """
 
 import argparse
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -35,6 +38,112 @@ ROLE_COLORS = {
     'x_feedback': '#eeeeee', 'y_feedback': '#eeeeee',
 }
 EXTERNAL_COLOR = '#f7f7f7'
+
+DESIGN_NODES = {
+    'external': ('external plasmac.*\n196-pin machine I/O', set(), '#f2f2f2'),
+    'c10': ('C10 plasmac\ncontroller / arbiter', {'plasmac'}, '#f2d9d9'),
+    'arc': ('C1 arc\nvoltage & arc-ok', {'arc'}, '#e0f2f2'),
+    'program': ('C9 program\nstats & scaling', {'program'}, '#f7f0d9'),
+    'probe': ('C3 probe\nIHS & targets', {'probe'}, '#dbe9f6'),
+    'torch': ('C4 torch\nignition & pulse', {'torch'}, '#fde9d9'),
+    'pierce': ('C5 pierce\nheight & delay', {'pierce'}, '#e8f0d8'),
+    'thc': ('C2 thc\nPID & locks', {'thc'}, '#eadff5'),
+    'cut': ('C6 cut\nmodes & cleanup', {'cut'}, '#d9f0e8'),
+    'recovery': ('C7 recovery\nconsumable / recovery', {'recovery'}, '#f5e6d9'),
+    'scribe': ('C8 scribe\narm & on', {'scribe'}, '#e6e6f7'),
+    'feedback': ('offset feedback\nx/y/z converters',
+                 {'x_feedback', 'y_feedback', 'z_feedback'}, '#eeeeee'),
+}
+
+# (label, source, sink, signal pattern, style).  Every flow must match at
+# least one real HAL edge; omissions are allowed, inventions are not.
+DESIGN_FLOWS = [
+    ('external inputs', 'external', 'c10', None, 'external'),
+    ('external outputs', 'c10', 'external', None, 'external'),
+
+    ('start / abort / operation', 'c10', 'torch',
+     r'^c4-(tool|start|abort|operation|torch-off)$', 'control'),
+    ('start / abort / arc', 'c10', 'pierce',
+     r'^c5-(start|abort|arc-established)$', 'control'),
+    ('start / abort / probe-test', 'c10', 'probe',
+     r'^c3-(start|abort|probe-testing)$', 'control'),
+    ('start / abort / cleanup', 'c10', 'cut',
+     r'^c6-(start|abort|force-max-height|hold-idle|cut-end|recovery-done)$',
+     'control'),
+    ('start / abort / operation', 'c10', 'recovery',
+     r'^c7-(start|abort|operation)$', 'control'),
+    ('tool / start / abort', 'c10', 'scribe',
+     r'^c8-(tool|start|abort)$', 'control'),
+    ('active / enable', 'c10', 'thc', r'^c2-(active|enable)$', 'control'),
+    ('program requests', 'c10', 'program',
+     r'^c9-.*-request$', 'control'),
+
+    ('arc voltage / arc-ok', 'arc', 'thc',
+     r'^arc-(voltage-out|ok-out)$', 'data'),
+    ('arc voltage / arc-ok', 'arc', 'torch',
+     r'^arc-(voltage-out|ok-out)$', 'data'),
+    ('voltage / arc-ok / average', 'arc', 'cut',
+     r'^arc-(voltage-out|ok-out|voltage-average|voltage-average-valid)$',
+     'data'),
+    ('target volts', 'cut', 'thc', r'^c6-target-volts$', 'data'),
+    ('target volts', 'cut', 'arc', r'^c6-target-volts$', 'data'),
+    ('THC active / limit / low-cut', 'thc', 'cut',
+     r'^c(6-thc-active|2-limit-paused|2-low-cut-trip)$', 'data'),
+    ('height targets', 'probe', 'pierce',
+     r'^c3-(pierce-target|pierce-end-target|puddle-target|cut-target|'
+     r'op-x-start|op-y-start|op-x-velocity|op-y-velocity)$', 'data'),
+    ('cut/safe targets & limits', 'probe', 'cut',
+     r'^c3-(cut-target|safe-target|offset-min|offset-max|safe-available|'
+     r'safe-alarm)$', 'data'),
+    ('offset limits', 'probe', 'thc', r'^c3-offset-(min|max)$', 'data'),
+    ('offset probe velocity', 'probe', 'recovery',
+     r'^c3-op-(x|y)-velocity$', 'data'),
+    ('torch on', 'torch', 'arc', r'^c4-torch-on$', 'data'),
+    ('torch on', 'torch', 'cut', r'^c4-torch-on$', 'data'),
+    ('pulse / ohmic done', 'torch', 'recovery',
+     r'^c4-(pulse-done|ohmic-done)$', 'data'),
+    ('torch on / pierce event', 'torch', 'program',
+     r'^c4-(torch-on|pierce-event)$', 'data'),
+    ('cut recovering', 'recovery', 'pierce', r'^c7-cut-recovering$', 'data'),
+    ('cutting state', 'cut', 'program', r'^c6-cutting$', 'status'),
+
+    ('velocities / scales / feed', 'program', 'cut', r'^c9-', 'data'),
+    ('velocities / scales', 'program', 'pierce', r'^c9-', 'data'),
+    ('velocities / scales', 'program', 'probe', r'^c9-', 'data'),
+    ('velocities / scales', 'program', 'recovery', r'^c9-', 'data'),
+    ('velocities / scales / feed', 'program', 'thc', r'^c9-', 'data'),
+
+    ('offset mux', 'c10', 'feedback',
+     r'^plasmac:(x|y|z)-offset-counts$', 'feedback'),
+    ('offset feedback', 'feedback', 'probe', r'^[xyz]-offset-feedback$',
+     'feedback'),
+    ('offset feedback', 'feedback', 'pierce', r'^[xyz]-offset-feedback$',
+     'feedback'),
+    ('offset feedback', 'feedback', 'cut', r'^[xyz]-offset-feedback$',
+     'feedback'),
+    ('offset feedback', 'feedback', 'recovery', r'^[xyz]-offset-feedback$',
+     'feedback'),
+    ('offset feedback', 'feedback', 'thc', r'^z-offset-feedback$',
+     'feedback'),
+
+    ('phase / done / offsets', 'arc', 'c10', r'^c1-', 'status'),
+    ('phase / done / offsets', 'probe', 'c10', r'^c3-', 'status'),
+    ('phase / done / status', 'torch', 'c10', r'^c4-', 'status'),
+    ('phase / done / offsets', 'pierce', 'c10', r'^c5-', 'status'),
+    ('phase / locks / offsets', 'thc', 'c10', r'^c(6|2)-', 'status'),
+    ('phase / requests / offsets', 'cut', 'c10', r'^c6-', 'status'),
+    ('phase / recovery / offsets', 'recovery', 'c10', r'^c7-', 'status'),
+    ('phase / done', 'scribe', 'c10', r'^c8-', 'status'),
+    ('statistics / program state', 'program', 'c10', r'^c9-', 'status'),
+]
+
+DESIGN_STYLES = {
+    'control': ('#333333', 'solid', 'normal'),
+    'data': ('#1f6fb2', 'solid', 'normal'),
+    'status': ('#888888', 'dashed', 'normal'),
+    'feedback': ('#7a5aa6', 'dotted', 'normal'),
+    'external': ('#999999', 'bold', 'normal'),
+}
 
 
 def parse_hal(path):
@@ -159,6 +268,72 @@ def dot_pin(pin_edges, pins):
     return '\n'.join(lines) + '\n'
 
 
+def design_matches():
+    """Return {flow index: match count} and validate every design flow."""
+    edges = []
+    for signal, source, sinks in parse_hal(LINKS):
+        for sink in sinks:
+            edges.append((component(source), component(sink), signal))
+    matches = {}
+    for index, (_label, src, dst, pattern, _style) in enumerate(DESIGN_FLOWS):
+        if src == 'external' or dst == 'external':
+            continue
+        src_components = DESIGN_NODES[src][1]
+        dst_components = DESIGN_NODES[dst][1]
+        count = sum(
+            1 for a, b, signal in edges
+            if a in src_components and b in dst_components and
+            re.search(pattern, signal))
+        if not count:
+            raise RuntimeError(
+                f'design flow {DESIGN_FLOWS[index][0]!r} '
+                f'({src} -> {dst}) matches no HAL edge')
+        matches[index] = count
+    return matches
+
+
+def dot_design(matches):
+    input_pins = output_pins = 0
+    for line in BASELINE_PINS.read_text().splitlines():
+        if not line.strip():
+            continue
+        fields = line.split()
+        if fields[2] == 'IN':
+            input_pins += 1
+        else:
+            output_pins += 1
+    lines = [
+        'digraph c10_design_overview {',
+        '  graph [rankdir=LR, fontname="Helvetica", pad=0.35, nodesep=0.5,'
+        ' ranksep=1.0,',
+        '         label="C10 decomposed PlasmaC controller - design overview'
+        ' (validated against the HAL net)",',
+        '         labelloc=t, fontsize=18];',
+        '  node [shape=box, style="rounded,filled", fontname="Helvetica",'
+        ' fontsize=11, margin="0.14,0.07"];',
+        '  edge [fontname="Helvetica", fontsize=9];',
+        '',
+    ]
+    for name in ('external', 'c10', 'probe', 'pierce', 'torch', 'cut',
+                 'thc', 'arc', 'program', 'recovery', 'scribe', 'feedback'):
+        label, _components, color = DESIGN_NODES[name]
+        lines.append(f'  "{name}" [label="{label}", fillcolor="{color}"];')
+    lines.append('')
+    for index, (label, src, dst, pattern, style) in enumerate(DESIGN_FLOWS):
+        color, dash, _arrow = DESIGN_STYLES[style]
+        if src == 'external' or dst == 'external':
+            count = input_pins if dst == 'c10' else output_pins
+            label = f'{label} ({count})'
+        else:
+            count = matches[index]
+        width = min(4.0, 1.0 + count / 5.0)
+        lines.append(
+            f'  "{src}" -> "{dst}" [label="{label}", color="{color}", '
+            f'style="{dash}", penwidth={width:.1f}];')
+    lines.append('}')
+    return '\n'.join(lines) + '\n'
+
+
 def verify(pin_edges, internal, external):
     expected_pins = Counter()
     expected_internal = Counter()
@@ -189,7 +364,8 @@ def render(dot_path, engine):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--level', choices=('component', 'pin', 'both'),
+    parser.add_argument('--level', choices=('component', 'pin', 'design',
+                                             'both', 'all'),
                         default='both')
     parser.add_argument('--outdir', default=str(HERE))
     parser.add_argument('--dot-only', action='store_true')
@@ -199,19 +375,25 @@ def main(argv):
 
     internal, external, pin_edges, components, pins = collect()
     verify(pin_edges, internal, external)
+    design_level = args.level in ('design', 'all')
+    matches = design_matches() if design_level else None
     missing = PLASMA_COMPONENTS - components
     if missing:
         raise RuntimeError(f'components missing from the HAL: {sorted(missing)}')
 
     written = []
-    if args.level in ('component', 'both'):
+    if args.level in ('component', 'both', 'all'):
         path = outdir / 'c10_component_graph.dot'
         path.write_text(dot_component(internal, external))
         written.append((path, 'dot'))
-    if args.level in ('pin', 'both'):
+    if args.level in ('pin', 'both', 'all'):
         path = outdir / 'c10_pin_graph.dot'
         path.write_text(dot_pin(pin_edges, pins))
         written.append((path, 'sfdp'))
+    if design_level:
+        path = outdir / 'c10_design_overview.dot'
+        path.write_text(dot_design(matches))
+        written.append((path, 'dot'))
     for path, engine in written:
         print(f'Wrote {path}')
         if not args.dot_only:
