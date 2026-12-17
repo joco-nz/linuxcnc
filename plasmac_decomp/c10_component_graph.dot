@@ -1,0 +1,77 @@
+digraph c10_component_graph {
+  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.45, ranksep=0.9,
+         label="C10 decomposed PlasmaC controller - component connections",
+         labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, margin="0.12,0.06"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  "arc" [label="arc", fillcolor="#e0f2f2"];
+  "cut" [label="cut", fillcolor="#d9f0e8"];
+  "pierce" [label="pierce", fillcolor="#e8f0d8"];
+  "plasmac" [label="plasmac (C10)\n196 external pins", fillcolor="#f2d9d9"];
+  "probe" [label="probe", fillcolor="#dbe9f6"];
+  "program" [label="program", fillcolor="#f7f0d9"];
+  "recovery" [label="recovery", fillcolor="#f5e6d9"];
+  "scribe" [label="scribe", fillcolor="#e6e6f7"];
+  "thc" [label="thc", fillcolor="#eadff5"];
+  "torch" [label="torch", fillcolor="#fde9d9"];
+  "x_feedback" [label="x_feedback", fillcolor="#eeeeee"];
+  "y_feedback" [label="y_feedback", fillcolor="#eeeeee"];
+  "z_feedback" [label="z_feedback", fillcolor="#eeeeee"];
+
+  "arc" -> "cut" [label="4"];
+  "arc" -> "plasmac" [label="5"];
+  "arc" -> "thc" [label="2"];
+  "arc" -> "torch" [label="2"];
+  "cut" -> "arc" [label="1"];
+  "cut" -> "plasmac" [label="22", penwidth=2.8];
+  "cut" -> "program" [label="1"];
+  "cut" -> "thc" [label="1"];
+  "pierce" -> "plasmac" [label="12", penwidth=2.0];
+  "plasmac" -> "arc" [label="14 ext", style=dashed, color="#888888", penwidth=2.2];
+  "plasmac" -> "cut" [label="6 / 37 ext", color="#666666", penwidth=4.0];
+  "plasmac" -> "pierce" [label="3 / 27 ext", color="#666666", penwidth=3.5];
+  "plasmac" -> "probe" [label="3 / 36 ext", color="#666666", penwidth=4.0];
+  "plasmac" -> "program" [label="4 / 18 ext", color="#666666", penwidth=2.8];
+  "plasmac" -> "recovery" [label="3 / 27 ext", color="#666666", penwidth=3.5];
+  "plasmac" -> "scribe" [label="3 / 3 ext", color="#666666"];
+  "plasmac" -> "thc" [label="2 / 16 ext", color="#666666", penwidth=2.5];
+  "plasmac" -> "torch" [label="5 / 14 ext", color="#666666", penwidth=2.6];
+  "plasmac" -> "x_feedback" [label="1"];
+  "plasmac" -> "y_feedback" [label="1"];
+  "plasmac" -> "z_feedback" [label="1"];
+  "probe" -> "cut" [label="6"];
+  "probe" -> "pierce" [label="8"];
+  "probe" -> "plasmac" [label="15", penwidth=2.2];
+  "probe" -> "recovery" [label="2"];
+  "probe" -> "thc" [label="2"];
+  "program" -> "cut" [label="6"];
+  "program" -> "pierce" [label="4"];
+  "program" -> "plasmac" [label="15", penwidth=2.2];
+  "program" -> "probe" [label="5"];
+  "program" -> "recovery" [label="5"];
+  "program" -> "thc" [label="5"];
+  "recovery" -> "pierce" [label="1"];
+  "recovery" -> "plasmac" [label="20", penwidth=2.7];
+  "scribe" -> "plasmac" [label="6"];
+  "thc" -> "cut" [label="3"];
+  "thc" -> "plasmac" [label="8"];
+  "torch" -> "arc" [label="1"];
+  "torch" -> "cut" [label="1"];
+  "torch" -> "plasmac" [label="11", penwidth=1.9];
+  "torch" -> "program" [label="2"];
+  "torch" -> "recovery" [label="2"];
+  "x_feedback" -> "cut" [label="1"];
+  "x_feedback" -> "pierce" [label="1"];
+  "x_feedback" -> "probe" [label="1"];
+  "x_feedback" -> "recovery" [label="1"];
+  "y_feedback" -> "cut" [label="1"];
+  "y_feedback" -> "pierce" [label="1"];
+  "y_feedback" -> "probe" [label="1"];
+  "y_feedback" -> "recovery" [label="1"];
+  "z_feedback" -> "cut" [label="1"];
+  "z_feedback" -> "pierce" [label="1"];
+  "z_feedback" -> "probe" [label="1"];
+  "z_feedback" -> "recovery" [label="1"];
+  "z_feedback" -> "thc" [label="1"];
+}

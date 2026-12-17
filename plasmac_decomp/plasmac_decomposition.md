@@ -1807,6 +1807,7 @@ halrun -f candidate.hal  > candidate.log  2>&1
 Splitting one component into ten changes the execution model. The schedule is part of the behavior:
 
 - Maintain a **schedule manifest** (`plasmac_decomp/schedule.yaml` or a generated HAL comment) listing every component, its `addf` order, and every producer→consumer edge.
+- Keep the generated connection graphs (`plasmac_decomp/c10_component_graph.dot/.svg` and `c10_pin_graph.dot/.svg`) in sync with the link file using `plasmac_decomp/graph_links.py`.
 - Mark each edge as **same-period** or **next-period**. Same-period means the producer must execute before the consumer in the same servo cycle; next-period means a one-cycle delay is part of the contract.
 - Generate the realtime part of the HAL file from the manifest. Do not hand-edit `addf` order in individual test files or sample configs.
 - Add a test that runs `halcmd show thread` and asserts that order and thread membership match the manifest.

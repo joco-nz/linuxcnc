@@ -56,7 +56,7 @@ tests/plasmac_decomp/
 │   ├── cut/              # C6 plasma_cut: cut modes, target volts, safe height
 │   ├── recovery/         # C7 plasma_recovery
 │   ├── scribe/           # C8 plasma_scribe
-│   ├── controller/       # test-only C10-lite sequencing/mux
+│   ├── controller/       # test-only C10-lite sequencing/mux, graph freshness
 │   └── thc/              # C2 plasma_thc: PID, locks, override, limits
 ├── differential/
 │   ├── recovery/         # C7 expected-trace recovery sequence
@@ -206,6 +206,22 @@ that the example is exactly the stock config plus the documented
 controller/component split (`check_structure.py`) and that every external
 `plasmac.*` net keeps the same signal and peers as the baseline, allowing only
 the three generated offset-feedback converter taps (`check_nets.py`).
+
+## Connection graphs
+
+`plasmac_decomp/graph_links.py` parses the generated link file and writes:
+
+- `plasmac_decomp/c10_component_graph.dot/.svg` - aggregated component edges
+  (label = signal count, dashed = external mirror only),
+- `plasmac_decomp/c10_pin_graph.dot/.svg` - every pin-level net.
+
+```sh
+python3 plasmac_decomp/graph_links.py
+```
+
+The generator round-trips every HAL net into the graph before writing, and
+`component/controller/graph-links` gates the DOT output for freshness. SVG is
+not gated because it depends on the installed Graphviz version.
 
 ## Coverage audit
 
