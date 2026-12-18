@@ -176,6 +176,7 @@ exactly, filters sampler overruns, and applies scenario assertions:
 | `t16-performance` | Component `.tmax` budget, sampler integrity, thread order |
 | `t17-auto-volts` | LA-03 per-cut averaging reset, LA-04 invalid target-samples clamp, tiny nonzero target |
 | `t18-bottom-limit` | Bottom Z soft-limit trip during a THC-enabled cut |
+| `t19-sample` | Stock `nc_files/plasmac/metric_line.ngc` sample: probe down/touch, pierce retract, cut height, full 580 mm cut |
 
 Run just the system matrix with:
 

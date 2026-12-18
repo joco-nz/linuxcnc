@@ -18,6 +18,8 @@ import linuxcnc
 
 
 COMMON_DIR = os.path.dirname(os.path.abspath(__file__))
+SAMPLES_DIR = os.path.abspath(
+    os.path.join(COMMON_DIR, '../../../../../nc_files/plasmac'))
 T0 = time.time()
 SCENARIO = os.environ.get('PLASMAC_SCENARIO', 't09')
 TRACE_PATH = os.environ.get('PLASMAC_TRACE')
@@ -175,7 +177,8 @@ class Driver:
     def run_program(self, program, timeout=20.0, wait_state_zero=True):
         self.c.mode(linuxcnc.MODE_AUTO)
         self.c.wait_complete()
-        self.c.program_open(os.path.join(COMMON_DIR, program))
+        self.c.program_open(program if os.path.isabs(program)
+                            else os.path.join(COMMON_DIR, program))
         self.c.auto(linuxcnc.AUTO_RUN, 0)
         self.wait(lambda: hal.get_value('halui.program.is-running') or
                   self.s.interp_state != linuxcnc.INTERP_IDLE, 5, 'program running')
@@ -1326,6 +1329,40 @@ def scenario_t18(d):
     d.abort_program()
 
 
+def scenario_t19(d):
+    """Run a stock PlasmaC sample and verify the torch height sequence."""
+    d.set_pins({'plasmac.mode': 0, 'plasmac.thc-enable': 0})
+    d.power_on()
+    d.home()
+    program = os.path.join(SAMPLES_DIR, 'metric_line.ngc')
+    d.trace.event('sample_begin', program=os.path.basename(program))
+    d.start_program(program)
+    d.wait_pin('plasmac.state-out', 2, 8, 'sample probe down')
+    time.sleep(0.03)
+    d.trace.checkpoint('probe_down')
+    # Track the retract to pierce height and the axis descent until cut mode.
+    max_z = None
+    min_axis = None
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        d.poll()
+        z = hal.get_value('plasmac.z-offset-counts')
+        axis_z = hal.get_value('plasmac.axis-z-position')
+        max_z = z if max_z is None else max(max_z, z)
+        min_axis = axis_z if min_axis is None else min(min_axis, axis_z)
+        if hal.get_value('plasmac.state-out') == 11:
+            break
+        time.sleep(0.005)
+    d.trace.event('height_extremes', max_z_offset=max_z, min_axis_z=min_axis)
+    d.wait_pin('plasmac.state-out', 11, 8, 'sample cut mode')
+    d.wait_pin('plasmac.torch-on', True, 5, 'sample torch on')
+    time.sleep(0.15)
+    d.trace.checkpoint('cutting')
+    d.wait_program_done(timeout=50)
+    d.trace.event('sample_done')
+    d.trace.checkpoint('sample_done')
+
+
 SCENARIOS = {
     't01': scenario_t01,
     't15': scenario_t15,
@@ -1346,6 +1383,7 @@ SCENARIOS = {
     'dropin': scenario_dropin,
     't17': scenario_t17,
     't18': scenario_t18,
+    't19': scenario_t19,
 }
 
 

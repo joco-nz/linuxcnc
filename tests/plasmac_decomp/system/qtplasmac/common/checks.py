@@ -704,6 +704,51 @@ def check_t18(base_events, base_cp, cand_events, cand_cp):
     return errors
 
 
+def check_t19(base_events, base_cp, cand_events, cand_cp):
+    errors = []
+    names = event_names(cand_events)
+    for required in ('sample_begin', 'sample_done'):
+        expect(required in names, f'T19 missing event {required}', errors)
+    for cp_name in ('probe_down', 'cutting', 'sample_done'):
+        expect(cp_name in cand_cp, f'T19 missing checkpoint {cp_name}', errors)
+    extremes = None
+    for event in cand_events:
+        if event.get('name') == 'height_extremes':
+            extremes = event.get('data', {})
+    expect(extremes is not None, 'T19 missing height_extremes event', errors)
+    if 'probe_down' in cand_cp and 'cutting' in cand_cp and extremes:
+        down = cand_cp['probe_down']
+        cut = cand_cp['cutting']
+        z_down = down.get('plasmac.z-offset-counts')
+        z_cut = cut.get('plasmac.z-offset-counts')
+        z_max = extremes.get('max_z_offset')
+        axis_min = extremes.get('min_axis_z')
+        expect(z_down is not None and z_down < 0,
+               f'T19 probe Z offset={z_down}', errors)
+        expect(z_max is not None and z_down is not None and z_max > z_down,
+               f'T19 pierce did not retract ({z_down} -> {z_max})', errors)
+        expect(z_cut is not None and z_max is not None and z_cut < z_max,
+               f'T19 cut did not descend ({z_max} -> {z_cut})', errors)
+        expect(axis_min is not None and axis_min < 95.0,
+               f'T19 minimum axis Z={axis_min}', errors)
+        expect(cut.get('plasmac.torch-on') is True,
+               'T19 torch not on while cutting', errors)
+        expect(cut.get('plasmac.state-out') == 11,
+               f'T19 cutting state={cut.get("plasmac.state-out")}', errors)
+        axis_z = cut.get('plasmac.axis-z-position')
+        expect(axis_z is not None and axis_z < 95.0,
+               f'T19 cutting axis Z={axis_z}', errors)
+    if 'sample_done' in cand_cp:
+        cp = cand_cp['sample_done']
+        expect(cp.get('plasmac.torch-on') is False,
+               'T19 torch remained on', errors)
+        expect(cp.get('plasmac.state-out') == 0,
+               f'T19 done state={cp.get("plasmac.state-out")}', errors)
+        expect(approx(cp.get('plasmac.cut-length'), 580.0, 2.0),
+               f'T19 cut-length={cp.get("plasmac.cut-length")}', errors)
+    return errors
+
+
 CHECKS = {
     'T01': check_t01,
     'T02': check_t02,
@@ -724,4 +769,5 @@ CHECKS = {
     'DROPIN': check_dropin,
     'T17': check_t17,
     'T18': check_t18,
+    'T19': check_t19,
 }

@@ -1,11 +1,11 @@
 {
   "summary": {
     "pins": 196,
-    "asserted": 40,
-    "covered": 154,
+    "asserted": 41,
+    "covered": 153,
     "exempt": 2,
     "asserted_out": 40,
-    "asserted_in": 0
+    "asserted_in": 1
   },
   "pins": {
     "plasmac.adaptive-feed": {
@@ -431,8 +431,12 @@
     "plasmac.axis-z-position": {
       "type": "real",
       "direction": "IN",
-      "status": "covered",
+      "status": "asserted",
       "evidence": [
+        {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
         {
           "kind": "checkpoint",
           "source": "system/qtplasmac/common/test-ui.py"
