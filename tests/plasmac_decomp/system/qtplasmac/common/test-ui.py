@@ -345,6 +345,8 @@ def scenario_t09(d):
     d.wait_pin('plasmac.state-out', 11, 8, 'cut active')
     time.sleep(0.05)
     d.trace.checkpoint('cut_active')
+    d.wait_pin('plasmac.state-out', 13, 5, 'pause at end')
+    d.trace.checkpoint('pause_at_end')
     d.wait_program_done()
     d.trace.event('cut_done')
     d.trace.checkpoint('cut_done')

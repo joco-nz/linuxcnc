@@ -143,17 +143,25 @@
     {
       "scenario": "t18",
       "side": "candidate"
+    },
+    {
+      "scenario": "t19",
+      "side": "baseline"
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate"
     }
   ],
   "summaries": {
     "baseline": {
       "plasmac.comp": {
         "lines_total": 1387,
-        "lines_covered": 986,
-        "line_percent": 71.1,
+        "lines_covered": 985,
+        "line_percent": 71.0,
         "branches_total": 1442,
-        "branches_taken": 913,
-        "branch_percent": 63.3
+        "branches_taken": 912,
+        "branch_percent": 63.2
       }
     },
     "candidate": {
@@ -1042,7 +1050,7 @@
       "scenario": "t07",
       "side": "baseline",
       "component": "plasmac.comp",
-      "new_lines": 90
+      "new_lines": 89
     },
     {
       "scenario": "t07",
@@ -1763,6 +1771,72 @@
       "side": "candidate",
       "component": "plasma_torch.comp",
       "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "baseline",
+      "component": "plasmac.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_arc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_controller.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_cut.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_pierce.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_probe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_program.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_recovery.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_scribe.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_thc.comp",
+      "new_lines": 0
+    },
+    {
+      "scenario": "t19",
+      "side": "candidate",
+      "component": "plasma_torch.comp",
+      "new_lines": 0
     }
   ],
   "uncovered": {
@@ -1875,6 +1949,10 @@
         [
           807,
           807
+        ],
+        [
+          842,
+          842
         ],
         [
           863,

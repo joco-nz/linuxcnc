@@ -50,7 +50,7 @@ Summary: 196 pins, 41 asserted (1 IN, 40 OUT), 153 covered, 2 exempt.
 | `plasmac.debug-print` | bool | IN | covered | manifest:compat/pins.baseline, stimulus:system/qtplasmac/common/plasmac_params.hal |
 | `plasmac.dry-run` | bool | IN | covered | manifest:compat/pins.baseline, stimulus:system/qtplasmac/common/test-ui.py |
 | `plasmac.external-estop` | bool | IN | covered | manifest:compat/pins.baseline, stimulus:component/controller/c10-machine-guard/test.hal |
-| `plasmac.feed-hold` | bool | OUT | asserted | checkpoint:system/qtplasmac/common/test-ui.py, manifest:compat/pins.baseline, net:system/qtplasmac/common/motion_setup.hal, sampler:system/qtplasmac/common/sampler_setup.hal |
+| `plasmac.feed-hold` | bool | OUT | asserted | assert:system/qtplasmac/common/checks.py, checkpoint:system/qtplasmac/common/test-ui.py, manifest:compat/pins.baseline, net:system/qtplasmac/common/motion_setup.hal, sampler:system/qtplasmac/common/sampler_setup.hal |
 | `plasmac.feed-override` | real | IN | covered | manifest:compat/pins.baseline, net:system/qtplasmac/common/motion_setup.hal |
 | `plasmac.feed-reduction` | real | IN | covered | manifest:compat/pins.baseline, net:system/qtplasmac/common/motion_setup.hal |
 | `plasmac.feed-upm` | real | IN | covered | manifest:compat/pins.baseline, net:system/qtplasmac/common/motion_setup.hal |

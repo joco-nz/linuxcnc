@@ -228,10 +228,10 @@ not gated because it depends on the installed Graphviz version.
 
 ## Coverage audit
 
-`coverage/audit.py` checks that every baseline `plasmac.*` pin is referenced
-by an automated test (except the two halcompile timing pins) and that every
-baseline state is mapped to a matrix test that dynamically observes it in
-`coverage/observed_states.jsonl` (except the unreachable `DEBUG` state).
+`coverage/audit.py` checks that every baseline `plasmac.*` pin has behavior-map
+evidence (except the two halcompile timing pins), and that every baseline state
+is observed and asserted from `coverage/observed_states.jsonl` and
+`coverage/state_behavior.json` (except the unreachable `DEBUG` state).
 Regenerate the observed-state artifact after matrix changes with:
 
 ```sh
@@ -250,8 +250,22 @@ PLASMAC_COVERAGE_FILE=tests/plasmac_decomp/coverage/observed_states.jsonl \
 `manifest`, or curated `noop`. `coverage/pin-map` regenerates and compares the
 committed map, and `coverage/audit.py` enforces that every pin is mapped,
 output pins have more than manifest-only evidence, and the summary counts are
-consistent. Current summary: 196 pins, 40 asserted (all OUT), 154 covered,
-2 exempt (halcompile timing pins).
+consistent. Current summary: 196 pins, 41 asserted (40 OUT, 1 IN), 153
+covered, 2 exempt (halcompile timing pins).
+
+## State behavior map
+
+`coverage/gen_state_map.py` generates `coverage/state_behavior.json` and
+`.md` with, for each baseline state: its owner component, the matrix tests that
+observe it on each side, observed inbound/outbound transitions, checkpoints
+captured in that state and referenced by `checks.py`, the owner's component
+unit tests, and the measured baseline-region/candidate-component line coverage.
+A state is `value` when a checkpoint in it is asserted, otherwise `sequence`
+when the exact sampler sequence covers it. Current summary: 28 states
+(13 value-asserted, 14 sequence-asserted, 1 exempt), 50 of 71 source-declared
+transitions observed. The 26 unobserved transitions are listed in the map as
+the remaining path-coverage backlog; because the sampler runs at the servo
+period, "unobserved" is not proof that a transition is unreachable.
 
 ## Coverage measurement
 
@@ -268,9 +282,9 @@ scripts/rip-environment tests/plasmac_decomp/coverage/measure/run-cov.sh
 
 The committed `coverage.json` and `coverage-report.md` record per-file
 coverage, baseline-state alignment, scenario marginal coverage, and uncovered
-line ranges. Latest full run (T01-T15, T17, T18 and drop-in, all 18 scenarios
-differentially green under instrumentation): baseline `plasmac.comp` 71.1%
-lines / 63.3% branches; candidate aggregate 86.7% lines / 72.3% branches
+line ranges. Latest full run (T01-T15, T17-T19 and drop-in, all 19 scenarios
+differentially green under instrumentation): baseline `plasmac.comp` 71.0%
+lines / 63.2% branches; candidate aggregate 86.7% lines / 72.3% branches
 (per component: arc 95.5%, controller 94.9%, program 92.2%, pierce 91.7%,
 torch 90.8%, cut 80.4%, recovery 80.0%, scribe 74.2%, probe 68.0%,
 thc 100.0% lines).

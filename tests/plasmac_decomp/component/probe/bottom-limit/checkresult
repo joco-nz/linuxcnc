@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""C3 bottom limit: pause instead of probing past the Z minimum."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 4 and fields[0].isdigit():
+        rows.append((int(float(fields[1])), int(float(fields[2])),
+                     int(float(fields[3]))))
+phases = [row[0] for row in rows]
+if 2 not in phases:
+    print(f"FAIL: probe never entered PROBE_DOWN: {phases}")
+    sys.exit(1)
+if not any(row[1] == 1 for row in rows):
+    print(f"FAIL: bottom limit did not request a pause: {rows}")
+    sys.exit(1)
+if phases.index(2) > max(i for i, row in enumerate(rows) if row[1] == 1):
+    print(f"FAIL: pause before PROBE_DOWN: {phases}")
+    sys.exit(1)
+if any(row[0] == 2 for row in rows[phases.index(2) + 1:]):
+    print(f"FAIL: probe kept descending after the bottom limit: {phases}")
+    sys.exit(1)
+print("PASS: C3 bottom limit pauses")

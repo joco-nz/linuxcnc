@@ -97,10 +97,20 @@ def main(argv):
                 for side, result in (('baseline', base), ('candidate', cand)):
                     try:
                         cols, _ = compare_system.read_sampler(result[2])
+                        states = cols['state']
+                        _events, checkpoints = checks.load_trace(result[1])
+                        checkpoint_states = {
+                            name: values.get('plasmac.state-out')
+                            for name, values in checkpoints.items()
+                        }
                         with open(coverage_file, 'a', encoding='utf-8') as stream:
                             stream.write(json.dumps({
-                                'test': tag, 'side': side,
-                                'states': cols['state'],
+                                'test': tag,
+                                'side': side,
+                                'states': states,
+                                'transitions': [
+                                    [a, b] for a, b in zip(states, states[1:])],
+                                'checkpoints': checkpoint_states,
                             }) + '\n')
                     except Exception:
                         pass

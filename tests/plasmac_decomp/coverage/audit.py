@@ -23,6 +23,8 @@ BEHAVIOR_DIVERGENCES = DECOMP / 'compat' / 'behavior-divergences.json'
 REQUIRED_DIVERGENCES = {'LA-03', 'LA-04', 'LA-05', 'external-estop'}
 BASELINE_COMP = ROOT / 'src' / 'hal' / 'components' / 'plasmac.comp'
 OBSERVED = HERE / 'observed_states.jsonl'
+STATE_BEHAVIOR = HERE / 'state_behavior.json'
+STATE_LEVELS = {'value', 'sequence', 'exempt'}
 PIN_BEHAVIOR = HERE / 'pin_behavior.json'
 STATUSES = {'asserted', 'covered', 'exempt'}
 ASSERTING_KINDS = {'sampler', 'assert', 'noop'}
@@ -219,6 +221,41 @@ def main():
                         f'state {number} ({name}) not observed in {tag} '
                         f'{side} trace')
 
+    try:
+        state_behavior = json.loads(STATE_BEHAVIOR.read_text())
+    except (OSError, ValueError) as exc:
+        state_behavior = {}
+        errors.append(f'cannot read state behavior map: {exc}')
+    behavior_states = state_behavior.get('states', {})
+    for name in states:
+        record = behavior_states.get(name)
+        if not record:
+            errors.append(f'state behavior map is missing {name}')
+            continue
+        level = record.get('level')
+        if level not in STATE_LEVELS:
+            errors.append(f'state behavior map has invalid level {name}={level}')
+        if name in STATE_EXEMPT and level != 'exempt':
+            errors.append(f'state {name} should be exempt, got {level}')
+        if name not in STATE_EXEMPT and level not in ('value', 'sequence'):
+            errors.append(f'state {name} has no sequence assertion')
+        if name not in STATE_EXEMPT:
+            for side in ('baseline', 'candidate'):
+                if not record.get('observed_tests', {}).get(side):
+                    errors.append(f'state {name} not observed on {side}')
+    state_summary = state_behavior.get('summary', {})
+    counted_levels = {
+        'value': sum(1 for r in behavior_states.values() if r.get('level') == 'value'),
+        'sequence': sum(1 for r in behavior_states.values() if r.get('level') == 'sequence'),
+        'exempt': sum(1 for r in behavior_states.values() if r.get('level') == 'exempt'),
+    }
+    for key, value in counted_levels.items():
+        if state_summary.get(key) != value:
+            errors.append(f'state behavior summary {key}='
+                          f'{state_summary.get(key)} does not match {value}')
+    if state_summary.get('transitions_observed', 0) < 1:
+        errors.append('state behavior map records no observed transitions')
+
     if errors:
         print('FAIL: PlasmaC decomposition coverage audit')
         for error in errors:
@@ -233,7 +270,11 @@ def main():
           f'{counted["exempt"]} exempt; '
           f'{reachable}/{len(states)} states, '
           f'{len(divergences)} approved behavior divergences; '
-          f'{len(STATE_EXEMPT)} state exemption)')
+          f'states {counted_levels["value"]} value / '
+          f'{counted_levels["sequence"]} sequence / '
+          f'{counted_levels["exempt"]} exempt; '
+          f'transitions {state_summary.get("transitions_observed")}/'
+          f'{state_summary.get("transitions_declared")} declared)')
     return 0
 
 

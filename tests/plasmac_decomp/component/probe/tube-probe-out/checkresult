@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""C3 tube mode asserts probe-out while the float switch is active."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 2 and fields[0].isdigit():
+        rows.append(int(float(fields[1])))
+if rows != [1, 1, 0, 0]:
+    print(f"FAIL: expected [1, 1, 0, 0], got {rows}")
+    sys.exit(1)
+print("PASS: C3 tube probe-out follows tube-cut")

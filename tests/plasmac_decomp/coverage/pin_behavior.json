@@ -898,6 +898,10 @@
       "status": "asserted",
       "evidence": [
         {
+          "kind": "assert",
+          "source": "system/qtplasmac/common/checks.py"
+        },
+        {
           "kind": "checkpoint",
           "source": "system/qtplasmac/common/test-ui.py"
         },

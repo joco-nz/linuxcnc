@@ -8,7 +8,7 @@ ROOT=$(cd "$HERE/../../../.." && pwd)
 BUILD="$HERE/build"
 RT="$ROOT/rtlib"
 GCDA="$HERE/gcda"
-TAGS=${TAGS:-"T01 T02 T03 T04 T05 T06 T07 T08 T09 T10 T11 T12 T13 T14 T15 T17 T18"}
+TAGS=${TAGS:-"T01 T02 T03 T04 T05 T06 T07 T08 T09 T10 T11 T12 T13 T14 T15 T17 T18 T19"}
 
 if [ ! -d "$BUILD/rtlib-cov" ]; then
     echo "Run build-cov.sh first" >&2

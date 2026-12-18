@@ -1,0 +1,1880 @@
+{
+  "summary": {
+    "states": 28,
+    "value": 13,
+    "sequence": 14,
+    "exempt": 1,
+    "transitions_observed": 50,
+    "transitions_declared": 71,
+    "transitions_unobserved": 26
+  },
+  "states": {
+    "IDLE": {
+      "number": 0,
+      "owner": "plasmac",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T01",
+          "checkpoint": "program_idle"
+        },
+        {
+          "test": "T01",
+          "checkpoint": "program_paused"
+        },
+        {
+          "test": "T01",
+          "checkpoint": "program_done"
+        },
+        {
+          "test": "T01",
+          "checkpoint": "machine_off"
+        },
+        {
+          "test": "T01",
+          "checkpoint": "machine_on_again"
+        },
+        {
+          "test": "T02",
+          "checkpoint": "mode0_normal_done"
+        },
+        {
+          "test": "T02",
+          "checkpoint": "retry_cut_done"
+        },
+        {
+          "test": "T02",
+          "checkpoint": "after_abort"
+        },
+        {
+          "test": "T03",
+          "checkpoint": "mode1_cut_done"
+        },
+        {
+          "test": "T04",
+          "checkpoint": "mode2_cut_done"
+        },
+        {
+          "test": "T05",
+          "checkpoint": "thc_normal_done"
+        },
+        {
+          "test": "T05",
+          "checkpoint": "top_limit_pause"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "ohmic_probe_done"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "offset_probe_done"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "probe_test_done"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "probe_test_error_done"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "ohmic_test_done"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "tube_probe_out"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "tube_probe_in"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "offset_set_probe"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "ohmic_sense_on"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "ohmic_sense_off"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "offset_set_scribe"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "jog_inhibit"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "jog_override"
+        },
+        {
+          "test": "T08",
+          "checkpoint": "ramp_puddle_done"
+        },
+        {
+          "test": "T08",
+          "checkpoint": "wiggle_done"
+        },
+        {
+          "test": "T08",
+          "checkpoint": "skip_ihs_done"
+        },
+        {
+          "test": "T09",
+          "checkpoint": "cut_done"
+        },
+        {
+          "test": "T10",
+          "checkpoint": "torch_pulse_expired"
+        },
+        {
+          "test": "T10",
+          "checkpoint": "torch_pulse_abort_done"
+        },
+        {
+          "test": "T10",
+          "checkpoint": "arc_fail_paused"
+        },
+        {
+          "test": "T11",
+          "checkpoint": "after_cut_1"
+        },
+        {
+          "test": "T11",
+          "checkpoint": "after_cut_2"
+        },
+        {
+          "test": "T12",
+          "checkpoint": "paused_at_idle"
+        },
+        {
+          "test": "T12",
+          "checkpoint": "cut_recovery_off"
+        },
+        {
+          "test": "T12",
+          "checkpoint": "consumable_off"
+        },
+        {
+          "test": "T13",
+          "checkpoint": "scribe_done"
+        },
+        {
+          "test": "T13",
+          "checkpoint": "laser_done"
+        },
+        {
+          "test": "T13",
+          "checkpoint": "spot_done"
+        },
+        {
+          "test": "T13",
+          "checkpoint": "tube_done"
+        },
+        {
+          "test": "T14",
+          "checkpoint": "dry_run_done"
+        },
+        {
+          "test": "T14",
+          "checkpoint": "breakaway_trip"
+        },
+        {
+          "test": "T14",
+          "checkpoint": "offset_limit_trip"
+        },
+        {
+          "test": "T14",
+          "checkpoint": "low_cut_trip"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "partial_cut_done"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "fixed_cut_done"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "auto_cut_done"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "invalid_samples_done"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "tiny_target_done"
+        },
+        {
+          "test": "T18",
+          "checkpoint": "bottom_limit_pause"
+        },
+        {
+          "test": "T19",
+          "checkpoint": "sample_done"
+        }
+      ],
+      "inbound": [
+        "16",
+        "17",
+        "18",
+        "20",
+        "22",
+        "23",
+        "24",
+        "26"
+      ],
+      "outbound": [
+        "1",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "22",
+        "24",
+        "25",
+        "5",
+        "6"
+      ],
+      "declared_unobserved": [
+        "CONSUMABLE_CHANGE_OFF",
+        "CUT_MODE_01",
+        "CUT_RECOVERY_ON",
+        "MAX_HEIGHT",
+        "OHMIC_TEST",
+        "PAUSED_MOTION",
+        "PIERCE_HEIGHT",
+        "PROBE_HEIGHT",
+        "PROBE_TEST",
+        "SCRIBING",
+        "TORCHPULSE",
+        "TORCH_ON"
+      ],
+      "unit_tests": [
+        "component/controller/basic",
+        "component/controller/c10-links",
+        "component/controller/c10-links-load",
+        "component/controller/c10-low-cut-volts",
+        "component/controller/c10-machine-guard",
+        "component/controller/c10-offset-mux",
+        "component/controller/c10-pinmap",
+        "component/controller/c10-pins",
+        "component/controller/c10-program-routing",
+        "component/controller/c10-recovery-scribe",
+        "component/controller/c10-schedule",
+        "component/controller/c10-sequence",
+        "component/controller/c10-state-map",
+        "component/controller/c10-z-relative",
+        "component/controller/graph-links",
+        "component/controller/recovery-scribe"
+      ],
+      "baseline_region_percent": 54.9,
+      "candidate_component_percent": 94.9
+    },
+    "PROBE_HEIGHT": {
+      "number": 1,
+      "owner": "probe",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "0"
+      ],
+      "outbound": [
+        "2",
+        "21"
+      ],
+      "declared_unobserved": [
+        "MAX_HEIGHT",
+        "PROBE_DOWN",
+        "PROBE_TEST",
+        "PROBE_UP"
+      ],
+      "unit_tests": [
+        "component/probe/basic",
+        "component/probe/bottom-limit",
+        "component/probe/offset-velocity-boundary",
+        "component/probe/probe-test-breakaway",
+        "component/probe/tube-probe-out"
+      ],
+      "baseline_region_percent": 51.8,
+      "candidate_component_percent": 68.0
+    },
+    "PROBE_DOWN": {
+      "number": 2,
+      "owner": "probe",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T19",
+          "checkpoint": "probe_down"
+        }
+      ],
+      "inbound": [
+        "1"
+      ],
+      "outbound": [
+        "3"
+      ],
+      "declared_unobserved": [
+        "MAX_HEIGHT",
+        "PROBE_HEIGHT",
+        "PROBE_TEST",
+        "PROBE_UP"
+      ],
+      "unit_tests": [
+        "component/probe/basic",
+        "component/probe/bottom-limit",
+        "component/probe/offset-velocity-boundary",
+        "component/probe/probe-test-breakaway",
+        "component/probe/tube-probe-out"
+      ],
+      "baseline_region_percent": 50.0,
+      "candidate_component_percent": 68.0
+    },
+    "PROBE_UP": {
+      "number": 3,
+      "owner": "probe",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "2"
+      ],
+      "outbound": [
+        "4"
+      ],
+      "declared_unobserved": [
+        "MAX_HEIGHT",
+        "PROBE_DOWN",
+        "PROBE_TEST",
+        "ZERO_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/probe/basic",
+        "component/probe/bottom-limit",
+        "component/probe/offset-velocity-boundary",
+        "component/probe/probe-test-breakaway",
+        "component/probe/tube-probe-out"
+      ],
+      "baseline_region_percent": 70.6,
+      "candidate_component_percent": 68.0
+    },
+    "ZERO_HEIGHT": {
+      "number": 4,
+      "owner": "probe",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "3"
+      ],
+      "outbound": [
+        "5"
+      ],
+      "declared_unobserved": [
+        "PIERCE_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/probe/basic",
+        "component/probe/bottom-limit",
+        "component/probe/offset-velocity-boundary",
+        "component/probe/probe-test-breakaway",
+        "component/probe/tube-probe-out"
+      ],
+      "baseline_region_percent": 100.0,
+      "candidate_component_percent": 68.0
+    },
+    "PIERCE_HEIGHT": {
+      "number": 5,
+      "owner": "pierce",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "0",
+        "4"
+      ],
+      "outbound": [
+        "15",
+        "21",
+        "6"
+      ],
+      "declared_unobserved": [
+        "MAX_HEIGHT",
+        "PIERCE_DELAY",
+        "PROBE_TEST",
+        "TORCH_ON"
+      ],
+      "unit_tests": [
+        "component/pierce/delay-boundary",
+        "component/pierce/invalid",
+        "component/pierce/normal",
+        "component/pierce/offset-velocity-boundary",
+        "component/pierce/puddle",
+        "component/pierce/ramp"
+      ],
+      "baseline_region_percent": 76.2,
+      "candidate_component_percent": 91.7
+    },
+    "TORCH_ON": {
+      "number": 6,
+      "owner": "torch",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "0",
+        "5",
+        "7"
+      ],
+      "outbound": [
+        "15",
+        "7"
+      ],
+      "declared_unobserved": [
+        "ARC_OK",
+        "MAX_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/torch/ignition-success",
+        "component/torch/ohmic",
+        "component/torch/pulse",
+        "component/torch/retry-fail"
+      ],
+      "baseline_region_percent": 80.8,
+      "candidate_component_percent": 90.8
+    },
+    "ARC_OK": {
+      "number": 7,
+      "owner": "torch",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "6"
+      ],
+      "outbound": [
+        "14",
+        "6",
+        "8"
+      ],
+      "declared_unobserved": [
+        "PIERCE_DELAY",
+        "SAFE_HEIGHT",
+        "TORCH_ON"
+      ],
+      "unit_tests": [
+        "component/torch/ignition-success",
+        "component/torch/ohmic",
+        "component/torch/pulse",
+        "component/torch/retry-fail"
+      ],
+      "baseline_region_percent": 83.3,
+      "candidate_component_percent": 90.8
+    },
+    "PIERCE_DELAY": {
+      "number": 8,
+      "owner": "pierce",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "7"
+      ],
+      "outbound": [
+        "10",
+        "11",
+        "9"
+      ],
+      "declared_unobserved": [
+        "CUT_HEIGHT",
+        "CUT_MODE_01",
+        "PUDDLE_JUMP"
+      ],
+      "unit_tests": [
+        "component/pierce/delay-boundary",
+        "component/pierce/invalid",
+        "component/pierce/normal",
+        "component/pierce/offset-velocity-boundary",
+        "component/pierce/puddle",
+        "component/pierce/ramp"
+      ],
+      "baseline_region_percent": 96.6,
+      "candidate_component_percent": 91.7
+    },
+    "PUDDLE_JUMP": {
+      "number": 9,
+      "owner": "pierce",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T08",
+          "T15"
+        ],
+        "candidate": [
+          "T08",
+          "T15"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "8"
+      ],
+      "outbound": [
+        "10"
+      ],
+      "declared_unobserved": [
+        "CUT_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/pierce/delay-boundary",
+        "component/pierce/invalid",
+        "component/pierce/normal",
+        "component/pierce/offset-velocity-boundary",
+        "component/pierce/puddle",
+        "component/pierce/ramp"
+      ],
+      "baseline_region_percent": 100.0,
+      "candidate_component_percent": 91.7
+    },
+    "CUT_HEIGHT": {
+      "number": 10,
+      "owner": "pierce",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "8",
+        "9"
+      ],
+      "outbound": [
+        "11",
+        "12"
+      ],
+      "declared_unobserved": [
+        "CUT_MODE_01",
+        "CUT_MODE_2",
+        "CUT_RECOVERY_OFF"
+      ],
+      "unit_tests": [
+        "component/pierce/delay-boundary",
+        "component/pierce/invalid",
+        "component/pierce/normal",
+        "component/pierce/offset-velocity-boundary",
+        "component/pierce/puddle",
+        "component/pierce/ramp"
+      ],
+      "baseline_region_percent": 77.8,
+      "candidate_component_percent": 91.7
+    },
+    "CUT_MODE_01": {
+      "number": 11,
+      "owner": "cut",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T05",
+          "checkpoint": "pid_start"
+        },
+        {
+          "test": "T05",
+          "checkpoint": "pid_step_high"
+        },
+        {
+          "test": "T05",
+          "checkpoint": "pid_step_low"
+        },
+        {
+          "test": "T05",
+          "checkpoint": "height_override_set"
+        },
+        {
+          "test": "T06",
+          "checkpoint": "cornerlock_locked"
+        },
+        {
+          "test": "T06",
+          "checkpoint": "cornerlock_unlocked"
+        },
+        {
+          "test": "T06",
+          "checkpoint": "voidlock_locked"
+        },
+        {
+          "test": "T06",
+          "checkpoint": "voidlock_unlocked"
+        },
+        {
+          "test": "T09",
+          "checkpoint": "cut_active"
+        },
+        {
+          "test": "T14",
+          "checkpoint": "external_torch_off"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "auto_target"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "invalid_samples_target"
+        },
+        {
+          "test": "T17",
+          "checkpoint": "tiny_target"
+        },
+        {
+          "test": "T19",
+          "checkpoint": "cutting"
+        }
+      ],
+      "inbound": [
+        "10",
+        "8"
+      ],
+      "outbound": [
+        "13",
+        "14",
+        "15"
+      ],
+      "declared_unobserved": [
+        "IDLE",
+        "MAX_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 90.7,
+      "candidate_component_percent": 80.4
+    },
+    "CUT_MODE_2": {
+      "number": 12,
+      "owner": "cut",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T04"
+        ],
+        "candidate": [
+          "T04"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T04",
+          "checkpoint": "mode2_before_move"
+        },
+        {
+          "test": "T04",
+          "checkpoint": "mode2_move_up"
+        },
+        {
+          "test": "T04",
+          "checkpoint": "mode2_move_down"
+        }
+      ],
+      "inbound": [
+        "10"
+      ],
+      "outbound": [
+        "14"
+      ],
+      "declared_unobserved": [
+        "IDLE",
+        "MAX_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 66.7,
+      "candidate_component_percent": 80.4
+    },
+    "PAUSE_AT_END": {
+      "number": 13,
+      "owner": "cut",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T09"
+        ],
+        "candidate": [
+          "T09"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T09",
+          "checkpoint": "pause_at_end"
+        }
+      ],
+      "inbound": [
+        "11"
+      ],
+      "outbound": [
+        "14"
+      ],
+      "declared_unobserved": [
+        "MAX_HEIGHT",
+        "SAFE_HEIGHT"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 88.9,
+      "candidate_component_percent": 80.4
+    },
+    "SAFE_HEIGHT": {
+      "number": 14,
+      "owner": "cut",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T13",
+          "T15",
+          "T16",
+          "T17",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T13",
+          "T15",
+          "T16",
+          "T17",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "11",
+        "12",
+        "13",
+        "7"
+      ],
+      "outbound": [
+        "16"
+      ],
+      "declared_unobserved": [
+        "END_CUT"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 100.0,
+      "candidate_component_percent": 80.4
+    },
+    "MAX_HEIGHT": {
+      "number": 15,
+      "owner": "cut",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T02",
+          "checkpoint": "after_arc_lost"
+        },
+        {
+          "test": "T03",
+          "checkpoint": "after_arc_ok_lost"
+        },
+        {
+          "test": "T14",
+          "checkpoint": "invalid_pierce_height"
+        },
+        {
+          "test": "T18",
+          "checkpoint": "bottom_limit_off"
+        }
+      ],
+      "inbound": [
+        "0",
+        "11",
+        "5",
+        "6"
+      ],
+      "outbound": [
+        "16",
+        "23"
+      ],
+      "declared_unobserved": [
+        "CONSUMABLE_CHANGE_ON",
+        "CUT_RECOVERY_ON",
+        "END_CUT"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 72.7,
+      "candidate_component_percent": 80.4
+    },
+    "END_CUT": {
+      "number": 16,
+      "owner": "cut",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "0",
+        "14",
+        "15",
+        "21"
+      ],
+      "outbound": [
+        "0",
+        "17"
+      ],
+      "declared_unobserved": [
+        "END_JOB",
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 100.0,
+      "candidate_component_percent": 80.4
+    },
+    "END_JOB": {
+      "number": 17,
+      "owner": "cut",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ],
+        "candidate": [
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T13",
+          "T14",
+          "T15",
+          "T16",
+          "T17",
+          "T18",
+          "T19"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "16"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [
+        "CONSUMABLE_CHANGE_OFF",
+        "CUT_RECOVERY_OFF",
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/cut/auto-volts-recovery",
+        "component/cut/auto-volts-reset",
+        "component/cut/basic",
+        "component/cut/mode2",
+        "component/cut/target-samples-invalid",
+        "component/cut/target-tiny",
+        "component/cut/thc-velocity-zero"
+      ],
+      "baseline_region_percent": 71.4,
+      "candidate_component_percent": 80.4
+    },
+    "TORCHPULSE": {
+      "number": 18,
+      "owner": "torch",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T10"
+        ],
+        "candidate": [
+          "T10"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T10",
+          "checkpoint": "torch_pulse_held"
+        }
+      ],
+      "inbound": [
+        "0"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [],
+      "unit_tests": [
+        "component/torch/ignition-success",
+        "component/torch/ohmic",
+        "component/torch/pulse",
+        "component/torch/retry-fail"
+      ],
+      "baseline_region_percent": 100.0,
+      "candidate_component_percent": 90.8
+    },
+    "PAUSED_MOTION": {
+      "number": 19,
+      "owner": "recovery",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T12"
+        ],
+        "candidate": [
+          "T12"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T12",
+          "checkpoint": "paused_motion"
+        }
+      ],
+      "inbound": [
+        "0"
+      ],
+      "outbound": [
+        "25"
+      ],
+      "declared_unobserved": [
+        "CUT_RECOVERY_ON"
+      ],
+      "unit_tests": [
+        "component/recovery/consumable",
+        "component/recovery/cut-recovery",
+        "component/recovery/paused-motion",
+        "component/recovery/probe-test",
+        "component/recovery/velocity-boundary"
+      ],
+      "baseline_region_percent": 100.0,
+      "candidate_component_percent": 80.0
+    },
+    "OHMIC_TEST": {
+      "number": 20,
+      "owner": "torch",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T07"
+        ],
+        "candidate": [
+          "T07"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T07",
+          "checkpoint": "ohmic_test_hold"
+        }
+      ],
+      "inbound": [
+        "0"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [
+        "CUT_RECOVERY_ON",
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/torch/ignition-success",
+        "component/torch/ohmic",
+        "component/torch/pulse",
+        "component/torch/retry-fail"
+      ],
+      "baseline_region_percent": 83.3,
+      "candidate_component_percent": 90.8
+    },
+    "PROBE_TEST": {
+      "number": 21,
+      "owner": "recovery",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T07"
+        ],
+        "candidate": [
+          "T07"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T07",
+          "checkpoint": "probe_test_hold"
+        },
+        {
+          "test": "T07",
+          "checkpoint": "probe_test_breakaway"
+        }
+      ],
+      "inbound": [
+        "1",
+        "5"
+      ],
+      "outbound": [
+        "16"
+      ],
+      "declared_unobserved": [
+        "END_CUT"
+      ],
+      "unit_tests": [
+        "component/recovery/consumable",
+        "component/recovery/cut-recovery",
+        "component/recovery/paused-motion",
+        "component/recovery/probe-test",
+        "component/recovery/velocity-boundary"
+      ],
+      "baseline_region_percent": 83.3,
+      "candidate_component_percent": 80.0
+    },
+    "SCRIBING": {
+      "number": 22,
+      "owner": "scribe",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T13"
+        ],
+        "candidate": [
+          "T13"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T13",
+          "checkpoint": "scribe_arm_on"
+        },
+        {
+          "test": "T13",
+          "checkpoint": "scribe_on"
+        }
+      ],
+      "inbound": [
+        "0"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/scribe/invalid-tool",
+        "component/scribe/pause",
+        "component/scribe/sequence"
+      ],
+      "baseline_region_percent": 86.2,
+      "candidate_component_percent": 74.2
+    },
+    "CONSUMABLE_CHANGE_ON": {
+      "number": 23,
+      "owner": "recovery",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T12"
+        ],
+        "candidate": [
+          "T12"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T12",
+          "checkpoint": "consumable_on"
+        }
+      ],
+      "inbound": [
+        "15"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/recovery/consumable",
+        "component/recovery/cut-recovery",
+        "component/recovery/paused-motion",
+        "component/recovery/probe-test",
+        "component/recovery/velocity-boundary"
+      ],
+      "baseline_region_percent": 66.7,
+      "candidate_component_percent": 80.0
+    },
+    "CONSUMABLE_CHANGE_OFF": {
+      "number": 24,
+      "owner": "recovery",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T12"
+        ],
+        "candidate": [
+          "T12"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "0"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/recovery/consumable",
+        "component/recovery/cut-recovery",
+        "component/recovery/paused-motion",
+        "component/recovery/probe-test",
+        "component/recovery/velocity-boundary"
+      ],
+      "baseline_region_percent": 69.0,
+      "candidate_component_percent": 80.0
+    },
+    "CUT_RECOVERY_ON": {
+      "number": 25,
+      "owner": "recovery",
+      "level": "value",
+      "observed_tests": {
+        "baseline": [
+          "T12"
+        ],
+        "candidate": [
+          "T12"
+        ]
+      },
+      "asserted_checkpoints": [
+        {
+          "test": "T12",
+          "checkpoint": "cut_recovery_on"
+        },
+        {
+          "test": "T12",
+          "checkpoint": "laser_recovery_aligned"
+        }
+      ],
+      "inbound": [
+        "0",
+        "19"
+      ],
+      "outbound": [
+        "26"
+      ],
+      "declared_unobserved": [
+        "CUT_RECOVERY_OFF",
+        "IDLE",
+        "OHMIC_TEST",
+        "PAUSED_MOTION",
+        "TORCHPULSE"
+      ],
+      "unit_tests": [
+        "component/recovery/consumable",
+        "component/recovery/cut-recovery",
+        "component/recovery/paused-motion",
+        "component/recovery/probe-test",
+        "component/recovery/velocity-boundary"
+      ],
+      "baseline_region_percent": 79.5,
+      "candidate_component_percent": 80.0
+    },
+    "CUT_RECOVERY_OFF": {
+      "number": 26,
+      "owner": "recovery",
+      "level": "sequence",
+      "observed_tests": {
+        "baseline": [
+          "T12"
+        ],
+        "candidate": [
+          "T12"
+        ]
+      },
+      "asserted_checkpoints": [],
+      "inbound": [
+        "25"
+      ],
+      "outbound": [
+        "0"
+      ],
+      "declared_unobserved": [
+        "CUT_MODE_01",
+        "CUT_MODE_2",
+        "IDLE"
+      ],
+      "unit_tests": [
+        "component/recovery/consumable",
+        "component/recovery/cut-recovery",
+        "component/recovery/paused-motion",
+        "component/recovery/probe-test",
+        "component/recovery/velocity-boundary"
+      ],
+      "baseline_region_percent": 73.1,
+      "candidate_component_percent": 80.0
+    },
+    "DEBUG": {
+      "number": 27,
+      "owner": "-",
+      "level": "exempt",
+      "observed_tests": {
+        "baseline": [],
+        "candidate": []
+      },
+      "asserted_checkpoints": [],
+      "inbound": [],
+      "outbound": [],
+      "declared_unobserved": [],
+      "unit_tests": [],
+      "baseline_region_percent": 37.5,
+      "candidate_component_percent": null
+    }
+  },
+  "unobserved_transitions": [
+    "CUT_HEIGHT -> CUT_RECOVERY_OFF",
+    "CUT_MODE_01 -> IDLE",
+    "CUT_MODE_2 -> IDLE",
+    "CUT_MODE_2 -> MAX_HEIGHT",
+    "CUT_RECOVERY_OFF -> CUT_MODE_01",
+    "CUT_RECOVERY_OFF -> CUT_MODE_2",
+    "CUT_RECOVERY_ON -> IDLE",
+    "CUT_RECOVERY_ON -> OHMIC_TEST",
+    "CUT_RECOVERY_ON -> PAUSED_MOTION",
+    "CUT_RECOVERY_ON -> TORCHPULSE",
+    "END_JOB -> CONSUMABLE_CHANGE_OFF",
+    "END_JOB -> CUT_RECOVERY_OFF",
+    "IDLE -> CUT_MODE_01",
+    "IDLE -> PROBE_TEST",
+    "MAX_HEIGHT -> CUT_RECOVERY_ON",
+    "OHMIC_TEST -> CUT_RECOVERY_ON",
+    "PAUSE_AT_END -> MAX_HEIGHT",
+    "PIERCE_HEIGHT -> PIERCE_DELAY",
+    "PROBE_DOWN -> MAX_HEIGHT",
+    "PROBE_DOWN -> PROBE_HEIGHT",
+    "PROBE_DOWN -> PROBE_TEST",
+    "PROBE_HEIGHT -> MAX_HEIGHT",
+    "PROBE_HEIGHT -> PROBE_UP",
+    "PROBE_UP -> MAX_HEIGHT",
+    "PROBE_UP -> PROBE_DOWN",
+    "PROBE_UP -> PROBE_TEST"
+  ]
+}

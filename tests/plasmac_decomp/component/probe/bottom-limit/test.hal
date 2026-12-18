@@ -1,0 +1,36 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=bb depth=64
+loadrt sampler cfg=sbb depth=64
+loadrt plasma_probe names=probe
+net start streamer.0.pin.0 => probe.start
+net float streamer.0.pin.1 => probe.float-switch
+net z probe.z-offset-counts => probe.z-offset-counts-in
+net phase probe.phase => sampler.0.pin.0
+net pause probe.pause-request => sampler.0.pin.1
+net failed probe.failed => sampler.0.pin.2
+setp probe.offset-scale 1
+setp probe.offset-res 1
+setp probe.resolution 100
+setp probe.units-per-mm 1
+setp probe.axis-z-position 0.1
+setp probe.axis-z-min-limit 0
+setp probe.axis-z-max-limit 100
+setp probe.probe-start-height 5
+setp probe.setup-velocity 5
+setp probe.probe-velocity 1
+setp probe.probe-final-speed 1
+setp probe.probe-testing 0
+setp probe.ohmic-probe-enable 0
+setp probe.ohmic-max-attempts 1
+setp probe.cut-height 2
+setp probe.pierce-height 3
+setp probe.pierce-end-height 2
+setp probe.puddle-jump-height 0
+setp probe.safe-height 0
+setp probe.max-offset 5
+addf streamer.0 servo
+addf probe servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 8

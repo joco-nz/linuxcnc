@@ -77,6 +77,16 @@ def check_t09(base_events, base_cp, cand_events, cand_cp):
                    f'T09 {label} current-feed-rate={cp.get("plasmac.current-feed-rate")}', errors)
             expect((cp.get('plasmac.requested-feed-rate') or 0) > 0,
                    f'T09 {label} requested-feed-rate={cp.get("plasmac.requested-feed-rate")}', errors)
+        if 'pause_at_end' in cps:
+            cp = cps['pause_at_end']
+            expect(cp.get('plasmac.state-out') == 13,
+                   f'T09 {label} pause-at-end state='
+                   f'{cp.get("plasmac.state-out")}', errors)
+            expect(cp.get('plasmac.feed-hold') is True,
+                   f'T09 {label} pause-at-end feed hold not set', errors)
+            expect(cp.get('plasmac.stop-type-out') in (1, 2),
+                   f'T09 {label} pause-at-end stop-type='
+                   f'{cp.get("plasmac.stop-type-out")}', errors)
         if 'cut_done' in cps:
             cp = cps['cut_done']
             expect(cp.get('plasmac.pierce-count') == 1,
