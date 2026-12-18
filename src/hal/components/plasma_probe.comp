@@ -21,6 +21,14 @@ Probe-test and breakaway error handling are reduced to `probe-test-error` and
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C3: the IHS probe sequence and the height targets derived from contact.
+  - C10 drives start/abort/probe-testing; C5/C6/C7/C2 consume targets and limits.
+  - Sensor contact during probing retries, pauses or fails according to context.
+*/
+
 function _;
 
 /* INPUT PINS */
@@ -132,6 +140,7 @@ variable double op_xy_angle;
 
 #include <rtapi_math.h>
 
+/* Probe sub-states; phase below maps them to original plasmac codes. */
 typedef enum{
     IDLE,
     PROBE_HEIGHT,
@@ -194,6 +203,7 @@ FUNCTION(_) {
         state = IDLE;
     }
 
+    /* A start edge latches the zero/target baseline for this cut. */
     if(start_edge){
         done_set(FALSE);
         failed_set(FALSE);
@@ -214,6 +224,7 @@ FUNCTION(_) {
         at_probe_bottom_set(FALSE);
         probe_time_set(0);
 
+        /* Probe start height: material+slats, configured height, or hold. */
         if(material_thickness && slat_height){
             probe_start_target = z_offset_counts_in -
                 ((axis_z_position - axis_z_min_limit -
@@ -336,6 +347,7 @@ FUNCTION(_) {
             probe_time_set(probe_time + fperiod);
             break;
 
+        /* Descend to contact; sensors decide retry, pause or probe error. */
         case PROBE_DOWN:
             z_offset_enable_set(TRUE);
             feed_hold_set(TRUE);
@@ -420,6 +432,7 @@ FUNCTION(_) {
             probe_time_set(probe_time + fperiod);
             break;
 
+        /* Retract from contact, then derive pierce/cut/safe targets. */
         case PROBE_UP:
             z_offset_enable_set(TRUE);
             offset_probe_timer = 0;

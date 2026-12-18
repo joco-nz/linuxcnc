@@ -13,6 +13,15 @@ and C10-lite arbitrates the final offset outputs.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C7: consumable change, cut recovery, laser recovery, paused motion
+    and probe-test orchestration.
+  - C10 asserts start/abort/operation and arbitrates the final offsets.
+  - Operation numbers match the original plasmac state codes where possible.
+*/
+
 function _;
 
 /* COMMAND INPUTS */
@@ -281,6 +290,7 @@ FUNCTION(_) {
             }
             break;
 
+        /* Recovery offsets, laser alignment, torch pulse and ohmic test. */
         case CUT_RECOVERY_ON:
             xy_offset_enable_set(TRUE);
             if(program_is_running){
@@ -315,6 +325,7 @@ FUNCTION(_) {
             }
             if(laser_recovery_start && laser_recovery_state == 0){
                 laser_recovery_state_set(1);
+            /* Laser alignment: SET -> SETTING -> ON, then offsets apply. */
             }else if(laser_recovery_state == 1){
                 angle_x_y = atan2(laser_y_offset, laser_x_offset);
                 x_velocity = fabs(cut_feed_rate * velocity_scale * cos(angle_x_y));

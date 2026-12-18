@@ -11,6 +11,15 @@ generated from plasmac_decomp/c10_pinmap.yaml.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C10: the external plasmac.* contract, component arbitration, the
+    offset mux, state mapping and program/status routing.
+  - Subcomponents are connected by the generated HAL link file, not here.
+  - c10_state is internal; state_out maps it to the original numeric codes.
+*/
+
 function _;
 
 pin out real   adaptive_feed                    "original plasmac.adaptive-feed";
@@ -514,6 +523,8 @@ pin in  bool    c2_limit_paused_in;
 
 #include <rtapi_math.h>
 
+/* Orchestration states.  These are internal; state_code below maps them to
+   the original plasmac numeric state codes. */
 typedef enum{C10_IDLE,C10_PROBE,C10_PIERCE,C10_PIERCE_SKIP,C10_PIERCE_TEST,C10_PROBE_TEST,C10_PROBE_TEST_END,C10_PROBE_TEST_DONE,C10_TORCH,C10_ARC,C10_CUT,C10_RECOVERY,C10_RECOVERY_PREP,C10_SCRIBE,C10_TORCHPULSE,C10_OHMIC,C10_FAULT,C10_FAULT_CUT,C10_FAULT_JOB,C10_SPOT_SAFE,C10_SPOT_END,C10_SPOT_MAX,C10_SPOT_CUT,C10_SPOT_JOB,C10_DONE} c10_state_t;
 c10_state_t c10_state = C10_IDLE;
 bool c10_start_old = FALSE;
@@ -524,6 +535,7 @@ bool c10_scribe_old = FALSE;
 bool c10_probe_testing = FALSE;
 bool c10_cut_entered = FALSE;
 rtapi_sint z_selected_last = 0;
+/* Multi-cut sequencing: spotting, tube mode, skip-IHS and probe state. */
 bool c10_first_cut_done = FALSE;
 bool c10_spotting = FALSE;
 bool c10_spot_job = FALSE;
@@ -534,6 +546,7 @@ rtapi_sint c10_spot_stop = 0;
 rtapi_real c10_spot_timer = 0;
 rtapi_real c10_start_x = 0;
 rtapi_real c10_start_y = 0;
+/* Offset-set deployment and ohmic-sense debounce owned by C10. */
 bool c10_offset_set = FALSE;
 bool c10_ohmic_sense_out = FALSE;
 rtapi_sint c10_ohmic_sense_counts = 0;
@@ -684,6 +697,7 @@ FUNCTION(_) {
     z_offset_current_mirror_set(z_offset_current);
     zero_window_mirror_set(zero_window);
 
+    /* Power guard: clear every actuator and offset before returning. */
     if(!machine_is_on){
         c2_active_set(FALSE); c2_enable_set(FALSE);
         c10_state = C10_IDLE;
@@ -718,6 +732,7 @@ FUNCTION(_) {
     if(program_is_idle){
         c10_probe_required = TRUE;
     }
+    /* Edge detect the external command pins; start may retrigger at cut end. */
     bool c10_start_edge = cutting_start && !c10_start_old;
     bool c10_cut_recovery_edge = cut_recovery && !c10_cut_recovery_old;
     bool c10_consumable_edge = consumable_change && !c10_consumable_old;
@@ -864,6 +879,7 @@ FUNCTION(_) {
     bool offset_scribe_deploy = c10_offset_set && offset_set_scribe &&
                                 !offset_set_probe;
 
+    /* Orchestration: each case advances one subcomponent handshake. */
     switch(c10_state){
         case C10_PROBE:
             if(c10_probe_testing && (c3_done || c3_failed)){
@@ -1302,6 +1318,7 @@ FUNCTION(_) {
         y_offset_counts_set(0);
     }
 
+    /* Offset mux: exactly one owner may drive the Z/X/Y offset pins. */
     rtapi_sint z_selected = 0;
     bool z_selected_valid = FALSE;
     if(c10_state == C10_PROBE){

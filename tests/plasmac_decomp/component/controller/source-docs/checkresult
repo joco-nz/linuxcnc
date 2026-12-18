@@ -1,0 +1,4 @@
+#!/bin/sh
+# test.sh is authoritative: it checks component headers, bundle sync and the
+# generated HAL section documentation.
+exit 0

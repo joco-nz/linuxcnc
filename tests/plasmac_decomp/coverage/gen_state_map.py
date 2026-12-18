@@ -46,6 +46,7 @@ EXEMPT = {'DEBUG': 'no assignment to DEBUG exists in the baseline state machine'
 
 
 def state_names():
+    """Return the baseline state names in numeric order."""
     text = BASELINE_COMP.read_text()
     match = re.search(r'static const char \*state_names\[\]\s*=\s*\{(.*?)\};',
                       text, re.S)
@@ -53,6 +54,7 @@ def state_names():
 
 
 def strip_code(line):
+    """Remove comments and string literals before brace/regex parsing."""
     line = line.split('//', 1)[0]
     return re.sub(r'"[^"]*"', '""', line)
 
@@ -83,6 +85,7 @@ def declared_transitions():
 
 
 def load_observed():
+    """Load observed states, transitions and checkpoint states per side."""
     data = {}
     for line in OBSERVED.read_text().splitlines():
         if not line.strip():
@@ -103,6 +106,7 @@ def load_observed():
 
 
 def unit_tests(components):
+    """List the component test directories for the owning components."""
     tests = []
     for component in components:
         directory = COMPONENT_TESTS / TEST_DIRS.get(component, component)
@@ -114,6 +118,7 @@ def unit_tests(components):
 
 
 def coverage_alignment():
+    """Load the measured baseline/candidate coverage rows, if present."""
     if not COVERAGE.exists():
         return {}
     data = json.loads(COVERAGE.read_text())
@@ -121,6 +126,7 @@ def coverage_alignment():
 
 
 def build():
+    """Build the complete state behavior map and its summary."""
     names = state_names()
     observed = load_observed()
     declared = declared_transitions()
@@ -180,6 +186,7 @@ def build():
 
 
 def markdown(data):
+    """Render the state behavior map as Markdown."""
     lines = [
         '# State behavior map',
         '',
@@ -221,6 +228,7 @@ def markdown(data):
 
 
 def main(argv):
+    """Write the JSON and Markdown state maps."""
     out_json = Path(argv[1]) if len(argv) > 1 else HERE / 'state_behavior.json'
     out_md = Path(argv[2]) if len(argv) > 2 else HERE / 'state_behavior.md'
     data = build()

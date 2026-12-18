@@ -32,6 +32,7 @@ ASSERTING = {'sampler', 'assert', 'noop'}
 
 
 def baseline_pins():
+    """Return (name, type, direction) for every baseline pin."""
     pins = []
     for line in BASELINE_PINS.read_text().splitlines():
         if line.strip():
@@ -41,6 +42,7 @@ def baseline_pins():
 
 
 def test_sources():
+    """Yield (relative path, text) for every test source that can name a pin."""
     for path in sorted(DECOMP.rglob('*')):
         if not path.is_file() or path.suffix not in SOURCES:
             continue
@@ -53,6 +55,7 @@ def test_sources():
 
 
 def checkpoint_pins():
+    """Return the pins recorded at scenario checkpoints."""
     if not TEST_UI_PY.exists():
         return set()
     text = TEST_UI_PY.read_text()
@@ -61,6 +64,7 @@ def checkpoint_pins():
 
 
 def collect(baseline_names):
+    """Scan the test sources and collect evidence kinds per pin."""
     evidence = {}
     checkpoints = checkpoint_pins()
     asserted_in_checks = set(PIN_RE.findall(CHECKS.read_text())) if CHECKS.exists() else set()
@@ -113,12 +117,14 @@ def collect(baseline_names):
 
 
 def load_overrides():
+    """Load curated classifications that scanners cannot infer."""
     if not OVERRIDES.exists():
         return {}
     return json.loads(OVERRIDES.read_text()).get('pins', {})
 
 
 def build():
+    """Build the complete pin behavior map and its summary."""
     baseline_names = {name for name, _typ, _dir in baseline_pins()}
     evidence = collect(baseline_names)
     overrides = load_overrides()
@@ -162,6 +168,7 @@ def build():
 
 
 def markdown(data):
+    """Render the pin behavior map as a Markdown table."""
     lines = [
         '# Pin behavior map',
         '',
@@ -186,6 +193,7 @@ def markdown(data):
 
 
 def main(argv):
+    """Write the JSON and Markdown behavior maps."""
     out_json = Path(argv[1]) if len(argv) > 1 else HERE / 'pin_behavior.json'
     out_md = Path(argv[2]) if len(argv) > 2 else HERE / 'pin_behavior.md'
     data = build()

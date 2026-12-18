@@ -26,6 +26,14 @@ until their interfaces are extracted.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C9: program pulses, run/paused/rapid statistics, scaling and feed math.
+  - C10 routes program requests; C2-C7 consume velocity, scale and feed outputs.
+  - Statistics are accumulated per job and published to C10.
+*/
+
 function _;
 
 /* INPUT PINS */
@@ -86,6 +94,7 @@ variable bool statistics_reset;
 
 ;;
 
+/* Program pulses, job statistics and scale/feed outputs are updated here. */
 FUNCTION(_) {
     /* program control pulses */
     if(stop_request){

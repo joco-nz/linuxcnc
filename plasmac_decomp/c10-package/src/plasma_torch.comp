@@ -23,6 +23,14 @@ sequence. C10 routes `failed` and the done flags.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C4: ignition/retry, torch pulse, ohmic test and the spotting hold.
+  - C10 selects the operation and tool; C1 supplies arc-ok.
+  - start is edge-triggered; done/failed/pulse-done/ohmic-done are one-shot flags.
+*/
+
 function _;
 
 /* INPUT PINS */
@@ -155,6 +163,7 @@ FUNCTION(_) {
         case ESTABLISHED:
             break;
 
+        /* Retry ignition until arc-ok or arc-max-starts; spotting holds on. */
         case TORCH_ON:
             feed_hold_set(TRUE);
             if(arc_starts > arc_max_starts - 1){

@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""Generate the C10 <-> decomposed-component HAL link file."""
+"""Generate the C10 <-> decomposed-component HAL link file.
+
+The external `plasmac.*` pin contract lives on C10.  For every external pin
+that a subcomponent consumes, C10 exposes an additional `<pin>-mirror` output
+and this generator wires it to the matching subcomponent input.  It also wires
+component status back into C10, C10 command outputs into the components, and
+the offset-feedback converters.
+
+The output is deterministic: nets are emitted in the order of the tables below
+and `--thread` only changes the `addf` thread name.
+"""
 from pathlib import Path
 import re, sys
 
@@ -29,6 +39,7 @@ EXTERNAL_TYPE_OVERRIDES = {
 }
 
 def hal(comp, pin):
+    """Return a HAL pin name using the component underscore convention."""
     return f'{comp}.{pin.replace("_", "-")}'
 
 def parse_pins(path):
@@ -253,6 +264,9 @@ for ext, typ, direction in external:
 lines.append('')
 
 # Merge component-to-component nets and C10 status inputs that share a source.
+# A net has exactly one source; status inputs are merged into an existing net
+# when they share that source instead of creating a second writer.
+lines.append('# --- Component status and component-to-component data ---')
 merged = []
 for sig, source, sinks in internal_nets:
     src_hal = hal(*source.split('.'))
@@ -270,11 +284,17 @@ for source, cpin in c10_status:
     else:
         merged.append([cpin.replace('_', '-'), src_hal, [dst]])
 
+last_source = None
 for sig, src_hal, sink_hals in merged:
+    source_component = src_hal.split('.', 1)[0]
+    if source_component != last_source:
+        lines.append(f'# {source_component} outputs')
+        last_source = source_component
     lines.append(f'net {sig} {src_hal} => ' + ' '.join(sink_hals))
 lines.append('')
 
 # C10 control outputs -> component inputs.
+lines.append('# --- C10 control -> subcomponents ---')
 for cpin, sink in c10_controls:
     src = f'{C10}.{cpin.replace("_", "-")}'
     sink_hal = hal(*sink.split('.'))
@@ -282,6 +302,7 @@ for cpin, sink in c10_controls:
 lines.append('')
 
 # Offset feedback: C10 real selected counts -> converter -> component sint inputs.
+lines.append('# --- Offset feedback converters ---')
 for axis in ('z', 'x', 'y'):
     conv = f'{axis}_feedback'
     counts_sinks = [f'{c}.{axis}-offset-counts-in' for c in COMPONENTS
@@ -299,7 +320,7 @@ order = [('arc', 'arc'), ('program', 'program'), ('probe', 'probe'),
          ('torch', 'torch'), ('pierce', 'pierce'), ('thc', 'thc'),
          ('cut', 'cut'), ('recovery', 'recovery'), ('scribe', 'scribe'),
          ('plasmac', 'plasmac')]
-lines.append('# addf order (must match plasmac_decomp/schedule.yaml)')
+lines.append('# --- Execution order (must match plasmac_decomp/schedule.yaml) ---')
 for _, inst in order:
     lines.append(f'addf {inst} {THREAD}')
 lines.append('')

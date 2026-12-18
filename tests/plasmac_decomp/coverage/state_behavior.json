@@ -320,10 +320,11 @@
         "component/controller/c10-state-map",
         "component/controller/c10-z-relative",
         "component/controller/graph-links",
-        "component/controller/recovery-scribe"
+        "component/controller/recovery-scribe",
+        "component/controller/source-docs"
       ],
       "baseline_region_percent": 54.9,
-      "candidate_component_percent": 94.9
+      "candidate_component_percent": 95.1
     },
     "PROBE_HEIGHT": {
       "number": 1,

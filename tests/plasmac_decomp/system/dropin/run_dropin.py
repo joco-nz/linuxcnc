@@ -38,6 +38,7 @@ loadrt plasma_controller names=plasmac'''
 
 
 def write_postgui(path):
+    """Write the headless I/O HAL used in place of the Qt post-GUI file."""
     path.write_text(f'''# Headless drop-in test I/O for the real QtPlasmaC HAL netlist.
 loadusr -Wn sim-torch sim-torch
 loadusr -Wn sensor-sim python3 {COMMON / 'sensor_sim.py'}
@@ -57,6 +58,7 @@ net sim:arc-voltage sensor-sim.arc-voltage-out => plasmac.arc-voltage-in
 
 
 def write_ini(path, side, hal_path, postgui_path, extra_hal=()):
+    """Write a headless INI from the real QtPlasmaC metric include."""
     inc = (CONFIGS / 'qtplasmac_metric_ini.inc').read_text()
     # Drop the GUI-oriented sections and point all paths at the test fixture.
     inc = inc.replace('''[FILTER]
@@ -107,6 +109,7 @@ INTRO_TIME = 0
 
 
 def prepare(tmp, side):
+    """Create one side's config directory, HAL and INI."""
     cfg = tmp / side
     cfg.mkdir()
     real_hal = (CONFIGS / 'qtplasmac_metric.hal').read_text()
@@ -156,6 +159,7 @@ def prepare(tmp, side):
 
 
 def run_side(tmp, side, timeout=50):
+    """Run one side and return (rc, trace, sampler, log) paths."""
     cfg = prepare(tmp, side)
     trace = tmp / f'{side}.jsonl'
     sampler = tmp / f'{side}.sampler'
@@ -176,6 +180,7 @@ def run_side(tmp, side, timeout=50):
 
 
 def main():
+    """Run both sides, compare traces and apply the drop-in checks."""
     errors = []
     with tempfile.TemporaryDirectory(prefix='plasmac-dropin-') as tmpname:
         tmp = Path(tmpname)

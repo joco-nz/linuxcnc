@@ -106,6 +106,12 @@ The execution order and producer/consumer edges are recorded in
   authoritative.
 - Input replay uses `streamer`/`halstreamer`. Capture uses
   `sampler`/`halsampler -t`.
+- Component sources carry a `description` block and an `Implementation
+  notes` header. `component/controller/source-docs` checks both, verifies the
+  `c10-package/src` copies are identical, and checks the generated link file's
+  section banners.
+- Generated link files document their thread, mirror-pin convention and
+  logical sections; `component/controller/c10-links` gates freshness.
 - Keep generated logs out of git. `tests/.gitignore` already ignores `result`
   and `stderr`; the repository `.gitignore` ignores `*.log`.
 
@@ -288,12 +294,12 @@ comparison. Latest full run (T01-T15, T17-T19, drop-in, and all component tests,
 every coverage run green under instrumentation):
 
 - baseline `plasmac.comp`: 71.0% lines / 63.2% branches,
-- candidate system scenarios: 86.7% lines / 72.2% branches,
+- candidate system scenarios: 86.8% lines / 72.4% branches,
 - component-test bucket: 73.4% lines / 46.6% branches.
 
 Combined candidate + component line coverage per component: probe 90.9%,
 scribe 100.0%, recovery 92.9%, cut 92.3%, pierce 92.3%, program 92.2%,
-controller 96.1%, arc 95.5%, torch 91.5%, thc 100.0%.
+controller 96.3%, arc 95.5%, torch 91.5%, thc 100.0%.
 
 ## Current limitations
 

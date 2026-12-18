@@ -189,10 +189,12 @@ def parse_hal(path):
 
 
 def component(pin):
+    """Return the component instance name for a HAL pin."""
     return pin.split('.', 1)[0]
 
 
 def collect():
+    """Parse the link and component HAL files into graph edge multisets."""
     internal = Counter()
     external = Counter()
     pin_edges = Counter()
@@ -218,6 +220,7 @@ def collect():
 
 
 def dot_component(internal, external):
+    """Render the aggregated component-level Graphviz source."""
     lines = [
         'digraph c10_component_graph {',
         '  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.45, ranksep=0.9,',
@@ -255,6 +258,7 @@ def dot_component(internal, external):
 
 
 def dot_pin(pin_edges, pins):
+    """Render the full pin-level Graphviz source."""
     groups = {}
     for pin in pins:
         comp = component(pin)
@@ -311,6 +315,7 @@ def design_matches():
 
 
 def dot_design(matches):
+    """Render the curated design overview with pinned box positions."""
     input_pins = output_pins = 0
     for line in BASELINE_PINS.read_text().splitlines():
         if not line.strip():
@@ -359,6 +364,7 @@ def dot_design(matches):
 
 
 def verify(pin_edges, internal, external):
+    """Round-trip the parsed nets through the graph data structures."""
     expected_pins = Counter()
     expected_internal = Counter()
     expected_external = Counter()
@@ -376,6 +382,7 @@ def verify(pin_edges, internal, external):
 
 
 def render(dot_path, engine):
+    """Render a DOT file to SVG, returning the SVG path on success."""
     svg_path = dot_path.with_suffix('.svg')
     command = {'neato-n2': ['neato', '-n2']}.get(engine, [engine])
     try:
@@ -388,6 +395,7 @@ def render(dot_path, engine):
 
 
 def main(argv):
+    """Command-line entry point for graph generation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--level', choices=('component', 'pin', 'design',
                                              'both', 'all'),

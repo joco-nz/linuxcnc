@@ -21,6 +21,14 @@ height sequence; the tube-specific target/limit setup remains in C6/C10.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C5: pierce height, pierce delay, puddle jump and cut-height descent.
+  - C10 asserts start and supplies targets from C3; C4 reports arc established.
+  - The tube path completes the height sequence; tube targets stay in C10.
+*/
+
 function _;
 
 /* INPUT PINS */
@@ -107,6 +115,7 @@ variable double pierce_old_y;
 
 #include <rtapi_math.h>
 
+/* Pierce sub-states; phase below maps them to original plasmac codes. */
 typedef enum{
     IDLE,
     PIERCE_HEIGHT,
@@ -312,6 +321,8 @@ FUNCTION(_) {
             if(pierce_timer > 0){
                 pierce_timer -= fperiod;
             }else if(tube_cut){
+                /* Tube mode ends the height sequence here; C10 owns the
+                   tube-specific targets. */
                 z_offset_counts_set(0);
                 x_offset_counts_set(0);
                 y_offset_counts_set(0);

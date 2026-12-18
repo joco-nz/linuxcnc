@@ -12,6 +12,13 @@ hold. Spotting remains in plasma_torch.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C8: the scribe arm -> on -> motion timer sequence.
+  - Spotting remains in C4; C10 selects the tool and routes status.
+*/
+
 function _;
 
 pin in  bool    start                       "rising edge starts scribing";
@@ -44,6 +51,7 @@ typedef enum{
 
 scribe_state_t state = IDLE;
 
+/* Timers run arm -> on -> motion; paused or aborted states clear outputs. */
 FUNCTION(_) {
     bool start_edge = start && !start_old;
     start_old = start;

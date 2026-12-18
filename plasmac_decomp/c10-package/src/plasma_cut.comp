@@ -26,6 +26,14 @@ configured value; the baseline does not clamp and never acquires a target.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C6: cut modes, target voltage, safe/MAX height and END_CUT/END_JOB.
+  - CUT_MODE_01 and CUT_MODE_2 intentionally duplicate feed/limit handling.
+  - LA-03 and LA-04 candidate divergences are documented at their code.
+*/
+
 function _;
 
 /* INPUT PINS */
@@ -138,6 +146,7 @@ variable bool safe_limited_var;
 
 ;;
 
+/* Cut sub-states; phase below maps them to original plasmac codes. */
 typedef enum{
     IDLE,
     CUT_MODE_01,
@@ -248,6 +257,7 @@ FUNCTION(_) {
             }
             break;
 
+        /* Mode 0/1: voltage PID path with auto/fixed target acquisition. */
         case CUT_MODE_01:
             z_offset_enable_set(TRUE);
             cutting_set(TRUE);
@@ -357,6 +367,7 @@ FUNCTION(_) {
             }
             break;
 
+        /* Mode 2: external up/down THC; same cleanup and limit rules. */
         case CUT_MODE_2:
             z_offset_enable_set(TRUE);
             cutting_set(TRUE);
@@ -490,6 +501,7 @@ FUNCTION(_) {
             }
             break;
 
+        /* Return to zero offset, then hand off to recovery or END_CUT. */
         case MAX_HEIGHT:
             cutting_set(FALSE);
             z_offset_enable_set(TRUE);

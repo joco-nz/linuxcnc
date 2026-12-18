@@ -21,6 +21,14 @@ context. C10 arbitrates the Z offset write.
 license "GPLv2 or greater";
 author "LinuxCNC contributors";
 
+/*
+  Implementation notes
+  --------------------
+  - Owns C2: PID height control, cornerlock, voidlock, override and Z limits.
+  - Preserves the original non-accumulating I law (LA-02).
+  - Output is a per-period velocity; C10 arbitrates the Z offset write.
+*/
+
 function _;
 
 /* INPUT PINS */
@@ -153,6 +161,8 @@ FUNCTION(_) {
         last_arc_voltage = arc_voltage;
     }
 
+    /* Original PID law: output is a per-period velocity, I is not accumulated
+       (LA-02).  Clamp to thc-velocity and latch a soft-limit stop. */
     if(mode < 2 && target_volts != 0){
         if(fabs(height_override - height_ovr_old) > 0.005){
             height_ovr_counts -=
@@ -196,6 +206,7 @@ FUNCTION(_) {
         }
     }
 
+    /* A limit stays latched until the cut mode goes inactive and resets. */
     if(limited){
         limit_latched = TRUE;
     }
