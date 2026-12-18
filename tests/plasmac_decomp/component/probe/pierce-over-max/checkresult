@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""C3 pierce height above Z maximum pauses the program."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 4 and fields[0].isdigit():
+        rows.append(tuple(int(float(x)) for x in fields[1:4]))
+if not any(pause == 1 and busy == 0 for pause, busy, _phase in rows):
+    print(f"FAIL: pierce-over-max did not pause: {rows}")
+    sys.exit(1)
+print("PASS: C3 pierce over max pauses")

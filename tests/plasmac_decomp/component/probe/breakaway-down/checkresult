@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""C3 breakaway during PROBE_DOWN aborts the probe test."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 3 and fields[0].isdigit():
+        rows.append((int(float(fields[1])), int(float(fields[2]))))
+if not any(row == (1, 1) for row in rows):
+    print(f"FAIL: breakaway did not set probe-test-error and failed: {rows}")
+    sys.exit(1)
+print("PASS: C3 breakaway during probe down")

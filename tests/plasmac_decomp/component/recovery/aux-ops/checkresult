@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""C7 recovery aux operations: torch pulse and ohmic test."""
+import sys
+rows=[]
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=line.split()
+    if len(f)>=5 and f[0].isdigit(): rows.append(tuple(int(float(x)) for x in f[1:5]))
+if not any(r[2] == 1 for r in rows):
+    print(f"FAIL: torch pulse not requested: {rows}"); sys.exit(1)
+if not any(r[3] == 1 for r in rows):
+    print(f"FAIL: ohmic test not requested: {rows}"); sys.exit(1)
+if not any(r[1] == 1 for r in rows):
+    print(f"FAIL: ohmic enable not asserted: {rows}"); sys.exit(1)
+print("PASS: C7 recovery aux operations")

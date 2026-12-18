@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""C3 probe-test cancel is handled in PROBE_HEIGHT, DOWN and UP."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 3 and fields[0].isdigit():
+        rows.append((int(float(fields[1])), int(float(fields[2]))))
+phases = [row[0] for row in rows]
+for phase in (1, 2, 3):
+    if phase not in phases:
+        print(f"FAIL: phase {phase} not reached: {rows}")
+        sys.exit(1)
+if sum(1 for _phase, failed in rows if failed) < 3:
+    print(f"FAIL: expected three cancellations: {rows}")
+    sys.exit(1)
+print("PASS: C3 probe-test cancel in height/down/up")

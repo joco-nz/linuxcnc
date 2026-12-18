@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""C7 abort clears enables and busy."""
+import sys
+rows=[]
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=line.split()
+    if len(f)>=6 and f[0].isdigit(): rows.append(tuple(int(float(x)) for x in f[1:6]))
+if rows[-1] != (0,0,0,0,0):
+    print(f"FAIL: abort left {rows[-1]}"); sys.exit(1)
+print("PASS: C7 abort cleanup")

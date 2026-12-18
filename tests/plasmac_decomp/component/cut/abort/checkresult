@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""C6 abort requests torch off, pause, feed hold and MAX_HEIGHT."""
+import sys
+rows=[]
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=line.split()
+    if len(f)>=5 and f[0].isdigit(): rows.append(tuple(int(float(x)) for x in f[1:5]))
+if not any(r[0]==1 and r[1]==1 and r[2]==1 and r[3] in (15, 16, 17) for r in rows):
+    print(f"FAIL: abort did not request cleanup/MAX_HEIGHT: {rows}"); sys.exit(1)
+print("PASS: C6 abort cleanup")

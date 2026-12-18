@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""C6 mode 2 arc loss requests torch off, pause and MAX_HEIGHT."""
+import sys
+rows=[]
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=line.split()
+    if len(f)>=4 and f[0].isdigit(): rows.append(tuple(int(float(x)) for x in f[1:4]))
+if not any(r[0]==1 and r[1]==1 and r[2]==15 for r in rows):
+    print(f"FAIL: arc loss did not fault: {rows}"); sys.exit(1)
+print("PASS: C6 mode-2 arc loss")

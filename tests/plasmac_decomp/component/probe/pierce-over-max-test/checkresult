@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""C3 pierce height above Z maximum aborts a probe test."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 4 and fields[0].isdigit():
+        rows.append(tuple(int(float(x)) for x in fields[1:4]))
+if not any(error == 1 and failed == 1 for error, failed, _phase in rows):
+    print(f"FAIL: probe test did not abort: {rows}")
+    sys.exit(1)
+print("PASS: C3 pierce over max aborts probe test")

@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""C8 abort clears scribe outputs and returns to idle."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 5 and fields[0].isdigit():
+        rows.append(tuple(int(float(x)) for x in fields[1:5]))
+if not rows or rows[-1] != (0, 0, 0, 0):
+    print(f"FAIL: abort left {rows[-1] if rows else 'no rows'}")
+    sys.exit(1)
+print("PASS: C8 abort cleanup")

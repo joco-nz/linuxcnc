@@ -386,10 +386,18 @@
         "PROBE_UP"
       ],
       "unit_tests": [
+        "component/probe/abort",
         "component/probe/basic",
         "component/probe/bottom-limit",
+        "component/probe/breakaway-down",
+        "component/probe/offset-axis-limit",
         "component/probe/offset-velocity-boundary",
+        "component/probe/pierce-over-max",
+        "component/probe/pierce-over-max-test",
+        "component/probe/probe-retry",
         "component/probe/probe-test-breakaway",
+        "component/probe/probe-test-cancel",
+        "component/probe/start-height",
         "component/probe/tube-probe-out"
       ],
       "baseline_region_percent": 51.8,
@@ -460,10 +468,18 @@
         "PROBE_UP"
       ],
       "unit_tests": [
+        "component/probe/abort",
         "component/probe/basic",
         "component/probe/bottom-limit",
+        "component/probe/breakaway-down",
+        "component/probe/offset-axis-limit",
         "component/probe/offset-velocity-boundary",
+        "component/probe/pierce-over-max",
+        "component/probe/pierce-over-max-test",
+        "component/probe/probe-retry",
         "component/probe/probe-test-breakaway",
+        "component/probe/probe-test-cancel",
+        "component/probe/start-height",
         "component/probe/tube-probe-out"
       ],
       "baseline_region_percent": 50.0,
@@ -529,10 +545,18 @@
         "ZERO_HEIGHT"
       ],
       "unit_tests": [
+        "component/probe/abort",
         "component/probe/basic",
         "component/probe/bottom-limit",
+        "component/probe/breakaway-down",
+        "component/probe/offset-axis-limit",
         "component/probe/offset-velocity-boundary",
+        "component/probe/pierce-over-max",
+        "component/probe/pierce-over-max-test",
+        "component/probe/probe-retry",
         "component/probe/probe-test-breakaway",
+        "component/probe/probe-test-cancel",
+        "component/probe/start-height",
         "component/probe/tube-probe-out"
       ],
       "baseline_region_percent": 70.6,
@@ -595,10 +619,18 @@
         "PIERCE_HEIGHT"
       ],
       "unit_tests": [
+        "component/probe/abort",
         "component/probe/basic",
         "component/probe/bottom-limit",
+        "component/probe/breakaway-down",
+        "component/probe/offset-axis-limit",
         "component/probe/offset-velocity-boundary",
+        "component/probe/pierce-over-max",
+        "component/probe/pierce-over-max-test",
+        "component/probe/probe-retry",
         "component/probe/probe-test-breakaway",
+        "component/probe/probe-test-cancel",
+        "component/probe/start-height",
         "component/probe/tube-probe-out"
       ],
       "baseline_region_percent": 100.0,
@@ -1102,12 +1134,19 @@
         "MAX_HEIGHT"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 90.7,
@@ -1150,12 +1189,19 @@
         "MAX_HEIGHT"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 66.7,
@@ -1190,12 +1236,19 @@
         "SAFE_HEIGHT"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 88.9,
@@ -1253,12 +1306,19 @@
         "END_CUT"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 100.0,
@@ -1344,12 +1404,19 @@
         "END_CUT"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 72.7,
@@ -1417,12 +1484,19 @@
         "IDLE"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 100.0,
@@ -1483,12 +1557,19 @@
         "IDLE"
       ],
       "unit_tests": [
+        "component/cut/abort",
         "component/cut/auto-volts-recovery",
         "component/cut/auto-volts-reset",
         "component/cut/basic",
+        "component/cut/end-job-offset",
         "component/cut/mode2",
+        "component/cut/mode2-arc-lost",
+        "component/cut/mode2-z-limits",
+        "component/cut/recovery-request",
         "component/cut/target-samples-invalid",
         "component/cut/target-tiny",
+        "component/cut/thc-auto-average",
+        "component/cut/thc-delay",
         "component/cut/thc-velocity-zero"
       ],
       "baseline_region_percent": 71.4,
@@ -1556,10 +1637,15 @@
         "CUT_RECOVERY_ON"
       ],
       "unit_tests": [
+        "component/recovery/abort",
+        "component/recovery/aux-ops",
         "component/recovery/consumable",
         "component/recovery/cut-recovery",
+        "component/recovery/operations",
         "component/recovery/paused-motion",
         "component/recovery/probe-test",
+        "component/recovery/program-running",
+        "component/recovery/sensor-pause",
         "component/recovery/velocity-boundary"
       ],
       "baseline_region_percent": 100.0,
@@ -1635,10 +1721,15 @@
         "END_CUT"
       ],
       "unit_tests": [
+        "component/recovery/abort",
+        "component/recovery/aux-ops",
         "component/recovery/consumable",
         "component/recovery/cut-recovery",
+        "component/recovery/operations",
         "component/recovery/paused-motion",
         "component/recovery/probe-test",
+        "component/recovery/program-running",
+        "component/recovery/sensor-pause",
         "component/recovery/velocity-boundary"
       ],
       "baseline_region_percent": 83.3,
@@ -1676,6 +1767,7 @@
         "IDLE"
       ],
       "unit_tests": [
+        "component/scribe/abort",
         "component/scribe/invalid-tool",
         "component/scribe/pause",
         "component/scribe/sequence"
@@ -1711,10 +1803,15 @@
         "IDLE"
       ],
       "unit_tests": [
+        "component/recovery/abort",
+        "component/recovery/aux-ops",
         "component/recovery/consumable",
         "component/recovery/cut-recovery",
+        "component/recovery/operations",
         "component/recovery/paused-motion",
         "component/recovery/probe-test",
+        "component/recovery/program-running",
+        "component/recovery/sensor-pause",
         "component/recovery/velocity-boundary"
       ],
       "baseline_region_percent": 66.7,
@@ -1743,10 +1840,15 @@
         "IDLE"
       ],
       "unit_tests": [
+        "component/recovery/abort",
+        "component/recovery/aux-ops",
         "component/recovery/consumable",
         "component/recovery/cut-recovery",
+        "component/recovery/operations",
         "component/recovery/paused-motion",
         "component/recovery/probe-test",
+        "component/recovery/program-running",
+        "component/recovery/sensor-pause",
         "component/recovery/velocity-boundary"
       ],
       "baseline_region_percent": 69.0,
@@ -1789,10 +1891,15 @@
         "TORCHPULSE"
       ],
       "unit_tests": [
+        "component/recovery/abort",
+        "component/recovery/aux-ops",
         "component/recovery/consumable",
         "component/recovery/cut-recovery",
+        "component/recovery/operations",
         "component/recovery/paused-motion",
         "component/recovery/probe-test",
+        "component/recovery/program-running",
+        "component/recovery/sensor-pause",
         "component/recovery/velocity-boundary"
       ],
       "baseline_region_percent": 79.5,
@@ -1823,10 +1930,15 @@
         "IDLE"
       ],
       "unit_tests": [
+        "component/recovery/abort",
+        "component/recovery/aux-ops",
         "component/recovery/consumable",
         "component/recovery/cut-recovery",
+        "component/recovery/operations",
         "component/recovery/paused-motion",
         "component/recovery/probe-test",
+        "component/recovery/program-running",
+        "component/recovery/sensor-pause",
         "component/recovery/velocity-boundary"
       ],
       "baseline_region_percent": 73.1,

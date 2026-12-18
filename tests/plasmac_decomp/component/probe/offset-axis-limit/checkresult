@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""C3 offset probe that would violate an axis limit pauses and fails."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 4 and fields[0].isdigit():
+        rows.append(tuple(int(float(x)) for x in fields[1:4]))
+if not rows or any(row != (1, 1, 0) for row in rows):
+    print(f"FAIL: expected pause=1 failed=1 busy=0, got {rows}")
+    sys.exit(1)
+print("PASS: C3 offset axis limit pauses")

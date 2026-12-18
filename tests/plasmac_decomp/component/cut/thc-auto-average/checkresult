@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""C6 thc-auto uses C1's averaged arc voltage when valid."""
+import sys
+rows=[]
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=line.split()
+    if len(f)>=2 and f[0].isdigit(): rows.append(float(f[1]))
+if rows[-2:] != [100.0, 100.0]:
+    print(f"FAIL: expected averaged target 100, got {rows}"); sys.exit(1)
+print("PASS: C6 thc-auto averaged target")

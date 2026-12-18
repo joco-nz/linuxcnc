@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""C7 operation dispatch covers cut-recovery-off, probe test and invalid."""
+import sys
+rows=[]
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    f=line.split()
+    if len(f)>=3 and f[0].isdigit(): rows.append((int(float(f[1])), int(float(f[2]))))
+if 21 not in [r[0] for r in rows]:
+    print(f"FAIL: PROBE_TEST not reached: {rows}"); sys.exit(1)
+if rows[-1][1] != 1:
+    print(f"FAIL: invalid operation did not fail: {rows}"); sys.exit(1)
+print("PASS: C7 operation dispatch")

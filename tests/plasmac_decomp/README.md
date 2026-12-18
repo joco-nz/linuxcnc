@@ -282,12 +282,18 @@ scripts/rip-environment tests/plasmac_decomp/coverage/measure/run-cov.sh
 
 The committed `coverage.json` and `coverage-report.md` record per-file
 coverage, baseline-state alignment, scenario marginal coverage, and uncovered
-line ranges. Latest full run (T01-T15, T17-T19 and drop-in, all 19 scenarios
-differentially green under instrumentation): baseline `plasmac.comp` 71.0%
-lines / 63.2% branches; candidate aggregate 86.7% lines / 72.3% branches
-(per component: arc 95.5%, controller 94.9%, program 92.2%, pierce 91.7%,
-torch 90.8%, cut 80.4%, recovery 80.0%, scribe 74.2%, probe 68.0%,
-thc 100.0% lines).
+line ranges. `run-cov.sh` also runs every component test under its own
+`GCOV_PREFIX` and reports a separate `component` bucket plus a system-vs-component
+comparison. Latest full run (T01-T15, T17-T19, drop-in, and all component tests,
+every coverage run green under instrumentation):
+
+- baseline `plasmac.comp`: 71.0% lines / 63.2% branches,
+- candidate system scenarios: 86.7% lines / 72.2% branches,
+- component-test bucket: 73.4% lines / 46.6% branches.
+
+Combined candidate + component line coverage per component: probe 90.9%,
+scribe 100.0%, recovery 92.9%, cut 92.3%, pierce 92.3%, program 92.2%,
+controller 96.1%, arc 95.5%, torch 91.5%, thc 100.0%.
 
 ## Current limitations
 

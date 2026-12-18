@@ -44,6 +44,18 @@ if [ "${WITH_DROPIN:-1}" = 1 ]; then
         echo "coverage run dropin exited nonzero (coverage data still recorded)" >>"$HERE/run-cov.log"
 fi
 
+if [ "${WITH_COMPONENT:-1}" = 1 ]; then
+    echo "Coverage run component tests"
+    for dir in "$ROOT"/tests/plasmac_decomp/component/*/*; do
+        [ -d "$dir" ] || continue
+        rel=${dir#"$ROOT/tests/plasmac_decomp/component/"}
+        name=$(echo "$rel" | tr '/' '_')
+        GCOV_PREFIX="$GCDA/component/$name" GCOV_PREFIX_STRIP=0 \
+            runtests -p "$dir" >>"$HERE/run-cov.log" 2>&1 || \
+            echo "coverage run component/$rel exited nonzero (coverage data still recorded)" >>"$HERE/run-cov.log"
+    done
+fi
+
 echo "Generating report"
 python3 "$HERE/gcov_report.py" --build "$BUILD" --gcda "$GCDA" \
     --json "$HERE/coverage.json" --md "$HERE/coverage-report.md"

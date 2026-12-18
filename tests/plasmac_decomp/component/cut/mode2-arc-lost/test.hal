@@ -1,0 +1,49 @@
+loadrt threads name1=servo period1=1000000
+loadrt streamer cfg=b depth=64
+loadrt sampler cfg=bbs depth=64
+loadrt plasma_cut names=cut
+loadrt conv_sint_real names=zconv
+net start streamer.0.pin.0 => cut.start
+net toff cut.torch-off-request => sampler.0.pin.0
+net pause cut.pause-request => sampler.0.pin.1
+net phase cut.phase => sampler.0.pin.2
+setp cut.mode 0
+setp cut.cut-volts 0
+setp cut.use-auto-volts 1
+setp cut.thc-auto 0
+setp cut.target-samples 3
+setp cut.thc-delay 0
+setp cut.current-velocity 10
+setp cut.requested-feed-rate 10
+setp cut.cut-feed-rate 10
+setp cut.gcode-scale 1
+setp cut.feed-upm 0
+setp cut.feed-override 1
+setp cut.adaptive-feed 1
+setp cut.offset-scale 1
+setp cut.offset-res 1
+setp cut.setup-velocity 100
+setp cut.cut-target 0
+setp cut.safe-target-in 0
+setp cut.offset-min -1000000
+setp cut.offset-max 1000000
+setp cut.safe-alarm 100
+setp cut.safe-available-in 0
+setp cut.program-is-idle 1
+setp cut.z-offset-counts-in 0
+setp cut.z-offset-current 0
+setp cut.cutting-start 1
+setp cut.mode 2
+setp cut.torch-on 1
+setp cut.thc-enable 1
+setp cut.arc-ok-in 0
+setp cut.torch-enable 1
+setp cut.cutting-start 1
+setp cut.program-is-idle 0
+addf streamer.0 servo
+addf cut servo
+addf zconv servo
+addf sampler.0 servo
+loadusr -w halstreamer inputs.txt
+start
+loadusr -w halsampler -t -n 3

@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""C3 abort clears hold/xy offsets and leaves Z offset enabled."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 6 and fields[0].isdigit():
+        rows.append(tuple(int(float(x)) for x in fields[1:6]))
+if len(rows) != 4:
+    print(f"FAIL: expected 4 rows, got {len(rows)}")
+    sys.exit(2)
+phase, busy, hold, zen, xyen = rows[-1]
+if (phase, busy, hold, zen, xyen) != (0, 0, 0, 1, 0):
+    print(f"FAIL: abort left {rows[-1]}")
+    sys.exit(1)
+print("PASS: C3 abort cleanup")

@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""C3 probe retry re-approaches after a false contact."""
+import sys
+
+rows = []
+for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    fields = line.split()
+    if len(fields) >= 3 and fields[0].isdigit():
+        rows.append((int(float(fields[1])), int(float(fields[2]))))
+if len(rows) != 4:
+    print(f"FAIL: expected 4 rows, got {rows}")
+    sys.exit(2)
+if rows[1][0] - rows[0][0] != 1000:
+    print(f"FAIL: retry did not add 10*res: {rows}")
+    sys.exit(1)
+if 3 not in [row[1] for row in rows] or rows[-1][1] != 2:
+    print(f"FAIL: retry did not return to PROBE_DOWN: {rows}")
+    sys.exit(1)
+print("PASS: C3 probe retry")

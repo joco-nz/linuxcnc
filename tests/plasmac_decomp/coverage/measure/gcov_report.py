@@ -163,46 +163,50 @@ def main():
     gcno = {path.stem: path for path in (build / 'gcno').glob('*.gcno')}
     sources = {path.stem: path for path in (build / 'c').glob('*.c')}
 
-    acc = {'baseline': {}, 'candidate': {}}
+    acc = {'baseline': {}, 'candidate': {}, 'component': {}}
     scenario_lines = {}
     runs = []
-    for scenario_dir in sorted(p for p in gcda_root.iterdir() if p.is_dir()):
-        scenario = scenario_dir.name
-        for side in ('baseline', 'candidate'):
-            side_dir = scenario_dir / side
-            if not side_dir.is_dir():
+    specs = []
+    for top in sorted(p for p in gcda_root.iterdir() if p.is_dir()):
+        if top.name == 'component':
+            for test_dir in sorted(p for p in top.iterdir() if p.is_dir()):
+                specs.append((f'component:{test_dir.name}', 'component', test_dir))
+        else:
+            for side in ('baseline', 'candidate'):
+                if (top / side).is_dir():
+                    specs.append((top.name, side, top / side))
+    for scenario, side, side_dir in specs:
+        covered = {}
+        for gcda in sorted(side_dir.rglob('*.gcda')):
+            module = gcda.stem
+            if module not in gcno or module not in sources:
                 continue
-            covered = {}
-            for gcda in sorted(side_dir.rglob('*.gcda')):
-                module = gcda.stem
-                if module not in gcno or module not in sources:
+            with tempfile.TemporaryDirectory(prefix='gcov-') as tmpname:
+                work = Path(tmpname)
+                data = run_gcov(gcno[module], gcda, sources[module], work)
+            for entry in data.get('files', []):
+                name = entry.get('file', '')
+                if not name.endswith('.comp'):
                     continue
-                with tempfile.TemporaryDirectory(prefix='gcov-') as tmpname:
-                    work = Path(tmpname)
-                    data = run_gcov(gcno[module], gcda, sources[module], work)
-                for entry in data.get('files', []):
-                    name = entry.get('file', '')
-                    if not name.endswith('.comp'):
-                        continue
-                    comp = Path(name).name
-                    lines = {line['line_number']: line['count']
-                             for line in entry.get('lines', [])
-                             if line['count'] is not None}
-                    branches = {}
-                    for line in entry.get('lines', []):
-                        edges = line.get('branches') or []
-                        if edges:
-                            branches[line['line_number']] = (
-                                sum(1 for edge in edges if edge['count'] > 0),
-                                len(edges))
-                    merge(acc[side], comp, lines, branches)
-                    covered.setdefault(comp, set()).update(
-                        n for n, c in lines.items() if c > 0)
-            scenario_lines[(scenario, side)] = covered
-            runs.append((scenario, side))
+                comp = Path(name).name
+                lines = {line['line_number']: line['count']
+                         for line in entry.get('lines', [])
+                         if line['count'] is not None}
+                branches = {}
+                for line in entry.get('lines', []):
+                    edges = line.get('branches') or []
+                    if edges:
+                        branches[line['line_number']] = (
+                            sum(1 for edge in edges if edge['count'] > 0),
+                            len(edges))
+                merge(acc[side], comp, lines, branches)
+                covered.setdefault(comp, set()).update(
+                    n for n, c in lines.items() if c > 0)
+        scenario_lines[(scenario, side)] = covered
+        runs.append((scenario, side))
 
     # Marginal new lines per scenario in run order.
-    seen = {'baseline': {}, 'candidate': {}}
+    seen = {'baseline': {}, 'candidate': {}, 'component': {}}
     marginal = []
     for scenario, side in runs:
         for comp, lines in scenario_lines[(scenario, side)].items():
@@ -213,6 +217,24 @@ def main():
                              'component': comp, 'new_lines': len(new)})
 
     summaries = {side: summarize(files) for side, files in acc.items()}
+    comparison = []
+    for comp in sorted(set(acc['candidate']) | set(acc['component'])):
+        entries = [acc[side][comp] for side in ('candidate', 'component')
+                   if comp in acc[side]]
+        total = set()
+        covered = set()
+        for entry in entries:
+            total.update(entry['lines'])
+            covered.update(n for n, c in entry['lines'].items() if c > 0)
+        comparison.append({
+            'component': comp,
+            'system_line_percent':
+                summaries['candidate'].get(comp, {}).get('line_percent'),
+            'component_line_percent':
+                summaries['component'].get(comp, {}).get('line_percent'),
+            'combined_line_percent':
+                round(100.0 * len(covered) / len(total), 1) if total else 0.0,
+        })
     regions = state_regions()
     alignment = []
     for name in state_names():
@@ -242,6 +264,7 @@ def main():
     report = {
         'runs': [{'scenario': s, 'side': side} for s, side in runs],
         'summaries': summaries,
+        'comparison': comparison,
         'alignment': alignment,
         'marginal': marginal,
         'uncovered': {
@@ -265,13 +288,24 @@ def main():
         '| Side | Component | Lines | Line % | Branches | Branch % |',
         '| --- | --- | --- | --- | --- | --- |',
     ]
-    for side in ('baseline', 'candidate'):
+    for side in ('baseline', 'candidate', 'component'):
         for comp, data in summaries[side].items():
             lines.append(
                 f"| {side} | `{comp}` | {data['lines_covered']}/"
                 f"{data['lines_total']} | {data['line_percent']} | "
                 f"{data['branches_taken']}/{data['branches_total']} | "
                 f"{data['branch_percent']} |")
+    lines += [
+        '',
+        '## Candidate system vs component-test coverage',
+        '',
+        '| Component | System line % | Component line % | Combined line % |',
+        '| --- | --- | --- | --- |',
+    ]
+    for row in comparison:
+        lines.append(
+            f"| `{row['component']}` | {row['system_line_percent']} | "
+            f"{row['component_line_percent']} | {row['combined_line_percent']} |")
     lines += [
         '',
         '## State alignment (baseline region vs candidate component-wide)',
@@ -297,7 +331,7 @@ def main():
             lines.append(f"| {row['scenario']} | {row['side']} | "
                          f"`{row['component']}` | {row['new_lines']} |")
     lines += ['', '## Uncovered line ranges', '']
-    for side in ('baseline', 'candidate'):
+    for side in ('baseline', 'candidate', 'component'):
         for comp, ranges in report['uncovered'][side].items():
             text = ', '.join(f'{a}-{b}' if a != b else str(a) for a, b in ranges)
             lines.append(f'- {side} `{comp}`: {text or "none"}')
